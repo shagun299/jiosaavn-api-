@@ -817,7 +817,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }
     score+=Math.min(4,artworkArtistOverlap(track.artist,candidate.artist))*6;
     if(isCompilationArtwork(candidate.albumName))score-=22;
-    if(/\b(vocals only|slowed|reverb|lofi|instrumental|karaoke|cover version|remix|radio version)\b/i.test(String(candidate.albumName||"")))score-=16;
+    if(/\b(vocals only|slowed|reverb|lofi|instrumental|karaoke|cover version|remix|radio version|trending version)\b/i.test(String(candidate.albumName||"")))score-=16;
     if(/original motion picture|soundtrack|\bfrom\b/i.test(String(candidate.albumName||"")))score+=4;
     const year=Number(candidate.year||0);
     if(year>1900&&year<2025)score+=5;
