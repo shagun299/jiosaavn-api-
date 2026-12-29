@@ -1024,6 +1024,40 @@ body[data-theme="dark"] .theme-switch i{background:#000}
 .song-row,.entity-card,.library-tile,.made-card,.nav-item,.icon-btn,.filter-chip{transition:background .16s ease,border-color .16s ease,transform .16s ease,opacity .16s ease}
 
 .quick-pick-note{padding:0 8px 10px;color:var(--muted);font-size:11px;line-height:1.5}
+
+/* Theme-aware playback and row controls */
+.row-actions .tiny-btn{
+  background:var(--panel2)!important;
+  border:1px solid var(--line)!important;
+  color:var(--muted)!important;
+}
+.row-actions .tiny-btn:hover{
+  background:var(--surface)!important;
+  border-color:var(--line)!important;
+  color:var(--text)!important;
+}
+.row-actions .tiny-btn[data-action="play-track"]{
+  background:var(--accent)!important;
+  color:var(--accent-contrast)!important;
+  border-color:var(--accent)!important;
+}
+.row-actions .tiny-btn[data-action="play-track"] svg,
+.control-btn.play svg,
+.primary-btn svg{
+  color:inherit!important;
+  stroke:currentColor!important;
+}
+.row-actions .tiny-btn[data-action="play-track"]:hover,
+.control-btn.play:hover,
+.primary-btn:hover{
+  background:var(--accent2)!important;
+  color:var(--accent-contrast)!important;
+  border-color:var(--accent2)!important;
+}
+button:focus-visible{
+  outline:2px solid var(--text)!important;
+  outline-offset:3px;
+}
 </style>
 </head>
 <body data-theme="light">
