@@ -8,8 +8,8 @@ const page = String.raw`<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#100f17">
-  <meta name="description" content="SONORA is your personal music space, powered by the JioSaavn API.">
-  <title>SONORA | Your sound, your space</title>
+  <meta name="description" content="Sonic Boom is your personal music player, powered by the JioSaavn API.">
+  <title>Sonic Boom | Your sound, your space</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <style>:root{color-scheme:dark;--bg:#100f17;--bg2:#15141e;--panel:#1b1925;--panel2:#211f2c;--surface:#272433;--line:rgba(255,255,255,.075);--text:#f6f3fb;--muted:#aaa5b8;--soft:#777286;--accent:#b69aff;--accent2:#8e72ef;--accent3:#f1a6c6;--green:#8fdbb4;--shadow:0 24px 70px rgba(0,0,0,.32);--sidebar:244px;--radius:22px}
@@ -460,7 +460,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .song-meta span{font-size:.68rem}
 }
 
-/* SONORA cross-device layout hardening */
+/* Sonic Boom cross-device layout hardening */
 .song-list,.song-row,.song-meta,.row-actions{min-width:0}
 .song-row{width:100%;grid-template-columns:26px 50px minmax(0,1fr) 176px;gap:10px;padding:9px 10px}
 .song-meta{min-width:0;max-width:100%}
@@ -581,7 +581,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
 <body data-theme="light">
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div><div class="brand-name">SONORA</div><span class="brand-sub">YOUR SOUND, YOUR SPACE</span></div></div>
+      <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div><div class="brand-name">Sonic Boom</div><span class="brand-sub">YOUR SOUND, YOUR SPACE</span></div></div>
       <div class="nav-group">
         <div class="nav-label" data-i18n="menu">MENU</div>
         <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span data-i18n="home">Listen Now</span></button>
@@ -647,7 +647,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
   <section class="now-playing" id="nowPlaying">
     <div class="np-bg"></div>
     <header class="np-top">
-      <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div class="brand-name">SONORA</div></div>
+      <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div class="brand-name">Sonic Boom</div></div>
       <div class="np-top-label">NOW PLAYING</div>
       <button class="icon-btn" data-action="close-player" aria-label="Close player"><i data-lucide="chevron-down"></i></button>
     </header>
@@ -675,7 +675,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
   <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <h3 id="settingsTitle">Settings</h3>
-      <p>Make SONORA feel right for your listening space.</p>
+      <p>Make Sonic Boom feel right for your listening space.</p>
       <div class="settings-section">
         <div class="settings-label">Appearance</div>
         <div class="settings-options">
@@ -712,8 +712,8 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
   const audio=$("#audioPlayer");
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"SONORA",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
-    hi:{menu:"SONORA",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़"}
   };
   if(!read("sonora-apple-ui-v1",false)){save("sonora-theme","light");save("sonora-apple-ui-v1",true)}
   const state={
@@ -1138,7 +1138,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
     const now=state.current?'<div class="profile-now-card"><img src="'+esc(state.current.image||"")+'" alt=""><div><strong>'+esc(state.current.title)+'</strong><span>Listening now · '+esc(state.current.artist)+'</span></div></div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
     content.innerHTML=
       '<div class="profile-page">'+
-        '<div class="profile-banner"><div class="profile-banner-label">SONORA · YOUR MUSIC PROFILE</div></div>'+
+        '<div class="profile-banner"><div class="profile-banner-label">Sonic Boom · YOUR MUSIC PROFILE</div></div>'+
         '<div class="profile-header">'+
           '<button class="profile-avatar" data-action="choose-avatar" aria-label="Change profile photo">'+profileAvatarMarkup()+'</button>'+
           '<div class="profile-identity"><div class="eyebrow">MUSIC PROFILE</div><h1>'+esc(profile.name||"Music Lover")+'</h1><p class="profile-handle">@'+esc(profile.handle||"musiclover")+'</p><p class="profile-bio">'+esc(profile.bio||"A little about the music you love.")+'</p>'+
@@ -1151,7 +1151,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
           '<div class="profile-field full"><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="160" placeholder="Tell people a little about your music taste">'+esc(profile.bio||"")+'</textarea></div>'+
           '<div class="profile-edit-actions"><button class="plain-btn" data-action="cancel-profile-edit">Cancel</button><button class="primary-btn" data-action="save-profile">Save Changes</button></div>'+
         '</div>'+
-        '<section class="profile-section"><h2>Listening Now</h2><p class="section-note">What is playing in your SONORA player.</p>'+now+'</section>'+
+        '<section class="profile-section"><h2>Listening Now</h2><p class="section-note">What is playing in your Sonic Boom player.</p>'+now+'</section>'+
         '<section class="profile-section"><h2>Your Playlists</h2><p class="section-note">Collections you have created on this device.</p><div class="search-results-grid">'+playlistCards+'</div></section>'+
         '<section class="profile-section"><h2>Recently Played Artists</h2><div class="search-results-grid">'+artistCards+'</div></section>'+
         '<section class="profile-section"><div class="section-head"><div><h2>Recently Played</h2><p>Your latest listens.</p></div><button class="text-button" data-page="recent">See All</button></div>'+
@@ -1254,7 +1254,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
     $("#npTitle").textContent=track.title;
     $("#npArtist").textContent=track.artist||"Unknown artist";
     $("#npAlbum").textContent=track.album||"";
-    document.title=track.title+" · SONORA";
+    document.title=track.title+" · Sonic Boom";
     updateLikeButtons();updatePlayButtons();renderQueue();
   }
   function updatePlayButtons(){
@@ -1398,8 +1398,8 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
     else if(action==="cancel-profile-edit"){$("#profileEditPanel").hidden=true;}
     else if(action==="save-profile")saveProfile();
     else if(action==="share-profile"){
-      const profile=state.profile||{},message="I'm listening on SONORA. "+(profile.name||"Music Lover")+" (@"+(profile.handle||"musiclover")+")";
-      if(navigator.share){navigator.share({title:"SONORA Music Profile",text:message}).catch(function(){});}
+      const profile=state.profile||{},message="I'm listening on Sonic Boom. "+(profile.name||"Music Lover")+" (@"+(profile.handle||"musiclover")+")";
+      if(navigator.share){navigator.share({title:"Sonic Boom Music Profile",text:message}).catch(function(){});}
       else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(message).then(function(){toast("Profile details copied")}).catch(function(){toast("Sharing is not available in this browser")})}
       else toast("Sharing is not available in this browser");
     }
@@ -1542,8 +1542,8 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
 MusicPlayer.get('/', (c) => c.html(page))
 MusicPlayer.get('/manifest.webmanifest', (c) =>
   c.json({
-    name: 'SONORA Music Player',
-    short_name: 'SONORA',
+    name: 'Sonic Boom Music Player',
+    short_name: 'Sonic Boom',
     description: 'Your sound, your space.',
     start_url: '/',
     display: 'standalone',
@@ -1561,7 +1561,7 @@ MusicPlayer.get('/icon.svg', (c) =>
 )
 MusicPlayer.get('/sw.js', (c) =>
   c.body(
-    "const CACHE='sonora-shell-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/manifest.webmanifest','/icon.svg'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.startsWith('/api/'))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&u.pathname==='/'){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))})",
+    "const CACHE='sonic-boom-shell-v1';self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/manifest.webmanifest','/icon.svg'])));self.skipWaiting()});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.startsWith('/api/'))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&u.pathname==='/'){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request)))})",
     200,
     { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }
   )
