@@ -1290,10 +1290,10 @@ body[data-theme="dark"] .theme-switch i{background:#000}
     }
     const sideButton=$("#sidebarThemeToggle");
     if(sideButton)sideButton.setAttribute("aria-pressed",String(state.theme==="dark"));
-    $('[data-action="theme-dark"]').forEach(function(button){
+    $$('[data-action="theme-dark"]').forEach(function(button){
       button.classList.toggle("active",state.theme==="dark");button.setAttribute("aria-pressed",String(state.theme==="dark"));
     });
-    $('[data-action="theme-light"]').forEach(function(button){
+    $$('[data-action="theme-light"]').forEach(function(button){
       button.classList.toggle("active",state.theme==="light");button.setAttribute("aria-pressed",String(state.theme==="light"));
     });
   }
