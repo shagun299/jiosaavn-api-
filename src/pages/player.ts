@@ -948,7 +948,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     const id=String(Date.now());
     state.playlists.unshift({id:id,name:name,tracks:[],createdAt:new Date().toISOString()});
     save("sonora-playlists",state.playlists);refreshSidebar();
-    $("#playlistModal").classList.remove("open");$("#playlistName").value="";
+    $("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");$("#playlistName").value="";
     toast("Playlist created");if(state.page==="library")renderLibrary();
   }
   function playPlaylist(id){
@@ -975,8 +975,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
       if(playlist){if(!playlist.tracks.some(function(t){return String(t.id)===String(track.id)}))playlist.tracks.push(track);save("sonora-playlists",state.playlists);toast("Added to "+playlist.name)}
     }else if(action==="toggle-like")toggleLike(id);
     else if(action==="toggle-current-like"&&state.current)toggleLike(state.current.id);
-    else if(action==="open-player"&&state.current)$("#nowPlaying").classList.add("open");
-    else if(action==="close-player")$("#nowPlaying").classList.remove("open");
+    else if(action==="open-player"&&state.current){$("#nowPlaying").classList.add("open");$("#nowPlaying").setAttribute("aria-hidden","false");}
+    else if(action==="close-player"){$("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");}
     else if(action==="toggle-play"){
       if(!state.current){toast("Choose a song first.");return}
       if(audio.paused)audio.play().catch(function(){toast("Playback could not start.")});else audio.pause();
@@ -990,8 +990,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }else if(action==="open-queue")openQueue();
     else if(action==="close-queue")closeQueue();
     else if(action==="clear-queue"){state.queue=[];state.queueIndex=-1;renderQueue();toast("Queue cleared")}
-    else if(action==="new-playlist")$("#playlistModal").classList.add("open");
-    else if(action==="close-modal")$("#playlistModal").classList.remove("open");
+    else if(action==="new-playlist"){$("#playlistModal").classList.add("open");$("#playlistModal").setAttribute("aria-hidden","false");}
+    else if(action==="close-modal"){$("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");}
     else if(action==="save-playlist")makePlaylist();
     else if(action==="play-queue-index"){
       const index=Number(node.dataset.index);if(state.queue[index]){state.queueIndex=index;playTrack(state.queue[index],state.queue)}
@@ -1005,14 +1005,14 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }else if(action==="search-prompt"){
       nav("search");$("#globalSearch").focus();
     }else if(action==="open-entity")openEntity(node.dataset.type,id);
-    else if(action==="open-settings")$("#settingsModal").classList.add("open");
-    else if(action==="close-settings")$("#settingsModal").classList.remove("open");
+    else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
+    else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
     else if(action==="theme-dark"){setTheme("dark");toast("Dark appearance")}
     else if(action==="theme-light"){setTheme("light");toast("Light appearance")}
     else if(action==="clear-history"){
       if(confirm("Clear your recently played history?")){state.history=[];save("sonora-history",state.history);if(state.page==="recent")renderRecent();toast("Listening history cleared")}
-    }else if(action==="open-queue-from-settings"){openQueue();$("#settingsModal").classList.remove("open")}
+    }else if(action==="open-queue-from-settings"){openQueue();=$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true")}
   }
   function entityHero(type,data,cover,title,subtitle,actions){
     return '<div class="hero-entity"><img src="'+esc(cover||"")+'" alt="" onerror="this.style.opacity=.25"><div><div class="eyebrow">'+esc(type)+'</div><h1>'+esc(title||"Untitled")+'</h1><p>'+esc(subtitle||"")+'</p><div class="entity-actions">'+actions+'</div></div></div>';
@@ -1071,8 +1071,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
       routeAction(action.dataset.action,action);
     }
     if(event.target===$("#queueBackdrop"))closeQueue();
-    if(event.target===$("#playlistModal"))$("#playlistModal").classList.remove("open");
-    if(event.target===$("#settingsModal"))$("#settingsModal").classList.remove("open");
+    if(event.target===$("#playlistModal")){$("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");}
+    if(event.target===$("#settingsModal")){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
   });
   $("#globalSearch").addEventListener("input",function(){
     const query=this.value.trim();clearTimeout(searchTimer);
@@ -1126,8 +1126,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
     if(event.key==="ArrowLeft"&&state.current)audio.currentTime=Math.max(0,audio.currentTime-10);
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();$("#globalSearch").focus()}
     if(event.key==="Escape"){
-      $("#nowPlaying").classList.remove("open");closeQueue();
-      $("#playlistModal").classList.remove("open");$("#settingsModal").classList.remove("open");
+      $("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");closeQueue();
+      $("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");
     }
   });
   $("#visualizer").innerHTML=Array.from({length:36},function(){return "<i></i>"}).join("");
