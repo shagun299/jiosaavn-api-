@@ -538,7 +538,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
 .section{margin-top:32px}.section-head{margin-bottom:13px}.section-head h2{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:21px;font-weight:750;letter-spacing:-.55px}.section-head p{font-size:12px;color:var(--soft)}
 .quick-grid{gap:10px}.quick-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px;box-shadow:0 2px 8px rgba(0,0,0,.025)}.quick-card:hover{background:var(--panel2);border-color:var(--line);transform:translateY(-2px)}
 .quick-art{border-radius:8px}.mood-card{border-radius:12px;height:100px}
-.song-list{gap:0}.song-row{grid-template-columns:30px 46px minmax(0,1fr) minmax(70px,155px) 48px 110px;gap:12px;padding:8px 9px;border-radius:8px;border-bottom:1px solid var(--line)}.song-row:hover{background:var(--panel2)}
+.song-list{gap:0}.song-row{grid-template-columns:30px 46px minmax(0,1fr) minmax(70px,155px) 48px 110px;gap:12px;padding:8px 9px;border-radius:8px;border-bottom:1px solid var(--line);cursor:pointer}.song-row:hover{background:var(--panel2)}.song-row:active{background:var(--surface)}.song-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;background:var(--panel2)}
 .song-cover{width:46px;height:46px;border-radius:5px}.song-meta strong{font-size:13px;font-weight:600}.song-meta span,.song-album,.song-duration{font-size:11px}.tiny-btn{border-radius:50%}.tiny-btn:hover{background:var(--surface)}
 .page-title{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:34px;font-weight:800;letter-spacing:-1.15px}.page-subtitle{font-size:13px;color:var(--muted)}
 .filter-chip{border-radius:9px;background:var(--panel2);border:1px solid transparent;padding:8px 13px}.filter-chip.active,.filter-chip:hover{background:rgba(250,35,59,.1);color:var(--accent);border-color:transparent}
@@ -1489,7 +1489,7 @@ button:focus-visible{
   function trackRow(track,index){
     trackMap.set(String(track.id),track);
     queueOriginalArtwork(track);
-    return '<div class="song-row" data-track-row="'+esc(track.id)+'"><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
+    return '<div class="song-row" data-track-row="'+esc(track.id)+'" role="button" tabindex="0" aria-label="Play '+esc(track.title)+' by '+esc(track.artist||"Unknown artist")+'"><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
   }
   function entityCard(item,type){
     const title=item.title||item.name||"Untitled";
@@ -2240,6 +2240,12 @@ button:focus-visible{
     if(action){
       if(action.dataset.action==="play-entity"){playEntity();return}
       routeAction(action.dataset.action,action);
+      return;
+    }
+    const songRow=event.target.closest(".song-row[data-track-row]");
+    if(songRow&&!event.target.closest(".row-actions")){
+      routeAction("play-track",{dataset:{id:songRow.dataset.trackRow}});
+      return;
     }
     if(event.target===$("#queueBackdrop"))closeQueue();
     if(event.target===$("#playlistModal")){$("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");}
@@ -2294,6 +2300,10 @@ button:focus-visible{
   audio.addEventListener("error",function(){if(state.current)toast("This stream could not be played. Try another quality or track.")});
   document.addEventListener("keydown",function(event){
     if(event.target.matches("input,textarea,select")){if(event.key==="Escape")event.target.blur();return}
+    const focusedSongRow=event.target.closest&&event.target.closest(".song-row[data-track-row]");
+    if(focusedSongRow&&event.target===focusedSongRow&&(event.key==="Enter"||event.code==="Space")){
+      event.preventDefault();routeAction("play-track",{dataset:{id:focusedSongRow.dataset.trackRow}});return;
+    }
     if(event.code==="Space"){event.preventDefault();routeAction("toggle-play",{})}
     if(event.key==="ArrowRight"&&state.current)audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
     if(event.key==="ArrowLeft"&&state.current)audio.currentTime=Math.max(0,audio.currentTime-10);
