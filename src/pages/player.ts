@@ -437,6 +437,28 @@ button:disabled{cursor:not-allowed;opacity:.55}
 @media(max-width:900px){.np-progress .timeline-control{height:38px}.timeline-wave{gap:1.5px}}
 @media(prefers-reduced-motion:reduce){.timeline-wave.playing i{animation:none;transform:none;opacity:1}}
 
+
+/* Responsive song rows: reserve a fixed lane for all four actions */
+.song-row{grid-template-columns:26px 50px minmax(0,1fr) 176px;gap:10px}
+.song-row .song-album,.song-row .song-duration{display:none}
+.song-meta{min-width:0;overflow:hidden}
+.row-actions{min-width:0;width:176px;display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:4px;overflow:visible}
+.row-actions .tiny-btn{width:41px;min-width:41px;flex:0 0 41px}
+.song-cover{display:block;flex:0 0 auto;object-fit:cover;object-position:center;background:var(--surface)}
+@media(max-width:900px){
+  .song-row{grid-template-columns:20px 46px minmax(0,1fr) 156px;gap:7px;padding-left:2px;padding-right:2px}
+  .song-cover{width:46px;height:46px}
+  .row-actions{width:156px;gap:0}
+  .row-actions .tiny-btn{width:39px;min-width:39px;flex-basis:39px}
+}
+@media(max-width:480px){
+  .song-row{grid-template-columns:18px 42px minmax(0,1fr) 128px;gap:5px}
+  .song-cover{width:42px;height:42px}
+  .row-actions{width:128px}
+  .row-actions .tiny-btn{width:32px;min-width:32px;flex-basis:32px;height:38px}
+  .song-meta strong{font-size:.78rem}
+  .song-meta span{font-size:.68rem}
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -636,7 +658,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   }
   function normalizeSong(raw){
     const s=raw||{},artists=s.artists||{};
-    return {id:String(s.id||s.songId||""),title:s.name||s.title||"Unknown title",artist:artistOf(s.primaryArtists||s.singers||artists),album:(s.album&&s.album.name)||s.album||"",image:imageOf(s.image||s.thumbnail),duration:Number(s.duration||0),url:s.url||"",language:s.language||"",downloadUrl:s.downloadUrl||[],raw:s};
+    return {id:String(s.id||s.songId||""),title:s.name||s.title||"Unknown title",artist:artistOf(s.primaryArtists||s.singers||artists),album:(s.album&&s.album.name)||s.album||"",image:imageOf(s.image)||imageOf(s.thumbnail)||imageOf(s.album&&s.album.image)||imageOf(s.album&&s.album.thumbnail)||imageOf(s.more_info&&s.more_info.image)||"",duration:Number(s.duration||0),url:s.url||"",language:s.language||"",downloadUrl:s.downloadUrl||[],raw:s};
   }
   function toast(message){
     const node=$("#toast");if(!node)return;
