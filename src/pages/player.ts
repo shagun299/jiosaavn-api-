@@ -770,137 +770,246 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <style id="sonic-boom-monochrome-glass">
 :root{
-  color-scheme:light;
-  --bg:#ffffff;--bg2:#fafafa;--panel:#ffffff;--panel2:#f4f4f4;--surface:#e9e9e9;
-  --line:rgba(0,0,0,.09);--text:#090909;--muted:#555555;--soft:#777777;
-  --accent:#050505;--accent2:#333333;--accent3:#666666;--green:#111111;
-  --accent-contrast:#ffffff;--active-bg:#111111;--active-text:#ffffff;
-  --glass-bg:rgba(255,255,255,.78);--glass-strong:rgba(255,255,255,.92);
-  --glass-border:rgba(0,0,0,.09);--glass-highlight:rgba(255,255,255,.95);
-  --shadow:0 22px 60px rgba(0,0,0,.08);--sidebar:258px;--radius:22px
+  color-scheme:light;--bg:#fff;--bg2:#f8f8f8;--panel:#fff;--panel2:#f2f2f2;--surface:#e8e8e8;
+  --line:rgba(0,0,0,.09);--text:#090909;--muted:#555;--soft:#858585;--accent:#050505;--accent2:#333;
+  --accent-contrast:#fff;--active-bg:#111;--active-text:#fff;--glass-bg:rgba(255,255,255,.82);
+  --glass-border:rgba(0,0,0,.09);--glass-highlight:rgba(255,255,255,.96);
+  --shadow:0 22px 60px rgba(0,0,0,.08);--sidebar:248px
 }
-body[data-theme="dark"],[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#000000;--bg2:#080808;--panel:#0b0b0b;--panel2:#111111;--surface:#202020;
-  --line:rgba(255,255,255,.12);--text:#ffffff;--muted:#c3c3c3;--soft:#929292;
-  --accent:#ffffff;--accent2:#dedede;--accent3:#a5a5a5;--green:#ffffff;
-  --accent-contrast:#000000;--active-bg:#ffffff;--active-text:#000000;
-  --glass-bg:rgba(15,15,15,.78);--glass-strong:rgba(25,25,25,.92);
-  --glass-border:rgba(255,255,255,.13);--glass-highlight:rgba(255,255,255,.10);
-  --shadow:0 24px 70px rgba(0,0,0,.48)
+body[data-theme="light"]{
+  color-scheme:light;--bg:#fff;--bg2:#f8f8f8;--panel:#fff;--panel2:#f2f2f2;--surface:#e8e8e8;
+  --line:rgba(0,0,0,.09);--text:#090909;--muted:#555;--soft:#858585;--accent:#050505;--accent2:#333;
+  --accent-contrast:#fff;--active-bg:#111;--active-text:#fff;--glass-bg:rgba(255,255,255,.82);
+  --glass-border:rgba(0,0,0,.09);--glass-highlight:rgba(255,255,255,.96);--shadow:0 22px 60px rgba(0,0,0,.08)
 }
-body[data-theme="light"],[data-theme="light"]{
-  color-scheme:light;
-  --bg:#ffffff;--bg2:#fafafa;--panel:#ffffff;--panel2:#f5f5f5;--surface:#eaeaea;
-  --line:rgba(0,0,0,.09);--text:#080808;--muted:#555555;--soft:#777777;
-  --accent:#050505;--accent2:#333333;--accent3:#666666;--green:#111111;
-  --accent-contrast:#ffffff;--active-bg:#111111;--active-text:#ffffff;
-  --glass-bg:rgba(255,255,255,.78);--glass-strong:rgba(255,255,255,.94);
-  --glass-border:rgba(0,0,0,.09);--glass-highlight:rgba(255,255,255,.95);
-  --shadow:0 22px 60px rgba(0,0,0,.08)
+body[data-theme="dark"]{
+  color-scheme:dark;--bg:#000;--bg2:#080808;--panel:#0b0b0b;--panel2:#121212;--surface:#242424;
+  --line:rgba(255,255,255,.13);--text:#fff;--muted:#c3c3c3;--soft:#909090;--accent:#fff;--accent2:#ddd;
+  --accent-contrast:#000;--active-bg:#fff;--active-text:#000;--glass-bg:rgba(10,10,10,.84);
+  --glass-border:rgba(255,255,255,.13);--glass-highlight:rgba(255,255,255,.10);--shadow:0 24px 70px rgba(0,0,0,.48)
 }
-html,body{background:var(--bg)!important;color:var(--text)!important}
-body{background:radial-gradient(ellipse at 52% -28%,var(--glass-highlight),transparent 46%),var(--bg)!important}
-.app-shell,.main-column{background:transparent!important}
-.sidebar,.topbar,.mobile-nav,.player-dock,.queue-drawer,.modal{
-  background:var(--glass-bg)!important;border-color:var(--glass-border)!important;
-  backdrop-filter:blur(26px) saturate(115%);-webkit-backdrop-filter:blur(26px) saturate(115%)
-}
-.sidebar{box-shadow:inset -1px 0 var(--line)}
-.sidebar:before{display:none!important}
-.topbar{box-shadow:0 1px 0 var(--line)}
-.brand-mark{background:var(--accent)!important;color:var(--accent-contrast)!important;box-shadow:none!important;transform:none!important;border:1px solid var(--line)}
-.brand-name,.crumb,.dashboard-title,.section-head h2,.page-title,.song-meta strong,.np-title,.profile-identity h1,.modal h3{color:var(--text)!important}
-.brand-sub,.nav-label,.welcome-subtitle,.hero p,.section-head p,.song-meta span,.song-album,.song-duration,.page-subtitle,.quick-card small,.np-artist,.np-album,.settings-note,.profile-handle,.profile-bio{color:var(--muted)!important}
-.nav-item{color:var(--muted)!important}
-.nav-item:hover,.side-playlist:hover{background:var(--surface)!important;color:var(--text)!important}
-.nav-item.active{background:var(--active-bg)!important;color:var(--active-text)!important;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+[hidden]{display:none!important}
+html,body{background:var(--bg)!important;color:var(--text)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Arial,sans-serif!important;letter-spacing:-.012em}
+body{background:var(--bg)!important;overflow:hidden}
+button,input,select,textarea{font:inherit}
+.app-shell{height:100dvh;grid-template-columns:var(--sidebar) minmax(0,1fr);background:var(--bg)!important}
+.sidebar{background:var(--glass-bg)!important;border-right:1px solid var(--glass-border)!important;padding:24px 14px 14px;gap:24px;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.brand{padding:0 10px;gap:10px}.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--accent)!important;color:var(--accent-contrast)!important;box-shadow:none!important;border:1px solid var(--line);transform:none}
+.brand-mark svg{width:21px;height:21px}.brand-name{font-size:17px;font-weight:850;letter-spacing:-.4px;color:var(--text)!important}.brand-sub{display:none}
+.nav-group{gap:4px}.nav-label{font-size:9px;letter-spacing:1.4px;color:var(--soft)!important;padding:0 12px 7px}
+.nav-item{min-height:40px;padding:10px 12px;gap:12px;border-radius:12px;color:var(--muted)!important;font-size:12px;font-weight:600}
+.nav-item svg{width:17px;height:17px}.nav-item:hover{background:var(--surface)!important;color:var(--text)!important;transform:none}
+.nav-item.active{background:var(--active-bg)!important;color:var(--active-text)!important;box-shadow:0 4px 14px rgba(0,0,0,.08)}
 .nav-item.active svg{color:var(--active-text)!important}
-.sidebar-bottom{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important}
-.sidebar-bottom strong{color:var(--text)!important}
-.sidebar-bottom p{color:var(--muted)!important}
-.searchbox,.shortcut,.icon-btn,.profile-trigger,.filter-chip,.quality-select,.field,.profile-field input,.profile-field textarea{
-  background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important;
-  box-shadow:inset 0 1px 0 var(--glass-highlight)
-}
-.searchbox input{color:var(--text)!important}.searchbox input::placeholder{color:var(--soft)!important}
-.searchbox:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--line)!important}
-.icon-btn:hover,.profile-trigger:hover,.filter-chip:hover,.secondary-btn:hover{background:var(--surface)!important;border-color:var(--line)!important}
-.content{scrollbar-color:var(--surface) transparent}
-.welcome-kicker,.section-kicker,.hero .eyebrow,.hero-meta b,.np-kicker,.profile-banner-label,.profile-identity .eyebrow{color:var(--muted)!important}
-.welcome-kicker:before,.live-dot,.signal-dot{background:var(--accent)!important;box-shadow:none!important}
-.welcome-badge{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;color:var(--text)!important}
-.hero{
-  color:var(--text)!important;background:linear-gradient(135deg,var(--panel),var(--panel2) 72%,var(--surface))!important;
-  border:1px solid var(--glass-border)!important;box-shadow:var(--shadow)!important;isolation:isolate
-}
-.hero:after{border-color:var(--line)!important;box-shadow:0 0 0 32px var(--glass-bg),0 0 0 68px var(--line),inset 0 0 75px var(--glass-highlight)!important}
-.hero h1{color:var(--text)!important}.hero h1 em{color:var(--accent)!important}
-.hero-record{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 24px 55px rgba(0,0,0,.22)!important}
-.hero-record:before{border-color:var(--line)!important}.record-hole{background:var(--bg)!important}
-.hero-caption{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
-.hero-eq i{background:var(--accent)!important}
-.primary-btn,.control-btn.play{
-  background:var(--accent)!important;color:var(--accent-contrast)!important;border:1px solid var(--accent)!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.12)!important
-}
-.primary-btn:hover,.control-btn.play:hover{background:var(--accent2)!important;color:var(--accent-contrast)!important;filter:none}
-.secondary-btn{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
-.stat-card,.mood-card,.entity-card,.quick-card,.song-row,.profile-edit-panel,.profile-now-card,.hero-entity,.queue-item{
-  background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;box-shadow:inset 0 1px 0 var(--glass-highlight)
-}
-.stat-card span,.stat-card strong{color:var(--text)!important}
-.stat-icon{background:var(--surface)!important;color:var(--text)!important}
-.mood-card:nth-child(1){background:linear-gradient(135deg,#151515,#555)!important}
-.mood-card:nth-child(2){background:linear-gradient(135deg,#222,#777)!important}
-.mood-card:nth-child(3){background:linear-gradient(135deg,#090909,#444)!important}
-.mood-card:nth-child(4){background:linear-gradient(135deg,#333,#888)!important}
-body[data-theme="light"] .mood-card:nth-child(1),body[data-theme="light"] .mood-card:nth-child(2),
-body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-card:nth-child(4){
-  color:#fff!important;border-color:rgba(0,0,0,.10)!important
-}
-.song-row:hover,.entity-card:hover,.quick-card:hover,.queue-item:hover,.queue-item.current{
-  background:var(--panel2)!important;border-color:var(--line)!important;transform:translateY(-1px)
-}
-.song-index,.entity-card span,.result-section-head span{color:var(--muted)!important}
-.row-actions .tiny-btn,.dock-like,.control-btn,.tiny-btn{color:var(--text)!important}
-.row-actions .tiny-btn:hover,.dock-like:hover,.control-btn:hover{background:var(--surface)!important}
-.text-button{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
-.filter-chip{color:var(--muted)!important}
+.side-playlist{font-size:11px;color:var(--muted)!important;border-radius:9px}.side-playlist:hover{background:var(--surface)!important;color:var(--text)!important}
+.sidebar-footer{margin-top:auto;display:grid;gap:5px;padding-top:12px;border-top:1px solid var(--line)}
+.sidebar-footer-item{width:100%;min-height:38px;display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:11px;background:transparent;color:var(--muted);font-size:11px;text-align:left}
+.sidebar-footer-item>i{display:grid;place-items:center}.sidebar-footer-item svg{width:17px;height:17px}
+.sidebar-footer-item:hover{background:var(--surface);color:var(--text)}
+.theme-switch{margin-left:auto;width:34px;height:19px;border-radius:99px;background:var(--surface);border:1px solid var(--line);padding:2px;display:flex;align-items:center;transition:.2s}
+.theme-switch i{width:13px;height:13px;border-radius:50%;background:var(--text);display:block;transition:.2s}
+body[data-theme="dark"] .theme-switch{background:#fff;justify-content:flex-end}
+body[data-theme="dark"] .theme-switch i{background:#000}
+.sidebar-user{display:flex;align-items:center;gap:10px;width:100%;padding:12px 3px 2px;margin-top:7px;background:transparent;text-align:left;border-top:1px solid var(--line)}
+.sidebar-user-avatar{width:35px;height:35px;flex:0 0 35px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--surface);color:var(--text);font-size:13px;font-weight:800;border:1px solid var(--line)}
+.sidebar-user-avatar img{width:100%;height:100%;object-fit:cover}
+.sidebar-user-copy{min-width:0;flex:1}.sidebar-user-copy strong,.sidebar-user-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sidebar-user-copy strong{font-size:10px;color:var(--text)}.sidebar-user-copy small{font-size:9px;margin-top:3px;color:var(--muted)}
+.sidebar-user>svg{width:14px;height:14px;color:var(--muted)}
+.main-column{min-width:0;background:var(--bg)!important}
+.topbar{height:72px;flex:0 0 72px;padding:0 clamp(16px,2.5vw,34px);gap:20px;background:var(--glass-bg)!important;border-bottom:1px solid var(--line)!important;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.crumb{display:none}.search-wrap{max-width:560px;margin-left:0;margin-right:auto}
+.searchbox{height:42px;border:1px solid var(--glass-border)!important;border-radius:99px;background:var(--panel2)!important;color:var(--muted)!important;padding:0 15px;box-shadow:none!important}
+.searchbox input{font-size:12px;color:var(--text)!important}.searchbox input::placeholder{color:var(--soft)!important}
+.searchbox:focus-within{border-color:var(--text)!important;box-shadow:0 0 0 3px var(--line)!important}
+.shortcut{background:transparent;color:var(--soft);border-color:var(--line)}
+.top-actions{gap:7px}.icon-btn,.profile-trigger{width:36px;height:36px;border-radius:50%;background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.icon-btn:hover,.profile-trigger:hover{background:var(--surface)!important;transform:none}
+.profile-trigger{overflow:hidden}.profile-trigger img{width:100%;height:100%;object-fit:cover}
+.content{padding:22px clamp(17px,2.5vw,36px) 130px;scrollbar-color:var(--surface) transparent}
+.home-dashboard{max-width:1240px;margin:0 auto}
+.hero.hero-home{min-height:258px;padding:34px clamp(24px,3vw,42px);border-radius:22px;overflow:hidden;border:1px solid var(--glass-border)!important;
+  background:radial-gradient(ellipse at 76% 40%,rgba(128,128,128,.17),transparent 35%),linear-gradient(115deg,var(--panel),var(--panel2) 65%,var(--surface))!important;
+  box-shadow:var(--shadow)!important;color:var(--text)!important;isolation:isolate}
+.hero.hero-home:after{content:"";position:absolute;width:310px;height:310px;right:6%;top:50%;transform:translateY(-50%);border-radius:50%;border:1px solid var(--line);box-shadow:0 0 0 28px var(--glass-bg),0 0 0 58px var(--line),inset 0 0 50px var(--glass-highlight);z-index:-1}
+.hero-copy{max-width:58%;position:relative;z-index:2}
+.hero .eyebrow{font-size:9px;letter-spacing:1.7px;color:var(--muted)!important;font-weight:750}
+.hero h1{font-size:clamp(36px,4.6vw,58px);line-height:.98;letter-spacing:-2.6px;font-weight:900;margin:14px 0 12px;color:var(--text)!important}
+.hero h1 em{color:var(--text)!important;font-style:normal}
+.hero p{font-size:13px;line-height:1.6;color:var(--muted)!important;margin:0}
+.hero-actions{display:flex;gap:9px;margin-top:20px}
+.primary-btn,.control-btn.play{background:var(--accent)!important;color:var(--accent-contrast)!important;border:1px solid var(--accent)!important;box-shadow:none!important;border-radius:99px}
+.primary-btn{padding:11px 18px;font-size:11px;font-weight:800}
+.primary-btn:hover,.control-btn.play:hover{background:var(--accent2)!important;color:var(--accent-contrast)!important;transform:translateY(-1px)}
+.secondary-btn{padding:10px 15px;border-radius:99px;background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important;font-size:11px;font-weight:700}
+.secondary-btn:hover{background:var(--surface)!important}
+.hero-art-stack{position:absolute;width:min(34%,330px);height:230px;right:5%;top:50%;transform:translateY(-50%);display:grid;place-items:center;opacity:1;z-index:1}
+.hero-headphones{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 22px 25px rgba(0,0,0,.24))}
+.section{margin-top:30px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-head h2{font-size:19px;font-weight:850;letter-spacing:-.7px;margin:0;color:var(--text)!important}
+.section-head p{font-size:11px;color:var(--muted)!important;margin:5px 0 0}
+.text-button{padding:7px 2px;border:0;background:transparent!important;color:var(--text)!important;font-size:10px;font-weight:750}
+.text-button:hover{text-decoration:underline}
+.made-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.made-card{position:relative;display:block;min-width:0;aspect-ratio:1.05;border-radius:16px;overflow:hidden;padding:0;text-align:left;background:var(--surface);border:1px solid var(--line);isolation:isolate;box-shadow:var(--shadow)}
+.made-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:transform .35s ease}
+.made-card:hover>img{transform:scale(1.06)}
+.made-card-fallback{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(145deg,#111,#777);color:#fff}
+.made-card-fallback svg{width:48px;height:48px}
+.made-card-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 24%,rgba(0,0,0,.12) 44%,rgba(0,0,0,.82) 100%);z-index:1}
+.made-play{position:absolute;right:12px;bottom:13px;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#000;z-index:2;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.made-play svg{width:14px;height:14px;fill:currentColor}
+.made-copy{position:absolute;left:13px;right:47px;bottom:12px;z-index:2;color:#fff}
+.made-copy strong{display:block;font-size:12px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.made-copy small{display:block;font-size:9px;color:rgba(255,255,255,.8);margin-top:3px}
+.song-list{display:grid;gap:3px}
+.song-row{border-radius:12px;padding:8px 9px}
+.song-row:hover{background:var(--panel2)!important;transform:translateX(2px)}
+.song-meta strong{color:var(--text)!important}.song-meta span,.song-album,.song-duration{color:var(--muted)!important}
+.song-cover,.entity-art,.dock-cover{border-radius:9px}
+.row-actions .tiny-btn,.dock-like,.control-btn,.tiny-btn{color:var(--muted)}
+.row-actions .tiny-btn:hover,.dock-like:hover,.control-btn:hover{background:var(--surface)!important;color:var(--text)!important}
+.empty-state,.loading{color:var(--muted);border-color:var(--line)}
+.page-title{color:var(--text)!important;font-size:clamp(28px,3.4vw,40px);letter-spacing:-1.5px}
+.page-subtitle{color:var(--muted)!important}
+.filter-chip{background:var(--panel2)!important;color:var(--muted)!important;border:1px solid var(--line)!important}
 .filter-chip.active,.filter-chip:hover{background:var(--active-bg)!important;color:var(--active-text)!important;border-color:var(--active-bg)!important}
-.player-dock{border:1px solid var(--glass-border)!important;border-radius:20px!important;box-shadow:0 18px 55px rgba(0,0,0,.16)!important}
-.range{accent-color:var(--accent)!important}
-.range::-webkit-slider-thumb{background:var(--accent)!important;border:2px solid var(--bg)!important}
+.entity-card,.quick-card,.stat-card,.profile-edit-panel,.profile-now-card,.hero-entity,.queue-item{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;box-shadow:none}
+.entity-card:hover,.quick-card:hover,.queue-item:hover,.queue-item.current{background:var(--panel2)!important;border-color:var(--line)!important}
+.entity-card strong,.quick-card strong{color:var(--text)!important}.entity-card span,.quick-card small{color:var(--muted)!important}
+.quick-art{background:var(--surface)!important;color:var(--text)!important}
+.player-dock{left:12px;right:12px;bottom:12px;height:82px;flex-basis:82px;padding:9px 16px;gap:16px;
+  background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;border-radius:18px!important;
+  box-shadow:0 14px 42px rgba(0,0,0,.12)!important;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.dock-cover{width:52px;height:52px;flex-basis:52px}.dock-copy strong{color:var(--text)!important}.dock-copy span{color:var(--muted)!important}
+.control-line{gap:17px}.control-btn{color:var(--text)!important}.control-btn.play{width:38px;height:38px}
+.progress-line span,.np-progress span{color:var(--muted)!important}
+.range{background:var(--surface)!important;accent-color:var(--accent)}
+.range::-webkit-slider-thumb{background:var(--accent)!important;border:2px solid var(--bg)!important;box-shadow:none!important}
 .range::-moz-range-thumb{background:var(--accent)!important;border:2px solid var(--bg)!important}
 .now-playing{background:var(--bg)!important}
-.np-bg{opacity:.12!important;filter:grayscale(1)!important}
-.np-art{border:1px solid var(--glass-border)!important;box-shadow:0 28px 80px rgba(0,0,0,.28)!important}
-.np-art-wrap:before{background:radial-gradient(ellipse,var(--glass-highlight),transparent 70%)!important}
-.np-top{background:var(--glass-bg)!important;border-bottom:1px solid var(--glass-border)!important}
+.np-bg{background:radial-gradient(ellipse at 50% 30%,var(--surface),transparent 55%)!important;opacity:.42!important}
+.np-top{padding:20px clamp(18px,4vw,48px);border-bottom:1px solid var(--line);background:var(--glass-bg);backdrop-filter:blur(24px)}
 .np-top-label{color:var(--muted)!important}
-.profile-banner{background:linear-gradient(115deg,var(--surface),var(--panel2),var(--bg2))!important;border:1px solid var(--glass-border)!important}
-.profile-banner:before,.profile-banner:after{border-color:var(--line)!important}
-.profile-avatar{background:var(--surface)!important;border-color:var(--bg)!important;color:var(--text)!important}
-.profile-stats,.profile-stats strong{color:var(--text)!important}
-.profile-section h2{color:var(--text)!important}
-.settings-section{border-color:var(--line)!important}
-.settings-label{color:var(--muted)!important}
-.settings-note,.modal p{color:var(--muted)!important}
-.plain-btn{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
-.status-toast{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important;box-shadow:var(--shadow)!important}
-.mobile-nav{border-top:1px solid var(--glass-border)!important}
+.np-layout{max-width:1040px;margin:7vh auto 50px;padding:26px;grid-template-columns:210px minmax(0,1fr);gap:36px;
+  border:1px solid var(--glass-border);border-radius:24px;background:var(--glass-bg);box-shadow:var(--shadow)}
+.np-art-wrap{max-width:190px}.np-art{border-radius:17px;border:1px solid var(--glass-border);box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.np-art-wrap:before{background:radial-gradient(ellipse,var(--glass-highlight),transparent 70%)!important;filter:blur(30px)}
+.np-kicker{color:var(--muted)!important}.np-title{color:var(--text)!important;font-size:clamp(27px,4vw,42px);letter-spacing:-1.4px}
+.np-artist,.np-album{color:var(--muted)!important}.np-controls{margin-top:24px}
+.np-control-row{margin:18px 0}.np-control-row .control-btn.play{width:54px;height:54px}
+.np-bottom-tools{border-top:1px solid var(--line);padding-top:15px}.quality-select{background:var(--panel2)!important;border:1px solid var(--line)!important;color:var(--text)!important;border-radius:10px}
+.queue-drawer,.modal{background:var(--glass-bg)!important;border-color:var(--glass-border)!important;backdrop-filter:blur(28px)}
+.modal h3{color:var(--text)!important}.modal p,.settings-note{color:var(--muted)!important}
+.field,.profile-field input,.profile-field textarea{background:var(--panel2)!important;border:1px solid var(--line)!important;color:var(--text)!important}
+.plain-btn{background:var(--surface)!important;color:var(--text)!important;border:1px solid var(--line)}
+.status-toast{background:var(--active-bg)!important;color:var(--active-text)!important;border:1px solid var(--line)}
+.profile-banner{height:165px;position:relative;overflow:hidden;border-radius:19px 19px 0 0;border:1px solid var(--glass-border)!important;
+  background:linear-gradient(120deg,var(--surface),var(--panel2),var(--bg2))!important}
+.profile-banner-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);opacity:.62}
+.profile-banner-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.48),rgba(0,0,0,.08) 60%,rgba(0,0,0,.28))}
+.profile-banner-label{position:absolute;left:20px;bottom:16px;color:#fff!important;font-size:9px;letter-spacing:2px;font-weight:800}
+.profile-header{position:relative;margin-top:-40px;z-index:2}
+.profile-avatar{background:var(--surface)!important;border:5px solid var(--bg)!important;color:var(--text)!important;box-shadow:0 8px 25px rgba(0,0,0,.14)}
+.profile-identity h1,.profile-stats,.profile-stats strong,.profile-section h2{color:var(--text)!important}
+.profile-handle,.profile-bio,.section-note,.profile-footnote{color:var(--muted)!important}
+.profile-stats{display:flex;gap:20px;flex-wrap:wrap}
+.profile-stats strong{font-size:19px;display:block}
+.profile-section{margin-top:27px}
+.profile-section h2{font-size:18px;letter-spacing:-.5px}
+.library-heading{display:flex;justify-content:space-between;align-items:end;gap:14px}
+.library-heading .page-subtitle{margin-bottom:0}
+.library-create-button{flex:0 0 auto}
+.library-tabs{display:flex;gap:8px;margin:23px 0 18px;overflow:auto;padding-bottom:2px}
+.library-tab{padding:9px 17px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}
+.library-tab.active{background:var(--active-bg);color:var(--active-text);border-color:var(--active-bg)}
+.library-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.library-tile{min-width:0;padding:0;text-align:left;background:transparent;border:0;color:var(--text)}
+.library-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:15px;background:var(--surface);border:1px solid var(--line);filter:grayscale(1)}
+.library-art-fallback{display:grid;place-items:center;color:var(--text);background:linear-gradient(145deg,var(--panel2),var(--surface))}
+.library-art-fallback svg{width:35px;height:35px}
+.library-tile strong{display:block;margin-top:9px;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-tile small{display:block;margin-top:4px;color:var(--muted);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.library-tile:hover .library-art{transform:translateY(-2px);box-shadow:var(--shadow)}
+.library-create-tile{display:flex;flex-direction:column;align-items:start}
+.library-create-icon{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:15px;background:var(--panel2);border:1px dashed var(--muted);color:var(--text)}
+.library-create-icon svg{width:34px;height:34px}
+.library-song-list{margin-top:4px}
+.mobile-nav{display:none;background:var(--glass-bg)!important;border-top:1px solid var(--line)!important;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
 .mobile-nav button{color:var(--muted)!important}.mobile-nav button.active{color:var(--text)!important}
-
-.hero-record:before{border-color:var(--line)!important;box-shadow:none!important}
-.hero-record img{background:var(--surface)!important}
-.hero-eq i{background:var(--accent)!important;box-shadow:0 0 10px var(--line)!important}
-.quick-art{background:var(--surface)!important;color:var(--text)!important}
-.text-button:hover{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
-.stat-icon{background:var(--surface)!important;color:var(--text)!important}
-.row-actions .tiny-btn:hover,.dock-like:hover,.control-btn:hover{border-color:var(--line)!important}
-:focus-visible{outline-color:var(--accent)!important}
-@media(prefers-reduced-transparency:reduce){
-  .sidebar,.topbar,.mobile-nav,.player-dock,.queue-drawer,.modal,.searchbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg2)!important}
+.mobile-nav button.active svg{color:var(--text)!important}
+@media(max-width:1100px){
+  :root{--sidebar:220px}.hero-art-stack{width:31%;right:3%}.hero-copy{max-width:62%}
+  .made-grid,.library-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+  .song-row{grid-template-columns:22px 46px minmax(0,1fr) 156px;gap:8px}
+  .song-cover{width:46px;height:46px;flex-basis:46px}.row-actions{width:156px;min-width:156px;flex-basis:156px;gap:0}
+  .row-actions .tiny-btn{width:39px;min-width:39px;flex-basis:39px}
+}
+@media(max-width:760px){
+  .app-shell{grid-template-columns:1fr}.sidebar{display:none}
+  .topbar{height:64px;flex-basis:64px;padding:0 12px;gap:8px}
+  .search-wrap{max-width:none}.searchbox{height:39px;padding:0 12px}.searchbox input{font-size:11px}
+  .top-actions{gap:4px}.icon-btn,.profile-trigger{width:33px;height:33px}
+  .content{padding:15px 12px 155px}
+  .hero.hero-home{min-height:270px;padding:23px 18px 126px;align-items:flex-start}
+  .hero-copy{max-width:100%}.hero .eyebrow{font-size:8px}.hero h1{font-size:36px;letter-spacing:-1.8px;margin:10px 0 8px}
+  .hero p{font-size:11px}.hero-actions{margin-top:13px}.primary-btn,.secondary-btn{padding:9px 12px;font-size:10px}
+  .hero-art-stack{width:140px;height:120px;right:7%;top:auto;bottom:-4px;transform:none;opacity:.96}
+  .hero.hero-home:after{width:180px;height:180px;right:-3%;top:auto;bottom:-12%;transform:none}
+  .section{margin-top:23px}.section-head{margin-bottom:11px}.section-head h2{font-size:16px}.section-head p{font-size:9px}
+  .made-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .made-card{aspect-ratio:1.18;border-radius:13px}.made-copy{left:10px;bottom:9px}.made-copy strong{font-size:10px}.made-copy small{font-size:8px}
+  .made-play{right:9px;bottom:9px;width:25px;height:25px}
+  .song-row{grid-template-columns:40px minmax(0,1fr) 108px;gap:7px;padding:7px 3px;min-height:56px}
+  .song-index{display:none}.song-cover{width:40px;height:40px;flex-basis:40px}
+  .row-actions{width:108px;min-width:108px;flex-basis:108px;gap:0}
+  .row-actions .tiny-btn{width:27px;min-width:27px;flex-basis:27px;height:36px;padding:0}
+  .song-meta strong{font-size:clamp(.72rem,3.2vw,.84rem)}.song-meta span{font-size:clamp(.64rem,2.8vw,.72rem)}
+  .player-dock{left:7px;right:7px;bottom:calc(62px + env(safe-area-inset-bottom));height:67px;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:6px 8px;border-radius:15px!important}
+  .dock-cover{width:43px;height:43px;flex-basis:43px}.dock-track{gap:8px}.dock-copy strong{font-size:10px}.dock-copy span{font-size:8px}
+  .dock-like,.dock-tools,.dock-controls .progress-line,.dock-controls .control-line .secondary-mini{display:none}
+  .dock-controls{display:flex;justify-content:end}.control-line{gap:12px}.control-line .control-btn[data-action="shuffle"],.control-line .control-btn[data-action="repeat"],.control-line .control-btn[data-action="previous"]{display:none}
+  .control-btn.play{width:35px;height:35px}
+  .mobile-nav{position:absolute;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:62px;left:0;right:0;bottom:0;z-index:9;padding:6px 8px env(safe-area-inset-bottom)}
+  .mobile-nav button{display:grid;justify-items:center;align-content:center;gap:3px;font-size:9px}
+  .mobile-nav button svg{width:18px;height:18px}
+  .np-layout{grid-template-columns:1fr;gap:17px;margin:18px auto 35px;padding:17px;border-radius:19px;width:calc(100% - 26px)}
+  .np-art-wrap{max-width:min(58vw,225px)}.np-top{padding:12px 14px}.np-top .brand-mark{width:30px;height:30px}
+  .np-top .brand-name{font-size:13px}.np-top-label{font-size:8px}.np-title{font-size:27px}
+  .np-controls{margin-top:18px}.np-control-row{margin:14px 0}.np-control-row .control-btn.play{width:49px;height:49px}
+  .np-bottom-tools{justify-content:center;gap:7px;flex-wrap:wrap}.np-bottom-tools .tiny-btn{font-size:9px}
+  .quality-select{font-size:9px;max-width:96px}
+  .profile-banner{height:125px}.profile-header{padding:0 11px 14px;gap:9px;align-items:flex-start;flex-wrap:wrap}
+  .profile-avatar{width:76px;height:76px;flex:0 0 76px;margin-top:-33px}
+  .profile-identity{padding-top:4px;flex:1 1 calc(100% - 95px)}.profile-identity h1{font-size:22px}
+  .profile-handle,.profile-bio{font-size:9px}.profile-stats{gap:11px;font-size:9px}.profile-stats strong{font-size:14px}
+  .profile-controls{width:100%;flex-direction:row;justify-content:flex-start;padding:0}
+  .profile-edit-panel{grid-template-columns:1fr;padding:11px}.profile-field.full,.profile-edit-actions{grid-column:auto}
+  .library-heading{align-items:start}.library-heading .page-title{font-size:28px}.library-create-button{padding:9px 11px;font-size:9px}
+  .library-tabs{gap:6px;margin:16px 0 13px}.library-tab{padding:8px 12px;font-size:10px}
+  .library-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .library-tile strong{font-size:11px}.library-tile small{font-size:9px}
+}
+@media(max-width:390px){
+  .content{padding-left:10px;padding-right:10px}
+  .hero.hero-home{min-height:260px;padding-left:15px}.hero h1{font-size:32px}
+  .hero-art-stack{width:122px;height:110px;right:4%}
+  .made-grid{gap:8px}.made-copy strong{font-size:9px}
+  .song-row{grid-template-columns:36px minmax(0,1fr) 100px;gap:5px}
+  .song-cover{width:36px;height:36px;flex-basis:36px}
+  .row-actions{width:100px;min-width:100px;flex-basis:100px}
+  .row-actions .tiny-btn{width:25px;min-width:25px;flex-basis:25px}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .hero.hero-home{min-height:235px;padding:28px}.hero-art-stack{width:28%;right:3%}.hero-copy{max-width:65%}
+}
+@media(max-height:560px) and (orientation:landscape) and (max-width:900px){
+  .content{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+  .hero.hero-home{min-height:210px;padding-bottom:20px}.hero-art-stack{width:145px;height:130px;right:4%}
+  .player-dock{bottom:calc(56px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
@@ -926,7 +1035,15 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
         <div class="nav-label" data-i18n="yourPlaylists">YOUR PLAYLISTS</div>
         <div class="sidebar-playlists" id="sidebarPlaylists"><div class="search-hint">Your playlists will appear here.</div></div>
       </div>
-      <div class="sidebar-bottom"><strong>Made for the way you listen.</strong><p>Discover a new favourite, save a moment, and let the music take it from here.</p></div>
+      <div class="sidebar-footer">
+        <button class="sidebar-footer-item" data-action="open-settings"><i data-lucide="settings"></i><span>Settings</span></button>
+        <button class="sidebar-footer-item" id="sidebarThemeToggle" data-action="toggle-theme" aria-label="Toggle appearance"><i data-lucide="sun-moon"></i><span id="sidebarThemeLabel">Light Mode</span><span class="theme-switch"><i></i></span></button>
+        <button class="sidebar-user" data-page="profile">
+          <span class="sidebar-user-avatar" id="sidebarUserAvatar">M</span>
+          <span class="sidebar-user-copy"><strong id="sidebarUserName">Music Lover</strong><small id="sidebarUserHandle">@musiclover</small></span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+      </div>
     </aside>
     <section class="main-column">
       <header class="topbar">
@@ -965,9 +1082,7 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
   <nav class="mobile-nav" aria-label="Primary navigation">
     <button class="active" data-page="home" aria-current="page"><i data-lucide="house"></i><span data-i18n="home">Home</span></button>
     <button data-page="search"><i data-lucide="search"></i><span data-i18n="search">Search</span></button>
-    <button data-page="discover"><i data-lucide="compass"></i><span data-i18n="discover">New</span></button>
     <button data-page="library"><i data-lucide="library"></i><span data-i18n="library">Library</span></button>
-    <button data-page="liked"><i data-lucide="heart"></i><span data-i18n="likedSongs">Songs</span></button>
     <button data-page="profile"><i data-lucide="user"></i><span data-i18n="profile">Profile</span></button>
   </nav>
   <section class="now-playing" id="nowPlaying">
@@ -1043,7 +1158,7 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
-    page:"home",query:"",searchType:"all",results:[],current:null,queue:[],queueIndex:-1,
+    page:"home",query:"",searchType:"all",libraryFilter:"playlists",results:[],current:null,queue:[],queueIndex:-1,
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
     theme:read("sonora-theme","light"),language:read("sonora-language","en"),
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
@@ -1130,11 +1245,15 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
     document.body.setAttribute("data-theme",state.theme);
     save("sonora-theme",state.theme);
     const meta=$('meta[name="theme-color"]');if(meta)meta.content=state.theme==="dark"?"#000000":"#ffffff";
+    const label=state.theme==="dark"?"Dark Mode":"Light Mode";
+    const sideLabel=$("#sidebarThemeLabel");if(sideLabel)sideLabel.textContent=label;
     const themeButton=$("#themeToggle");
     if(themeButton){
-      const label=state.theme==="dark"?"Switch to light theme":"Switch to dark theme";
-      themeButton.title=label;themeButton.setAttribute("aria-label",label);
+      const next=state.theme==="dark"?"Switch to light theme":"Switch to dark theme";
+      themeButton.title=next;themeButton.setAttribute("aria-label",next);
     }
+    const sideButton=$("#sidebarThemeToggle");
+    if(sideButton)sideButton.setAttribute("aria-pressed",String(state.theme==="dark"));
     $('[data-action="theme-dark"]').forEach(function(button){
       button.classList.toggle("active",state.theme==="dark");button.setAttribute("aria-pressed",String(state.theme==="dark"));
     });
@@ -1324,50 +1443,71 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
     const content=$("#content");
     content.innerHTML=
       '<div class="home-dashboard">'+
-        '<div class="welcome-row"><div class="welcome-copy"><div class="welcome-kicker">SONIC BOOM · PERSONAL RADIO</div><h1 class="dashboard-title">Your world.<br><span>Set to sound.</span></h1><p class="welcome-subtitle">A front-row seat to the songs, voices and discoveries that make your day yours.</p></div><div class="welcome-badge"><span class="live-dot"></span> YOUR MUSIC UNIVERSE</div></div>'+
-        '<div class="hero">'+
+        '<section class="hero hero-home">'+
           '<div class="hero-copy">'+
-            '<div class="eyebrow"><span class="signal-dot"></span> THE SOUND OF RIGHT NOW</div>'+
-            '<h1>Turn it up.<br><em>Feel everything.</em></h1>'+
-            '<p>Fresh discoveries, familiar favourites and your next repeat-worthy track. Press play and make this moment yours.</p>'+
-            '<div class="hero-actions"><button class="primary-btn" id="playFeatured" data-action="play-featured"><i data-lucide="play"></i> Play the mix</button><button class="secondary-btn" data-action="search-prompt"><i data-lucide="compass"></i> Explore sounds</button></div>'+
-            '<div class="hero-meta"><span><b>01</b> LIVE CATALOGUE</span><span><b>∞</b> REPEAT MATERIAL</span></div>'+
+            '<div class="eyebrow">SONIC BOOM · DISCOVER YOUR SOUND</div>'+
+            '<h1>Good Music.<br><em>Better Vibes.</em></h1>'+
+            '<p>Discover. Play. Repeat.</p>'+
+            '<div class="hero-actions"><button class="primary-btn" id="playFeatured" data-action="play-featured"><i data-lucide="play"></i> Play Now</button><button class="secondary-btn" data-page="discover"><i data-lucide="compass"></i> Explore</button></div>'+
           '</div>'+
-          '<div class="hero-art-stack" aria-hidden="true"><div class="hero-record"><img id="heroCover" alt="Featured track artwork"><span class="record-hole"></span></div><div class="hero-caption">SONIC BOOM · SIDE A</div><div class="hero-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'+
-        '</div>'+
-        '<div class="stat-strip">'+
-          '<div class="stat-card"><div class="stat-icon"><i data-lucide="clock-3"></i></div><div><strong>'+state.history.length+'</strong><span>Recently played</span></div></div>'+
-          '<div class="stat-card"><div class="stat-icon"><i data-lucide="heart"></i></div><div><strong>'+state.liked.length+'</strong><span>Loved tracks</span></div></div>'+
-          '<div class="stat-card"><div class="stat-icon"><i data-lucide="disc-3"></i></div><div><strong>'+state.playlists.length+'</strong><span>Your playlists</span></div></div>'+
-        '</div>'+
-        '<section class="section"><div class="section-head"><div><div class="section-kicker">CHOOSE YOUR MOOD</div><h2 style="margin-top:7px">What are we feeling?</h2><p>Pick a lane. We will bring the soundtrack.</p></div><button class="text-button" data-page="discover">All moods ↗</button></div><div class="mood-grid"><button class="mood-card" data-query="feel good hindi songs">Good energy</button><button class="mood-card" data-query="chill indie hindi songs">Slow mornings</button><button class="mood-card" data-query="romantic hindi songs">Heart on sleeve</button><button class="mood-card" data-query="punjabi workout hits">No brakes</button></div></section>'+
-        '<section class="section"><div class="section-head"><div><div class="section-kicker">ON HEAVY ROTATION</div><h2 style="margin-top:7px">Freshly discovered</h2><p>Tracks making noise across the catalogue.</p></div><button class="text-button" data-page="search">Browse tracks ↗</button></div><div id="freshFinds" class="song-list"><div class="loading">Tuning into the catalogue…</div></div></section>'+
-        '<section class="section"><div class="section-head"><div><div class="section-kicker">THE DEEP CUTS</div><h2 style="margin-top:7px">Worth the artwork</h2><p>Albums, artists and playlists to get lost in.</p></div><button class="text-button" data-page="discover">Discover more ↗</button></div><div id="homeCollections" class="search-results-grid"><div class="loading">Pulling together a few gems…</div></div></section>'+
-        '<section class="section"><div class="section-head"><div><div class="section-kicker">BACK IN YOUR ORBIT</div><h2 style="margin-top:7px">Recently played</h2><p>Pick up right where the music left off.</p></div><button class="text-button" data-page="recent">Listening history ↗</button></div><div id="homeRecent" class="song-list">'+(state.history.length?state.history.slice(0,5).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will live here. Play a song and start your story.</div>')+'</div></section>'+
+          '<div class="hero-art-stack" aria-hidden="true">'+
+            '<svg class="hero-headphones" viewBox="0 0 440 320" role="img" aria-label="Monochrome headphones">'+
+              '<defs><linearGradient id="sbHeadphoneMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".24" stop-color="#777"/><stop offset=".52" stop-color="#171717"/><stop offset=".78" stop-color="#999"/><stop offset="1" stop-color="#292929"/></linearGradient><linearGradient id="sbHeadphonePad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#444"/><stop offset=".45" stop-color="#090909"/><stop offset="1" stop-color="#666"/></linearGradient><filter id="sbHeadphoneShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter></defs>'+
+              '<ellipse cx="220" cy="278" rx="145" ry="18" fill="#000" opacity=".2" filter="url(#sbHeadphoneShadow)"/>'+
+              '<path d="M98 177V135C98 55 148 18 220 18s122 37 122 117v42" fill="none" stroke="url(#sbHeadphoneMetal)" stroke-width="34" stroke-linecap="round"/>'+
+              '<path d="M111 157V135c0-66 43-100 109-100s109 34 109 100v22" fill="none" stroke="#f4f4f4" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>'+
+              '<rect x="58" y="139" width="91" height="142" rx="38" fill="url(#sbHeadphoneMetal)"/>'+
+              '<rect x="291" y="139" width="91" height="142" rx="38" fill="url(#sbHeadphoneMetal)"/>'+
+              '<rect x="73" y="153" width="61" height="114" rx="28" fill="url(#sbHeadphonePad)"/>'+
+              '<rect x="306" y="153" width="61" height="114" rx="28" fill="url(#sbHeadphonePad)"/>'+
+              '<path d="M87 170v74M353 170v74" stroke="#ddd" stroke-opacity=".24" stroke-width="4" stroke-linecap="round"/>'+
+              '<path d="M98 151q-9 14-9 35M342 151q9 14 9 35" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+            '</svg>'+
+          '</div>'+
+        '</section>'+
+        '<section class="section made-for-section">'+
+          '<div class="section-head"><div><h2>Made for You</h2><p>Four moods. One place to press play.</p></div><button class="text-button" data-page="discover">See All <span aria-hidden="true">→</span></button></div>'+
+          '<div class="made-grid" id="homeMadeFor"><div class="loading">Finding your mixes…</div></div>'+
+        '</section>'+
+        '<section class="section">'+
+          '<div class="section-head"><div><h2>Fresh Finds</h2><p>Popular tracks from the live catalogue.</p></div><button class="text-button" data-page="search">See All <span aria-hidden="true">→</span></button></div>'+
+          '<div id="freshFinds" class="song-list"><div class="loading">Tuning into the catalogue…</div></div>'+
+        '</section>'+
+        '<section class="section">'+
+          '<div class="section-head"><div><h2>Recently Played</h2><p>Pick up where the music left off.</p></div><button class="text-button" data-page="recent">See All <span aria-hidden="true">→</span></button></div>'+
+          '<div id="homeRecent" class="song-list">'+(state.history.length?state.history.slice(0,5).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will appear here after you play some music.</div>')+'</div>'+
+        '</section>'+
       '</div>';
     icons();
-    searchSongs("trending hindi songs","all",16).then(function(data){
-      const songs=(data&&data.songs&&data.songs.results)||(data&&data.topQuery&&data.topQuery.results)||[];
-      showHomeTracks(songs);
-      const first=songs[0];
+    searchSongs("trending hindi songs","all",20).then(function(data){
+      const rows=(data&&data.songs&&data.songs.results)||(data&&data.topQuery&&data.topQuery.results)||[];
+      showHomeTracks(rows);
+      const tracks=rows.map(normalizeSong).filter(function(track){return track.id});
+      const first=tracks[0];
       if(first){
-        const normalized=normalizeSong(first);
-        state.featured=normalized;
-        const cover=$("#heroCover");if(cover)cover.src=normalized.image||"";
-        const playButton=$("#playFeatured");if(playButton)playButton.dataset.id=normalized.id;
+        state.featured=first;
+        const playButton=$("#playFeatured");if(playButton)playButton.dataset.id=first.id;
       }
-      const albums=(data&&data.albums&&data.albums.results)||[];
-      const artists=(data&&data.artists&&data.artists.results)||[];
-      const playlists=(data&&data.playlists&&data.playlists.results)||[];
-      const picks=[]
-        .concat(albums.slice(0,3).map(function(x){return {item:x,type:"albums"}}))
-        .concat(artists.slice(0,2).map(function(x){return {item:x,type:"artists"}}))
-        .concat(playlists.slice(0,2).map(function(x){return {item:x,type:"playlists"}}));
-      const target=$("#homeCollections");
-      if(target){target.innerHTML=picks.length?picks.map(function(x){return entityCard(x.item,x.type)}).join(""):'<div class="empty-state">More catalogue picks will appear here soon.</div>';icons()}
+      const mixes=[
+        {title:"Your Daily Mix",subtitle:"Made for your day",query:"top hindi hits"},
+        {title:"Chill Vibes",subtitle:"Relax & unwind",query:"chill hindi songs"},
+        {title:"Workout Beats",subtitle:"Push harder",query:"workout hindi songs"},
+        {title:"Love Songs",subtitle:"Feel the love",query:"romantic hindi songs"}
+      ];
+      const target=$("#homeMadeFor");
+      if(target){
+        target.innerHTML=mixes.map(function(mix,index){
+          const track=tracks[index]||tracks[0];
+          const art=track&&track.image?'<img src="'+esc(track.image)+'" alt="" loading="lazy">':'<div class="made-card-fallback"><i data-lucide="disc-3"></i></div>';
+          return '<button class="made-card" data-query="'+esc(mix.query)+'" aria-label="Explore '+esc(mix.title)+'">'+
+            art+'<span class="made-card-shade"></span><span class="made-play"><i data-lucide="play"></i></span>'+
+            '<span class="made-copy"><strong>'+esc(mix.title)+'</strong><small>'+esc(mix.subtitle)+'</small></span></button>';
+        }).join("");
+        icons();
+      }
     }).catch(function(error){
       const target=$("#freshFinds");if(target)target.innerHTML='<div class="empty-state">Music could not load. '+esc(error.message)+'</div>';
-      const picks=$("#homeCollections");if(picks)picks.innerHTML='<div class="empty-state">The catalogue is taking a break. Try Search.</div>';
+      const mixes=$("#homeMadeFor");if(mixes)mixes.innerHTML='<div class="empty-state">Your mixes will appear here when the catalogue is available.</div>';
     });
   }
   function renderSearchPage(){
@@ -1438,23 +1578,56 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
   }
   function renderLibrary(){
     const content=$("#content");
+    const filter=state.libraryFilter||"playlists";
+    const allTracks=state.liked.concat(state.history).filter(function(track,index,all){
+      return all.findIndex(function(item){return String(item.id)===String(track.id)})===index;
+    });
+    const artists=[];
+    const albums=[];
+    allTracks.forEach(function(track){
+      const artist=String(track.artist||"").split(",")[0].trim();
+      const album=String(track.album||"").trim();
+      if(artist&&!artists.some(function(item){return item.name.toLowerCase()===artist.toLowerCase()}))artists.push({name:artist,image:track.image});
+      if(album&&!albums.some(function(item){return item.name.toLowerCase()===album.toLowerCase()}))albums.push({name:album,image:track.image,artist:track.artist||""});
+    });
+    const tabs=["playlists","artists","albums","songs"];
+    let body="";
+    function tile(title,subtitle,image,attrs){
+      const artwork=image?'<img class="library-art" src="'+esc(image)+'" alt="" loading="lazy">':'<div class="library-art library-art-fallback"><i data-lucide="music-2"></i></div>';
+      return '<button class="library-tile" '+attrs+'>'+artwork+'<strong>'+esc(title)+'</strong><small>'+esc(subtitle)+'</small></button>';
+    }
+    if(filter==="playlists"){
+      const cards=[];
+      cards.push(tile("Liked Songs",state.liked.length+" songs",state.liked[0]&&state.liked[0].image,'data-page="liked"'));
+      cards.push(tile("Recently Played",state.history.length+" tracks",state.history[0]&&state.history[0].image,'data-page="recent"'));
+      state.playlists.forEach(function(playlist){
+        cards.push(tile(playlist.name,playlist.tracks.length+" songs",playlist.tracks[0]&&playlist.tracks[0].image,'data-action="open-playlist" data-id="'+esc(playlist.id)+'"'));
+      });
+      body=cards.join("")+'<button class="library-tile library-create-tile" data-action="new-playlist"><span class="library-create-icon"><i data-lucide="plus"></i></span><strong>Create Playlist</strong><small>Make a collection of your own</small></button>';
+    }else if(filter==="artists"){
+      body=artists.length?artists.slice(0,24).map(function(item){return tile(item.name,"Artist",item.image,'data-query="'+esc(item.name)+'"')}).join(""):'<div class="empty-state">Artists you play will appear here.</div>';
+    }else if(filter==="albums"){
+      body=albums.length?albums.slice(0,24).map(function(item){return tile(item.name,item.artist,item.image,'data-query="'+esc(item.name+" "+item.artist)+'"')}).join(""):'<div class="empty-state">Albums from your listening history will appear here.</div>';
+    }else{
+      body=allTracks.length?'<div class="song-list library-song-list">'+allTracks.map(trackRow).join("")+'</div>':'<div class="empty-state">Your saved and recently played songs will appear here.</div>';
+    }
     content.innerHTML=
-      '<h1 class="page-title">Your Library</h1><p class="page-subtitle">Your saved songs and playlists, kept on this device.</p>'+
-      '<div class="quick-grid">'+
-      '<button class="quick-card" data-page="liked"><div class="quick-art"><i data-lucide="heart"></i></div><div><strong>Liked Songs</strong><small>'+state.liked.length+' songs saved</small></div></button>'+
-      '<button class="quick-card" data-page="recent"><div class="quick-art" style="background:linear-gradient(135deg,#426f78,#82aba8)"><i data-lucide="clock-3"></i></div><div><strong>Recently Played</strong><small>'+state.history.length+' tracks in history</small></div></button>'+
-      '<button class="quick-card" data-action="new-playlist"><div class="quick-art" style="background:linear-gradient(135deg,#6853ad,#ac9ad7)"><i data-lucide="plus"></i></div><div><strong>Create Playlist</strong><small>Make a collection your own</small></div></button>'+
-      '<button class="quick-card" data-action="open-queue"><div class="quick-art" style="background:linear-gradient(135deg,#9a6680,#d9a8b9)"><i data-lucide="list-music"></i></div><div><strong>Up Next</strong><small>'+state.queue.length+' tracks in queue</small></div></button>'+
-      '</div><section class="section"><div class="section-head"><div><h2>Your playlists</h2><p>Made by you, for you.</p></div><button class="text-button" data-action="new-playlist">+ New playlist</button></div><div class="search-results-grid" id="libraryPlaylists"></div></section>';
-    const target=$("#libraryPlaylists");
-    target.innerHTML=state.playlists.length?state.playlists.map(function(p){return '<button class="entity-card" data-action="open-playlist" data-id="'+esc(p.id)+'"><div class="entity-art" style="display:grid;place-items:center;background:linear-gradient(135deg,#6f58a6,#c6a8c3)"><i data-lucide="music-2" style="width:35px;height:35px"></i></div><strong>'+esc(p.name)+'</strong><span>'+p.tracks.length+' songs</span></button>'}).join(""):'<div class="empty-state">You have not made a playlist yet. Start with a collection for every mood.</div>';
+      '<div class="library-page"><div class="library-heading"><div><div class="section-kicker">YOUR MUSIC COLLECTION</div><h1 class="page-title">Your Library</h1><p class="page-subtitle">Everything you keep close, in one place.</p></div><button class="primary-btn library-create-button" data-action="new-playlist"><i data-lucide="plus"></i> Create</button></div>'+
+      '<div class="library-tabs" role="tablist" aria-label="Library categories">'+tabs.map(function(tab){return '<button class="library-tab '+(filter===tab?"active":"")+'" data-library-filter="'+tab+'" role="tab" aria-selected="'+(filter===tab)+'">'+tab.charAt(0).toUpperCase()+tab.slice(1)+'</button>'}).join("")+'</div>'+
+      '<div class="library-grid" id="libraryContent">'+body+'</div></div>';
     icons();
   }
   function refreshProfileTrigger(){
-    const button=$("#profileTrigger");if(!button)return;
+    const button=$("#profileTrigger");
     const profile=state.profile||{};
-    button.innerHTML=profile.avatar?'<img src="'+esc(profile.avatar)+'" alt="">':'<i data-lucide="user"></i>';
-    button.title=profile.name||"Music Profile";
+    if(button){
+      button.innerHTML=profile.avatar?'<img src="'+esc(profile.avatar)+'" alt="">':'<i data-lucide="user"></i>';
+      button.title=profile.name||"Music Profile";
+    }
+    const sideAvatar=$("#sidebarUserAvatar");
+    if(sideAvatar)sideAvatar.innerHTML=profileAvatarMarkup();
+    const sideName=$("#sidebarUserName");if(sideName)sideName.textContent=profile.name||"Music Lover";
+    const sideHandle=$("#sidebarUserHandle");if(sideHandle)sideHandle.textContent="@"+(profile.handle||"musiclover");
     icons();
   }
   function profileAvatarMarkup(){
@@ -1482,7 +1655,7 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
     const now=state.current?'<div class="profile-now-card"><img src="'+esc(state.current.image||"")+'" alt=""><div><strong>'+esc(state.current.title)+'</strong><span>Listening now · '+esc(state.current.artist)+'</span></div></div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
     content.innerHTML=
       '<div class="profile-page">'+
-        '<div class="profile-banner"><div class="profile-banner-label">Sonic Boom · YOUR MUSIC PROFILE</div></div>'+
+        '<div class="profile-banner">'+(recent[0]&&recent[0].image?'<img class="profile-banner-image" src="'+esc(recent[0].image)+'" alt="">':'')+'<div class="profile-banner-shade"></div><div class="profile-banner-label">Sonic Boom · YOUR MUSIC PROFILE</div></div>'+
         '<div class="profile-header">'+
           '<button class="profile-avatar" data-action="choose-avatar" aria-label="Change profile photo">'+profileAvatarMarkup()+'</button>'+
           '<div class="profile-identity"><div class="eyebrow">MUSIC PROFILE</div><h1>'+esc(profile.name||"Music Lover")+'</h1><p class="profile-handle">@'+esc(profile.handle||"musiclover")+'</p><p class="profile-bio">'+esc(profile.bio||"A little about the music you love.")+'</p>'+
@@ -1751,6 +1924,7 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
     else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
     else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
+    else if(action==="toggle-theme"){setTheme(state.theme==="dark"?"light":"dark")}
     else if(action==="theme-dark"){setTheme("dark");toast("Dark appearance")}
     else if(action==="theme-light"){setTheme("light");toast("Light appearance")}
     else if(action==="clear-history"){
@@ -1799,6 +1973,8 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
   document.addEventListener("click",function(event){
     const pageButton=event.target.closest("[data-page]");
     if(pageButton){nav(pageButton.dataset.page);return}
+    const libraryTab=event.target.closest("[data-library-filter]");
+    if(libraryTab){state.libraryFilter=libraryTab.dataset.libraryFilter||"playlists";renderLibrary();return}
     const mood=event.target.closest("[data-query]");
     if(mood){$("#globalSearch").value=mood.dataset.query;nav("search");performSearch(mood.dataset.query,"all");return}
     const tab=event.target.closest("[data-search-type]");
