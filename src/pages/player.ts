@@ -784,10 +784,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
   }
   function isLiked(id){return state.liked.some(function(t){return String(t.id)===String(id)})}
   function artworkText(value){
-    return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+    return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
   }
   function isCompilationArtwork(album){
-    return /\\b(trending love songs|love songs? forever|romantic hits|timeless love songs|wedding love songs|hot hits|bollywood chartbusters|top romantic hits|best of \\d{4}|1 min insta viral mix|love notes|pyaar unlimited|velvet strings|khwaabon ki dhoop|heartbeat diaries|endless love tracks|winter diaries|weekend chills|weekend wali vibes|soft love|romance reloaded|valentines special|evening vibes|bollywood love lounge|bollywood chillout|couple dance bollywood|happy vibes|happy wali feelings|mashup|lounge vol|viral mix)\\b/i.test(String(album||""));
+    return /\b(trending love songs|love songs? forever|romantic hits|timeless love songs|wedding love songs|hot hits|bollywood chartbusters|top romantic hits|best of \d{4}|1 min insta viral mix|love notes|pyaar unlimited|velvet strings|khwaabon ki dhoop|heartbeat diaries|endless love tracks|winter diaries|weekend chills|weekend wali vibes|soft love|romance reloaded|valentines special|evening vibes|bollywood love lounge|bollywood chillout|couple dance bollywood|happy vibes|happy wali feelings|mashup|lounge vol|viral mix)\b/i.test(String(album||""));
   }
   function artworkArtistOverlap(trackArtist,candidateArtist){
     const left=String(trackArtist||"").split(",").map(artworkText).filter(x=>x.length>2);
@@ -801,7 +801,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     const name=artworkText(candidate.albumName||candidate.title||"");
     const songName=artworkText(candidate.songTitle||"");
     const title=artworkText(track.title);
-    const baseTitle=title.replace(/\\b(trending version|radio version|female|male|lofi mix|remix)\\b/g,"").trim();
+    const baseTitle=title.replace(/\b(trending version|radio version|female|male|lofi mix|remix)\b/g,"").trim();
     let score=0;
     if(songName){
       if(songName===title||songName===baseTitle)score+=11;
@@ -817,8 +817,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }
     score+=Math.min(4,artworkArtistOverlap(track.artist,candidate.artist))*6;
     if(isCompilationArtwork(candidate.albumName))score-=22;
-    if(/\\b(vocals only|slowed|reverb|lofi|instrumental|karaoke|cover version|remix|radio version)\\b/i.test(String(candidate.albumName||"")))score-=16;
-    if(/original motion picture|soundtrack|\\bfrom\\b/i.test(String(candidate.albumName||"")))score+=4;
+    if(/\b(vocals only|slowed|reverb|lofi|instrumental|karaoke|cover version|remix|radio version)\b/i.test(String(candidate.albumName||"")))score-=16;
+    if(/original motion picture|soundtrack|\bfrom\b/i.test(String(candidate.albumName||"")))score+=4;
     const year=Number(candidate.year||0);
     if(year>1900&&year<2025)score+=5;
     return score;
