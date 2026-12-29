@@ -516,17 +516,79 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .row-actions .tiny-btn{width:39px;min-width:39px;flex-basis:39px}
 }
 </style>
+<style id="sonora-apple-inspired">
+:root{color-scheme:light;--bg:#fff;--bg2:#f5f5f7;--panel:#fff;--panel2:#f4f4f6;--surface:#e8e8ed;--line:rgba(0,0,0,.085);--text:#1d1d1f;--muted:#6e6e73;--soft:#8e8e93;--accent:#fa233b;--accent2:#d91430;--accent3:#ff9cab;--green:#248a52;--shadow:0 18px 46px rgba(0,0,0,.09);--sidebar:248px;--radius:18px}
+[data-theme="light"]{color-scheme:light;--bg:#fff;--bg2:#f5f5f7;--panel:#fff;--panel2:#f4f4f6;--surface:#e8e8ed;--line:rgba(0,0,0,.085);--text:#1d1d1f;--muted:#6e6e73;--soft:#8e8e93;--accent:#fa233b;--accent2:#d91430;--accent3:#ff9cab;--green:#248a52;--shadow:0 18px 46px rgba(0,0,0,.09)}
+[data-theme="dark"]{color-scheme:dark;--bg:#111113;--bg2:#19191c;--panel:#202024;--panel2:#29292e;--surface:#37373d;--line:rgba(255,255,255,.09);--text:#f5f5f7;--muted:#b0b0b6;--soft:#85858d;--accent:#ff375f;--accent2:#e92b50;--accent3:#ff9bab;--green:#45c477;--shadow:0 20px 56px rgba(0,0,0,.38)}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;letter-spacing:-.01em}
+.app-shell{grid-template-columns:var(--sidebar) minmax(0,1fr);background:var(--bg)}
+.sidebar{background:var(--bg2);border-right:1px solid var(--line);padding:25px 14px 18px;gap:27px}
+.brand{padding:0 12px;gap:10px}.brand-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#ff536b,#e51d3f);color:#fff;box-shadow:0 5px 14px rgba(250,35,59,.18)}.brand-name{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:17px;letter-spacing:1.6px;font-weight:800}.brand-sub{font-size:8px;letter-spacing:1.6px}
+.nav-label{font-size:10px;letter-spacing:1px;color:var(--soft);padding-left:13px}.nav-item{min-height:42px;padding:9px 13px;border-radius:10px;gap:12px;font-size:13px;color:var(--muted);font-weight:550}.nav-item:hover{background:var(--panel2);color:var(--text)}.nav-item.active{background:rgba(250,35,59,.095);color:var(--accent);font-weight:650}.nav-item.active svg{color:var(--accent)}
+.side-playlist{border-radius:8px}.side-playlist:hover{background:var(--panel2)}.sidebar-bottom{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}
+.main-column{background:var(--bg)}.topbar{height:72px;flex-basis:72px;padding:0 clamp(18px,3vw,38px);gap:20px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(24px)}
+.crumb{font-size:12px;letter-spacing:-.01em;color:var(--text);font-weight:700}.search-wrap{max-width:500px}.searchbox{height:39px;background:var(--panel2);border:0;border-radius:10px;padding:0 13px}.searchbox input{font-size:13px}.shortcut{border:0;background:var(--surface)}
+.top-actions{gap:7px}.icon-btn{width:36px;height:36px;border:0;border-radius:50%;background:var(--panel2);color:var(--muted)}.icon-btn:hover{background:var(--surface);color:var(--text);transform:none}
+.profile-trigger{width:36px;height:36px;border:0;padding:0;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:var(--panel2);color:var(--muted);cursor:pointer}.profile-trigger img{width:100%;height:100%;object-fit:cover}.profile-trigger svg{width:18px;height:18px}
+.content{padding:30px clamp(20px,3vw,42px) 125px;background:var(--bg);scrollbar-width:thin}
+.hero{border-radius:20px;min-height:268px;padding:34px 38px;background:linear-gradient(112deg,#b80f2d 0%,#e51d43 52%,#fa6578 100%);box-shadow:none}.hero:after{border-color:rgba(255,255,255,.22);box-shadow:0 0 0 26px rgba(255,255,255,.06),0 0 0 54px rgba(255,255,255,.035),inset 0 0 45px rgba(255,255,255,.06)}
+.hero h1{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-weight:800;letter-spacing:-1.6px}.hero p{font-size:14px;max-width:455px;color:rgba(255,255,255,.84)}.eyebrow{letter-spacing:1.3px}.hero .eyebrow{color:#ffe2e7}
+.hero-orb{background:radial-gradient(circle at 30% 26%,#fff0f2,#ff9cab 28%,#f2385d 60%,#a80c2d 82%);box-shadow:0 22px 58px rgba(60,0,16,.24),inset -14px -16px 28px rgba(84,0,18,.32)}
+.primary-btn{background:var(--accent);color:#fff;box-shadow:none;border-radius:9px}.primary-btn:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:none}.secondary-btn{border-radius:9px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28)}
+.section{margin-top:32px}.section-head{margin-bottom:13px}.section-head h2{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:21px;font-weight:750;letter-spacing:-.55px}.section-head p{font-size:12px;color:var(--soft)}
+.quick-grid{gap:10px}.quick-card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px;box-shadow:0 2px 8px rgba(0,0,0,.025)}.quick-card:hover{background:var(--panel2);border-color:var(--line);transform:translateY(-2px)}
+.quick-art{border-radius:8px}.mood-card{border-radius:12px;height:100px}
+.song-list{gap:0}.song-row{grid-template-columns:30px 46px minmax(0,1fr) minmax(70px,155px) 48px 110px;gap:12px;padding:8px 9px;border-radius:8px;border-bottom:1px solid var(--line)}.song-row:hover{background:var(--panel2)}
+.song-cover{width:46px;height:46px;border-radius:5px}.song-meta strong{font-size:13px;font-weight:600}.song-meta span,.song-album,.song-duration{font-size:11px}.tiny-btn{border-radius:50%}.tiny-btn:hover{background:var(--surface)}
+.page-title{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:34px;font-weight:800;letter-spacing:-1.15px}.page-subtitle{font-size:13px;color:var(--muted)}
+.filter-chip{border-radius:9px;background:var(--panel2);border:1px solid transparent;padding:8px 13px}.filter-chip.active,.filter-chip:hover{background:rgba(250,35,59,.1);color:var(--accent);border-color:transparent}
+.entity-card{padding:8px;border-radius:12px}.entity-card:hover{background:var(--panel2)}.entity-art{border-radius:8px;box-shadow:none}.entity-card strong{font-size:13px;font-weight:650}.entity-card span{font-size:11px}
+.player-dock{height:82px;padding:9px 22px;gap:18px;background:color-mix(in srgb,var(--bg2) 88%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(28px);box-shadow:0 -6px 24px rgba(0,0,0,.06)}
+.dock-cover{width:50px;height:50px;flex-basis:50px;border-radius:6px}.dock-copy strong{font-size:13px}.dock-copy span{font-size:11px}.dock-like{color:var(--accent)}
+.control-line{gap:16px}.control-btn{color:var(--muted)}.control-btn.play{background:var(--text);color:var(--bg);width:32px;height:32px}.progress-line{gap:8px}.range{height:3px;background:var(--surface);accent-color:var(--accent)}.range::-webkit-slider-thumb{width:8px;height:8px;background:var(--accent)}
+.timeline-wave{display:none!important}.timeline-control{position:relative;display:flex;align-items:center;min-width:0;width:100%}.wave-seek{position:relative;z-index:1;background:var(--surface)!important}
+.np-bg{background:radial-gradient(ellipse at 50% 30%,rgba(250,35,59,.08),transparent 45%),var(--bg)}.np-art{border-radius:14px;box-shadow:0 24px 65px rgba(0,0,0,.16)}.np-title{font-family:-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-1.2px}.np-control-row .control-btn.play{background:var(--accent);color:#fff}.np-bottom-tools .tiny-btn{border-radius:9px}
+.queue-drawer{background:var(--bg2);backdrop-filter:blur(24px)}.queue-item:hover,.queue-item.current{background:var(--panel2)}.modal{background:var(--panel);border-radius:16px}.field{background:var(--panel2);border-radius:9px}.status-toast{background:var(--text);color:var(--bg)}
+.profile-page{max-width:1100px;margin:0 auto}.profile-banner{height:170px;border-radius:18px 18px 0 0;position:relative;overflow:hidden;background:linear-gradient(112deg,#b90f31,#ed3152 58%,#ff8b9a)}
+.profile-banner:before,.profile-banner:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.24);border-radius:50%;width:250px;height:250px;right:12%;top:-120px;box-shadow:0 0 0 24px rgba(255,255,255,.05),0 0 0 50px rgba(255,255,255,.035)}.profile-banner:after{width:145px;height:145px;right:18%;top:-70px}
+.profile-banner-label{position:absolute;left:25px;bottom:20px;color:rgba(255,255,255,.86);font-size:10px;font-weight:800;letter-spacing:1.8px}
+.profile-header{position:relative;display:flex;align-items:flex-end;gap:22px;padding:0 24px 22px;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px}
+.profile-avatar{width:124px;height:124px;flex:0 0 124px;margin-top:-56px;border:5px solid var(--panel);border-radius:50%;background:linear-gradient(140deg,#ff6b7e,#c90e33);display:grid;place-items:center;overflow:hidden;color:#fff;font-size:46px;font-weight:750;position:relative;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-identity{min-width:0;flex:1;padding-top:12px}.profile-identity .eyebrow{color:var(--accent);font-size:10px;font-weight:800}.profile-identity h1{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:clamp(26px,3vw,38px);letter-spacing:-1.2px;margin:7px 0 2px}.profile-handle{font-size:13px;color:var(--muted);margin:0}.profile-bio{font-size:13px;color:var(--muted);line-height:1.5;margin:10px 0 0;max-width:620px}
+.profile-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;padding-bottom:3px}.profile-stats{display:flex;gap:20px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:11px}.profile-stats strong{color:var(--text);font-size:13px;margin-right:4px}
+.profile-edit-panel{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--panel);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.profile-field{display:grid;gap:6px;min-width:0}.profile-field label{font-size:11px;font-weight:700;color:var(--muted)}.profile-field input,.profile-field textarea{width:100%;min-width:0;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;color:var(--text);font:inherit;font-size:13px}.profile-field textarea{min-height:76px;resize:vertical}.profile-field.full{grid-column:1/-1}.profile-edit-actions{display:flex;justify-content:flex-end;gap:8px;grid-column:1/-1}
+.profile-section{margin-top:30px}.profile-section h2{font-size:21px;font-weight:750;letter-spacing:-.5px;margin:0 0 13px}.profile-section .section-note{font-size:12px;color:var(--soft);margin:-7px 0 14px}
+.profile-now-card{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel);max-width:620px}.profile-now-card img{width:58px;height:58px;object-fit:cover;border-radius:7px}.profile-now-card strong{display:block;font-size:13px}.profile-now-card span{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.artist-profile-art{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,hsl(calc(var(--artist-index,0)*39 + 8) 66% 58%),hsl(calc(var(--artist-index,0)*39 + 32) 58% 38%));color:#fff}.artist-profile-art svg{width:28px;height:28px}.profile-footnote{font-size:11px;color:var(--soft);margin-top:28px}
+[hidden]{display:none!important}
+[data-theme="dark"] .sidebar-bottom{background:var(--panel);border-color:var(--line)}[data-theme="dark"] .player-dock{background:rgba(25,25,28,.88);box-shadow:0 -8px 30px rgba(0,0,0,.3)}[data-theme="dark"] .profile-header,[data-theme="dark"] .profile-edit-panel,[data-theme="dark"] .profile-now-card{background:var(--panel)}
+@media(max-width:1050px){:root{--sidebar:220px}.profile-controls{flex-direction:column}.profile-header{gap:16px}}
+@media(max-width:760px){
+.app-shell{grid-template-columns:1fr}.sidebar{display:none}.topbar{height:62px;flex-basis:62px;padding:0 12px;gap:9px}.crumb{display:none}.search-wrap{margin:0}.shortcut{display:none}.top-actions{gap:5px}.icon-btn,.profile-trigger{width:34px;height:34px}
+.content{padding:16px 13px 170px}.hero{min-height:246px;padding:23px 20px;border-radius:15px}.hero-copy{max-width:76%}.hero h1{font-size:31px}.hero p{font-size:12px}.hero-orb{width:112px;height:112px;right:-1%;top:70%;opacity:.85}.hero:after{width:170px;height:170px;right:-8%;top:72%}
+.section{margin-top:26px}.section-head h2{font-size:18px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-card{padding:8px;gap:9px}.quick-art{width:42px;height:42px;flex-basis:42px}.quick-card strong{font-size:11px}.quick-card small{font-size:9px}.mood-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mood-card{height:83px;padding:12px;font-size:12px}
+.song-row{grid-template-columns:18px 40px minmax(0,1fr) 78px;gap:7px;padding:7px 2px}.song-cover{width:40px;height:40px}.song-album,.song-duration{display:none}.row-actions{gap:0}.row-actions .tiny-btn{width:27px}
+.player-dock{left:7px;right:7px;bottom:calc(63px + env(safe-area-inset-bottom));width:auto;height:68px;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:13px}
+.dock-cover{width:43px;height:43px;flex-basis:43px}.dock-track{gap:8px}.dock-copy strong{font-size:11px}.dock-copy span{font-size:9px}.dock-like{padding:4px}.dock-controls{grid-column:2;grid-row:1;gap:0}.control-line{gap:10px}.control-line .control-btn[data-action="shuffle"],.control-line .control-btn[data-action="repeat"]{display:none}.control-btn.play{width:31px;height:31px}.progress-line{width:100%;gap:5px}.progress-line span{font-size:8px}.dock-tools{display:none}
+.mobile-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;height:calc(62px + env(safe-area-inset-bottom));padding:6px 4px env(safe-area-inset-bottom);background:color-mix(in srgb,var(--bg2) 90%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(22px);z-index:10}
+.mobile-nav button{font-size:9px;gap:3px;color:var(--soft)}.mobile-nav button svg{width:17px;height:17px}.mobile-nav button.active{color:var(--accent)}
+.now-playing .np-layout{grid-template-columns:1fr;gap:18px;padding:0 24px;margin:0 auto 45px;max-width:510px}.np-art-wrap{max-width:min(72vw,350px)}.np-top{padding:15px 16px}.np-top-label{font-size:9px}.np-controls{margin-top:24px}.np-title{font-size:29px}.np-artist{font-size:12px}.np-control-row{margin:19px 0}.np-bottom-tools{flex-wrap:wrap;gap:7px}
+.profile-banner{height:128px}.profile-banner-label{left:15px;bottom:15px}.profile-header{padding:0 13px 16px;gap:11px;align-items:flex-start;flex-wrap:wrap}.profile-avatar{width:88px;height:88px;flex-basis:88px;margin-top:-39px;border-width:4px;font-size:34px}.profile-identity{padding-top:7px;flex-basis:calc(100% - 103px)}.profile-identity h1{font-size:26px}.profile-identity .eyebrow{font-size:9px}.profile-handle{font-size:11px}.profile-bio{font-size:11px;margin-top:6px}.profile-stats{gap:11px;margin-top:9px;font-size:10px}.profile-controls{width:100%;flex-direction:row;justify-content:flex-start;padding:0}.profile-edit-panel{grid-template-columns:1fr;padding:13px}.profile-field.full,.profile-edit-actions{grid-column:auto}.profile-section h2{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.quick-card,.entity-card,.nav-item,.icon-btn{transition:none!important}}
+</style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div><div class="brand-name">SONORA</div><span class="brand-sub">YOUR SOUND, YOUR SPACE</span></div></div>
       <div class="nav-group">
         <div class="nav-label" data-i18n="menu">MENU</div>
-        <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span data-i18n="home">Home</span></button>
+        <button class="nav-item active" data-page="home"><i data-lucide="house"></i><span data-i18n="home">Listen Now</span></button>
+        <button class="nav-item" data-page="discover"><i data-lucide="compass"></i><span data-i18n="discover">New</span></button>
         <button class="nav-item" data-page="search"><i data-lucide="search"></i><span data-i18n="search">Search</span></button>
-        <button class="nav-item" data-page="discover"><i data-lucide="compass"></i><span data-i18n="discover">Discover</span></button>
-        <button class="nav-item" data-page="library"><i data-lucide="library"></i><span data-i18n="yourLibrary">Your Library</span></button>
+        <button class="nav-item" data-page="library"><i data-lucide="library"></i><span data-i18n="yourLibrary">Library</span></button>
+        <button class="nav-item" data-page="profile"><i data-lucide="user"></i><span data-i18n="profile">Music Profile</span></button>
       </div>
       <div class="nav-group">
         <div class="nav-label" data-i18n="yourCollection">YOUR COLLECTION</div>
@@ -547,6 +609,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
           <label class="searchbox"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search songs, artists, albums, playlists..." autocomplete="off" aria-label="Search the music catalogue"><span class="shortcut">Ctrl K</span></label>
         </div>
         <div class="top-actions">
+          <button class="profile-trigger" id="profileTrigger" data-page="profile" title="Music Profile" aria-label="Open Music Profile"><i data-lucide="user"></i></button>
           <button class="icon-btn" id="languageToggle" title="Switch language">EN</button>
           <button class="icon-btn" id="themeToggle" title="Switch theme"><i data-lucide="sun-moon"></i></button>
           <button class="icon-btn" id="settingsButton" title="Settings"><i data-lucide="sliders-horizontal"></i></button>
@@ -568,7 +631,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
       </main>
       <div class="player-dock" id="playerDock" style="display:none">
         <div class="dock-track" data-action="open-player"><img class="dock-cover" id="dockCover" alt=""><div class="dock-copy"><strong id="dockTitle">Nothing playing</strong><span id="dockArtist">Choose a song to begin</span></div><button class="dock-like" id="dockLike" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i></button></div>
-        <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><div class="timeline-wave" id="dockWave" aria-hidden="true"></div><input class="range wave-seek" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
+        <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
         <div class="dock-tools"><button class="tiny-btn" data-action="open-queue" title="Queue"><i data-lucide="list-music"></i></button><button class="tiny-btn" data-action="open-player" title="Full player"><i data-lucide="maximize-2"></i></button><i data-lucide="volume-2" style="width:16px;color:var(--muted)"></i><input class="range volume" id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.8"></div>
       </div>
     </section>
@@ -576,9 +639,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
   <nav class="mobile-nav" aria-label="Primary navigation">
     <button class="active" data-page="home" aria-current="page"><i data-lucide="house"></i><span data-i18n="home">Home</span></button>
     <button data-page="search"><i data-lucide="search"></i><span data-i18n="search">Search</span></button>
-    <button data-page="discover"><i data-lucide="compass"></i><span data-i18n="discover">Discover</span></button>
+    <button data-page="discover"><i data-lucide="compass"></i><span data-i18n="discover">New</span></button>
     <button data-page="library"><i data-lucide="library"></i><span data-i18n="library">Library</span></button>
-    <button data-page="liked"><i data-lucide="heart"></i><span data-i18n="likedSongs">Liked</span></button>
+    <button data-page="liked"><i data-lucide="heart"></i><span data-i18n="likedSongs">Songs</span></button>
+    <button data-page="profile"><i data-lucide="user"></i><span data-i18n="profile">Profile</span></button>
   </nav>
   <section class="now-playing" id="nowPlaying">
     <div class="np-bg"></div>
@@ -596,7 +660,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
         <div class="np-album" id="npAlbum"></div>
         
         <div class="np-controls">
-          <div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><div class="timeline-wave" id="npWave" aria-hidden="true"></div><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div>
+          <div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div>
           <div class="np-control-row"><button class="control-btn" data-action="shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play"><i data-lucide="play"></i></button><button class="control-btn" data-action="next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat"><i data-lucide="repeat"></i></button></div>
         </div>
         <div class="np-bottom-tools"><button class="tiny-btn" data-action="toggle-current-like"><i data-lucide="heart"></i><span>Like</span></button><select id="qualitySelect" class="quality-select" aria-label="Streaming quality"><option>Auto quality</option></select><select id="speedSelect" class="quality-select" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><select id="sleepSelect" class="quality-select" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button class="tiny-btn" data-action="open-queue"><i data-lucide="list-music"></i><span>Queue</span></button></div>
@@ -637,6 +701,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     </div>
   </div>
   <div class="status-toast" id="toast" role="status" aria-live="polite"></div>
+  <input id="profileAvatarInput" type="file" accept="image/*" hidden aria-label="Choose profile photo">
   <audio id="audioPlayer" preload="metadata"></audio>
   <script>
 
@@ -647,13 +712,15 @@ button:disabled{cursor:not-allowed;opacity:.55}
   const audio=$("#audioPlayer");
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"MENU",home:"Home",search:"Search",discover:"Discover",yourLibrary:"Your Library",library:"Library",likedSongs:"Liked Songs",recentlyPlayed:"Recently Played",createPlaylist:"Create Playlist",yourCollection:"YOUR COLLECTION",yourPlaylists:"YOUR PLAYLISTS",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
-    hi:{menu:"मेन्यू",home:"होम",search:"खोजें",discover:"खोजें",yourLibrary:"आपकी लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"पसंदीदा गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"प्लेलिस्ट बनाएं",yourCollection:"आपका कलेक्शन",yourPlaylists:"आपकी प्लेलिस्ट",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़"}
+    en:{menu:"SONORA",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
+    hi:{menu:"SONORA",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़"}
   };
+  if(!read("sonora-apple-ui-v1",false)){save("sonora-theme","light");save("sonora-apple-ui-v1",true)}
   const state={
     page:"home",query:"",searchType:"all",results:[],current:null,queue:[],queueIndex:-1,
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
-    theme:read("sonora-theme","dark"),language:read("sonora-language","en"),
+    theme:read("sonora-theme","light"),language:read("sonora-language","en"),
+    profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
     shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null
   };
   const trackMap=new Map();
@@ -751,37 +818,21 @@ button:disabled{cursor:not-allowed;opacity:.55}
       node.classList.toggle("active",active);
       if(active)node.setAttribute("aria-current","page");else node.removeAttribute("aria-current");
     });
-    $("#crumb").textContent=page.toUpperCase().replace("-"," ");
+    const pageLabels={home:"Listen Now",discover:"New",search:"Search",library:"Library",liked:"Songs",recent:"Recently Played",profile:"Music Profile"};
+    $("#crumb").textContent=pageLabels[page]||page.toUpperCase().replace("-"," ");
     if(page==="home")renderHome();
     else if(page==="search")renderSearchPage();
     else if(page==="discover")renderDiscover();
     else if(page==="library")renderLibrary();
     else if(page==="liked")renderLiked();
     else if(page==="recent")renderRecent();
+    else if(page==="profile")renderProfile();
     else if(page.indexOf("playlist:")===0)renderPlaylist(page.slice(9));
     icons();
   }
   function formatTime(seconds){const n=Math.floor(Number(seconds)||0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
-  function buildTimelineWaves(){
-    ["dockWave","npWave"].forEach(function(id){
-      const target=$("#"+id);if(!target)return;
-      target.innerHTML=Array.from({length:68},function(_,index){
-        const shape=(Math.abs(Math.sin(index*1.73)*Math.cos(index*.31))*.58)+(Math.abs(Math.sin(index*.39))*.42);
-        const height=Math.round(12+shape*84);
-        return '<i style="--bar-index:'+index+';--bar-height:'+height+'%"></i>';
-      }).join("");
-    });
-    updateTimelineWaves();
-  }
-  function updateTimelineWaves(){
-    const progress=audio.duration?Math.max(0,Math.min(1,audio.currentTime/audio.duration)):0;
-    ["dockWave","npWave"].forEach(function(id){
-      const target=$("#"+id);if(!target)return;
-      const bars=target.children,played=progress*bars.length;
-      target.classList.toggle("playing",!audio.paused&&!audio.ended);
-      for(let index=0;index<bars.length;index++)bars[index].classList.toggle("is-played",index<played);
-    });
-  }
+  function buildTimelineWaves(){}
+  function updateTimelineWaves(){}
   function isLiked(id){return state.liked.some(function(t){return String(t.id)===String(id)})}
   function artworkText(value){
     return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -1055,6 +1106,96 @@ button:disabled{cursor:not-allowed;opacity:.55}
     target.innerHTML=state.playlists.length?state.playlists.map(function(p){return '<button class="entity-card" data-action="open-playlist" data-id="'+esc(p.id)+'"><div class="entity-art" style="display:grid;place-items:center;background:linear-gradient(135deg,#6f58a6,#c6a8c3)"><i data-lucide="music-2" style="width:35px;height:35px"></i></div><strong>'+esc(p.name)+'</strong><span>'+p.tracks.length+' songs</span></button>'}).join(""):'<div class="empty-state">You have not made a playlist yet. Start with a collection for every mood.</div>';
     icons();
   }
+  function refreshProfileTrigger(){
+    const button=$("#profileTrigger");if(!button)return;
+    const profile=state.profile||{};
+    button.innerHTML=profile.avatar?'<img src="'+esc(profile.avatar)+'" alt="">':'<i data-lucide="user"></i>';
+    button.title=profile.name||"Music Profile";
+    icons();
+  }
+  function profileAvatarMarkup(){
+    const profile=state.profile||{};
+    return profile.avatar?'<img src="'+esc(profile.avatar)+'" alt="Profile photo">':esc((profile.name||"M").trim().charAt(0).toUpperCase()||"M");
+  }
+  function renderProfile(){
+    const content=$("#content");
+    const profile=state.profile||{name:"Music Lover",handle:"musiclover",bio:"",avatar:""};
+    const recent=state.history.slice(0,6);
+    const artists=[];
+    state.history.forEach(function(track){
+      const artist=String(track.artist||"").split(",")[0].trim();
+      if(artist&&!artists.some(function(x){return x.toLowerCase()===artist.toLowerCase()}))artists.push(artist);
+    });
+    const playlistCards=state.playlists.length?state.playlists.map(function(p){
+      const image=p.tracks&&p.tracks[0]&&p.tracks[0].image;
+      return '<button class="entity-card" data-action="open-playlist" data-id="'+esc(p.id)+'">'+
+        (image?'<img class="entity-art" src="'+esc(image)+'" alt="">':'<div class="entity-art" style="display:grid;place-items:center;background:linear-gradient(135deg,#f34b65,#b90f31);color:#fff"><i data-lucide="music-2" style="width:36px;height:36px"></i></div>')+
+        '<strong>'+esc(p.name)+'</strong><span>'+((p.tracks&&p.tracks.length)||0)+' songs</span></button>';
+    }).join(""):'<div class="empty-state">Your playlists will appear here. Create one and make it yours.</div>';
+    const artistCards=artists.length?artists.slice(0,8).map(function(name,index){
+      return '<button class="entity-card" data-query="'+esc(name)+'"><div class="artist-profile-art" style="--artist-index:'+index+'"><i data-lucide="user"></i></div><strong>'+esc(name)+'</strong><span>Recently played artist</span></button>';
+    }).join(""):'<div class="empty-state">Artists you listen to will appear here.</div>';
+    const now=state.current?'<div class="profile-now-card"><img src="'+esc(state.current.image||"")+'" alt=""><div><strong>'+esc(state.current.title)+'</strong><span>Listening now · '+esc(state.current.artist)+'</span></div></div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
+    content.innerHTML=
+      '<div class="profile-page">'+
+        '<div class="profile-banner"><div class="profile-banner-label">SONORA · YOUR MUSIC PROFILE</div></div>'+
+        '<div class="profile-header">'+
+          '<button class="profile-avatar" data-action="choose-avatar" aria-label="Change profile photo">'+profileAvatarMarkup()+'</button>'+
+          '<div class="profile-identity"><div class="eyebrow">MUSIC PROFILE</div><h1>'+esc(profile.name||"Music Lover")+'</h1><p class="profile-handle">@'+esc(profile.handle||"musiclover")+'</p><p class="profile-bio">'+esc(profile.bio||"A little about the music you love.")+'</p>'+
+          '<div class="profile-stats"><span><strong>'+state.playlists.length+'</strong> Playlists</span><span><strong>'+state.liked.length+'</strong> Liked songs</span><span><strong>'+state.history.length+'</strong> Recent tracks</span></div></div>'+
+          '<div class="profile-controls"><button class="filter-chip" data-action="edit-profile"><i data-lucide="pencil"></i> Edit Profile</button><button class="filter-chip" data-action="share-profile"><i data-lucide="share-2"></i> Share</button></div>'+
+        '</div>'+
+        '<div class="profile-edit-panel" id="profileEditPanel" hidden>'+
+          '<div class="profile-field"><label for="profileName">Display name</label><input id="profileName" maxlength="40" value="'+esc(profile.name||"")+'" placeholder="Your name"></div>'+
+          '<div class="profile-field"><label for="profileHandle">Username</label><input id="profileHandle" maxlength="24" value="'+esc(profile.handle||"")+'" placeholder="yourhandle"></div>'+
+          '<div class="profile-field full"><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="160" placeholder="Tell people a little about your music taste">'+esc(profile.bio||"")+'</textarea></div>'+
+          '<div class="profile-edit-actions"><button class="plain-btn" data-action="cancel-profile-edit">Cancel</button><button class="primary-btn" data-action="save-profile">Save Changes</button></div>'+
+        '</div>'+
+        '<section class="profile-section"><h2>Listening Now</h2><p class="section-note">What is playing in your SONORA player.</p>'+now+'</section>'+
+        '<section class="profile-section"><h2>Your Playlists</h2><p class="section-note">Collections you have created on this device.</p><div class="search-results-grid">'+playlistCards+'</div></section>'+
+        '<section class="profile-section"><h2>Recently Played Artists</h2><div class="search-results-grid">'+artistCards+'</div></section>'+
+        '<section class="profile-section"><div class="section-head"><div><h2>Recently Played</h2><p>Your latest listens.</p></div><button class="text-button" data-page="recent">See All</button></div>'+
+          (recent.length?'<div class="song-list">'+recent.map(trackRow).join("")+'</div>':'<div class="empty-state">Your recently played songs will appear here.</div>')+
+        '</section>'+
+        '<section class="profile-section"><div class="section-head"><div><h2>Favourite Songs</h2><p>The tracks you have saved.</p></div><button class="text-button" data-page="liked">See All</button></div>'+
+          (state.liked.length?'<div class="song-list">'+state.liked.slice(0,5).map(trackRow).join("")+'</div>':'<div class="empty-state">Tap the heart on any song to add it here.</div>')+
+        '</section>'+
+        '<p class="profile-footnote">Your music profile is saved privately in this browser.</p>'+
+      '</div>';
+    icons();
+  }
+  function saveProfile(){
+    const name=$("#profileName").value.trim();
+    const handle=$("#profileHandle").value.trim().replace(/^@+/,"").replace(/[^a-zA-Z0-9_.-]/g,"");
+    const bio=$("#profileBio").value.trim();
+    if(!name){toast("Add a display name first.");return}
+    if(!handle){toast("Add a username first.");return}
+    state.profile={...state.profile,name:name,handle:handle,bio:bio};
+    save("sonora-profile",state.profile);
+    refreshProfileTrigger();renderProfile();toast("Music profile updated");
+  }
+  function handleProfileAvatar(file){
+    if(!file)return;
+    if(!file.type||file.type.indexOf("image/")!==0){toast("Choose an image file.");return}
+    if(file.size>6*1024*1024){toast("Choose a photo smaller than 6 MB.");return}
+    const reader=new FileReader();
+    reader.onload=function(){
+      const image=new Image();
+      image.onload=function(){
+        const canvas=document.createElement("canvas"),size=512,scale=Math.min(1,size/Math.max(image.width,image.height));
+        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+        const context=canvas.getContext("2d");context.drawImage(image,0,0,canvas.width,canvas.height);
+        state.profile.avatar=canvas.toDataURL("image/jpeg",.84);
+        save("sonora-profile",state.profile);refreshProfileTrigger();
+        if(state.page==="profile")renderProfile();
+        toast("Profile photo updated");
+      };
+      image.onerror=function(){toast("That photo could not be opened.")};
+      image.src=String(reader.result||"");
+    };
+    reader.onerror=function(){toast("The photo could not be read.")};
+    reader.readAsDataURL(file);
+  }
   function renderLiked(){
     const content=$("#content");
     content.innerHTML='<h1 class="page-title">Liked Songs</h1><p class="page-subtitle">All the tracks you wanted to keep close.</p>'+
@@ -1252,6 +1393,16 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }else if(action==="search-prompt"){
       nav("search");$("#globalSearch").focus();
     }else if(action==="open-entity")openEntity(node.dataset.type,id);
+    else if(action==="choose-avatar"){$("#profileAvatarInput").click();}
+    else if(action==="edit-profile"){$("#profileEditPanel").hidden=false;$("#profileName").focus();}
+    else if(action==="cancel-profile-edit"){$("#profileEditPanel").hidden=true;}
+    else if(action==="save-profile")saveProfile();
+    else if(action==="share-profile"){
+      const profile=state.profile||{},message="I'm listening on SONORA. "+(profile.name||"Music Lover")+" (@"+(profile.handle||"musiclover")+")";
+      if(navigator.share){navigator.share({title:"SONORA Music Profile",text:message}).catch(function(){});}
+      else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(message).then(function(){toast("Profile details copied")}).catch(function(){toast("Sharing is not available in this browser")})}
+      else toast("Sharing is not available in this browser");
+    }
     else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
     else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
@@ -1331,6 +1482,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     if(event.key==="Enter"){event.preventDefault();navIfNeeded();performSearch(this.value.trim(),state.searchType)}
   });
   function navIfNeeded(){if(state.page!=="search")nav("search")}
+  $("#profileAvatarInput").addEventListener("change",function(){handleProfileAvatar(this.files&&this.files[0]);this.value=""});
   $("#languageToggle").addEventListener("click",function(){routeAction("toggle-language",this)});
   $("#themeToggle").addEventListener("click",function(){setTheme(state.theme==="dark"?"light":"dark")});
   $("#settingsButton").addEventListener("click",function(){routeAction("open-settings",this)});
@@ -1379,7 +1531,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     }
   });
   buildTimelineWaves();
-  setTheme(state.theme);setLanguage(state.language);refreshSidebar();audio.volume=.8;renderHome();icons();
+  setTheme(state.theme);setLanguage(state.language);refreshSidebar();refreshProfileTrigger();audio.volume=.8;renderHome();icons();
   if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("/sw.js").catch(function(){})}
 })();
 
