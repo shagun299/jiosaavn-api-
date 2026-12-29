@@ -653,7 +653,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .row-actions{width:166px;min-width:166px;flex:0 0 166px;gap:3px}
 .row-actions .tiny-btn{width:38px;min-width:38px;height:38px;flex:0 0 38px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);border-radius:11px;color:#8190a8}
 .row-actions .tiny-btn:hover{background:rgba(201,255,77,.12);border-color:rgba(201,255,77,.18);color:var(--accent)}
-.row-actions .tiny-btn[data-action="play-track"]{background:var(--accent);color:#11170b;border-color:var(--accent)}
+.row-actions .tiny-btn[data-action="play-track"]{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
 .empty-state{background:rgba(255,255,255,.025);border:1px dashed rgba(255,255,255,.12);border-radius:16px;padding:28px;color:#8795aa}.loading{color:#a4b1c6}
 .search-results-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 .entity-card{position:relative;overflow:hidden;padding:10px;border:1px solid transparent;border-radius:16px;background:rgba(255,255,255,.025);text-align:left}
