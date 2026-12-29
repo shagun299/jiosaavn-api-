@@ -4,6 +4,7 @@ import { cors } from 'hono/cors'
 import { logger } from 'hono/logger'
 import { prettyJSON } from 'hono/pretty-json'
 import { Home } from './pages/home'
+import { MusicPlayer } from './pages/player'
 import type { Routes } from '#common/types'
 import type { HTTPException } from 'hono/http-exception'
 
@@ -26,7 +27,8 @@ export class App {
       this.app.route('/api', route.controller)
     })
 
-    this.app.route('/', Home)
+    this.app.route('/', MusicPlayer)
+    this.app.route('/api-info', Home)
   }
 
   private initializeGlobalMiddlewares() {
