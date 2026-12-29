@@ -7,7 +7,7 @@ const page = String.raw`<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080a10">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="Sonic Boom is your personal music player, powered by the JioSaavn API.">
   <title>Sonic Boom | Your sound, your space</title>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -768,6 +768,133 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:760px){.hero{min-height:380px;padding-bottom:145px}.hero-art-stack{width:126px;right:5%;bottom:2%;top:auto;transform:none;opacity:1}.hero-copy{max-width:100%}.hero-meta{position:relative;z-index:3;max-width:235px}}
 </style>
+<style id="sonic-boom-monochrome-glass">
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--bg2:#fafafa;--panel:#ffffff;--panel2:#f4f4f4;--surface:#e9e9e9;
+  --line:rgba(0,0,0,.09);--text:#090909;--muted:#555555;--soft:#777777;
+  --accent:#050505;--accent2:#333333;--accent3:#666666;--green:#111111;
+  --accent-contrast:#ffffff;--active-bg:#111111;--active-text:#ffffff;
+  --glass-bg:rgba(255,255,255,.78);--glass-strong:rgba(255,255,255,.92);
+  --glass-border:rgba(0,0,0,.09);--glass-highlight:rgba(255,255,255,.95);
+  --shadow:0 22px 60px rgba(0,0,0,.08);--sidebar:258px;--radius:22px
+}
+body[data-theme="dark"],[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#000000;--bg2:#080808;--panel:#0b0b0b;--panel2:#111111;--surface:#202020;
+  --line:rgba(255,255,255,.12);--text:#ffffff;--muted:#c3c3c3;--soft:#929292;
+  --accent:#ffffff;--accent2:#dedede;--accent3:#a5a5a5;--green:#ffffff;
+  --accent-contrast:#000000;--active-bg:#ffffff;--active-text:#000000;
+  --glass-bg:rgba(15,15,15,.78);--glass-strong:rgba(25,25,25,.92);
+  --glass-border:rgba(255,255,255,.13);--glass-highlight:rgba(255,255,255,.10);
+  --shadow:0 24px 70px rgba(0,0,0,.48)
+}
+body[data-theme="light"],[data-theme="light"]{
+  color-scheme:light;
+  --bg:#ffffff;--bg2:#fafafa;--panel:#ffffff;--panel2:#f5f5f5;--surface:#eaeaea;
+  --line:rgba(0,0,0,.09);--text:#080808;--muted:#555555;--soft:#777777;
+  --accent:#050505;--accent2:#333333;--accent3:#666666;--green:#111111;
+  --accent-contrast:#ffffff;--active-bg:#111111;--active-text:#ffffff;
+  --glass-bg:rgba(255,255,255,.78);--glass-strong:rgba(255,255,255,.94);
+  --glass-border:rgba(0,0,0,.09);--glass-highlight:rgba(255,255,255,.95);
+  --shadow:0 22px 60px rgba(0,0,0,.08)
+}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+body{background:radial-gradient(ellipse at 52% -28%,var(--glass-highlight),transparent 46%),var(--bg)!important}
+.app-shell,.main-column{background:transparent!important}
+.sidebar,.topbar,.mobile-nav,.player-dock,.queue-drawer,.modal{
+  background:var(--glass-bg)!important;border-color:var(--glass-border)!important;
+  backdrop-filter:blur(26px) saturate(115%);-webkit-backdrop-filter:blur(26px) saturate(115%)
+}
+.sidebar{box-shadow:inset -1px 0 var(--line)}
+.sidebar:before{display:none!important}
+.topbar{box-shadow:0 1px 0 var(--line)}
+.brand-mark{background:var(--accent)!important;color:var(--accent-contrast)!important;box-shadow:none!important;transform:none!important;border:1px solid var(--line)}
+.brand-name,.crumb,.dashboard-title,.section-head h2,.page-title,.song-meta strong,.np-title,.profile-identity h1,.modal h3{color:var(--text)!important}
+.brand-sub,.nav-label,.welcome-subtitle,.hero p,.section-head p,.song-meta span,.song-album,.song-duration,.page-subtitle,.quick-card small,.np-artist,.np-album,.settings-note,.profile-handle,.profile-bio{color:var(--muted)!important}
+.nav-item{color:var(--muted)!important}
+.nav-item:hover,.side-playlist:hover{background:var(--surface)!important;color:var(--text)!important}
+.nav-item.active{background:var(--active-bg)!important;color:var(--active-text)!important;box-shadow:0 5px 18px rgba(0,0,0,.08)}
+.nav-item.active svg{color:var(--active-text)!important}
+.sidebar-bottom{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important}
+.sidebar-bottom strong{color:var(--text)!important}
+.sidebar-bottom p{color:var(--muted)!important}
+.searchbox,.shortcut,.icon-btn,.profile-trigger,.filter-chip,.quality-select,.field,.profile-field input,.profile-field textarea{
+  background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important;
+  box-shadow:inset 0 1px 0 var(--glass-highlight)
+}
+.searchbox input{color:var(--text)!important}.searchbox input::placeholder{color:var(--soft)!important}
+.searchbox:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--line)!important}
+.icon-btn:hover,.profile-trigger:hover,.filter-chip:hover,.secondary-btn:hover{background:var(--surface)!important;border-color:var(--line)!important}
+.content{scrollbar-color:var(--surface) transparent}
+.welcome-kicker,.section-kicker,.hero .eyebrow,.hero-meta b,.np-kicker,.profile-banner-label,.profile-identity .eyebrow{color:var(--muted)!important}
+.welcome-kicker:before,.live-dot,.signal-dot{background:var(--accent)!important;box-shadow:none!important}
+.welcome-badge{background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;color:var(--text)!important}
+.hero{
+  color:var(--text)!important;background:linear-gradient(135deg,var(--panel),var(--panel2) 72%,var(--surface))!important;
+  border:1px solid var(--glass-border)!important;box-shadow:var(--shadow)!important;isolation:isolate
+}
+.hero:after{border-color:var(--line)!important;box-shadow:0 0 0 32px var(--glass-bg),0 0 0 68px var(--line),inset 0 0 75px var(--glass-highlight)!important}
+.hero h1{color:var(--text)!important}.hero h1 em{color:var(--accent)!important}
+.hero-record{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 24px 55px rgba(0,0,0,.22)!important}
+.hero-record:before{border-color:var(--line)!important}.record-hole{background:var(--bg)!important}
+.hero-caption{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
+.hero-eq i{background:var(--accent)!important}
+.primary-btn,.control-btn.play{
+  background:var(--accent)!important;color:var(--accent-contrast)!important;border:1px solid var(--accent)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.12)!important
+}
+.primary-btn:hover,.control-btn.play:hover{background:var(--accent2)!important;color:var(--accent-contrast)!important;filter:none}
+.secondary-btn{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
+.stat-card,.mood-card,.entity-card,.quick-card,.song-row,.profile-edit-panel,.profile-now-card,.hero-entity,.queue-item{
+  background:var(--glass-bg)!important;border:1px solid var(--glass-border)!important;box-shadow:inset 0 1px 0 var(--glass-highlight)
+}
+.stat-card span,.stat-card strong{color:var(--text)!important}
+.stat-icon{background:var(--surface)!important;color:var(--text)!important}
+.mood-card:nth-child(1){background:linear-gradient(135deg,#151515,#555)!important}
+.mood-card:nth-child(2){background:linear-gradient(135deg,#222,#777)!important}
+.mood-card:nth-child(3){background:linear-gradient(135deg,#090909,#444)!important}
+.mood-card:nth-child(4){background:linear-gradient(135deg,#333,#888)!important}
+body[data-theme="light"] .mood-card:nth-child(1),body[data-theme="light"] .mood-card:nth-child(2),
+body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-card:nth-child(4){
+  color:#fff!important;border-color:rgba(0,0,0,.10)!important
+}
+.song-row:hover,.entity-card:hover,.quick-card:hover,.queue-item:hover,.queue-item.current{
+  background:var(--panel2)!important;border-color:var(--line)!important;transform:translateY(-1px)
+}
+.song-index,.entity-card span,.result-section-head span{color:var(--muted)!important}
+.row-actions .tiny-btn,.dock-like,.control-btn,.tiny-btn{color:var(--text)!important}
+.row-actions .tiny-btn:hover,.dock-like:hover,.control-btn:hover{background:var(--surface)!important}
+.text-button{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
+.filter-chip{color:var(--muted)!important}
+.filter-chip.active,.filter-chip:hover{background:var(--active-bg)!important;color:var(--active-text)!important;border-color:var(--active-bg)!important}
+.player-dock{border:1px solid var(--glass-border)!important;border-radius:20px!important;box-shadow:0 18px 55px rgba(0,0,0,.16)!important}
+.range{accent-color:var(--accent)!important}
+.range::-webkit-slider-thumb{background:var(--accent)!important;border:2px solid var(--bg)!important}
+.range::-moz-range-thumb{background:var(--accent)!important;border:2px solid var(--bg)!important}
+.now-playing{background:var(--bg)!important}
+.np-bg{opacity:.12!important;filter:grayscale(1)!important}
+.np-art{border:1px solid var(--glass-border)!important;box-shadow:0 28px 80px rgba(0,0,0,.28)!important}
+.np-art-wrap:before{background:radial-gradient(ellipse,var(--glass-highlight),transparent 70%)!important}
+.np-top{background:var(--glass-bg)!important;border-bottom:1px solid var(--glass-border)!important}
+.np-top-label{color:var(--muted)!important}
+.profile-banner{background:linear-gradient(115deg,var(--surface),var(--panel2),var(--bg2))!important;border:1px solid var(--glass-border)!important}
+.profile-banner:before,.profile-banner:after{border-color:var(--line)!important}
+.profile-avatar{background:var(--surface)!important;border-color:var(--bg)!important;color:var(--text)!important}
+.profile-stats,.profile-stats strong{color:var(--text)!important}
+.profile-section h2{color:var(--text)!important}
+.settings-section{border-color:var(--line)!important}
+.settings-label{color:var(--muted)!important}
+.settings-note,.modal p{color:var(--muted)!important}
+.plain-btn{background:var(--glass-bg)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important}
+.status-toast{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important;box-shadow:var(--shadow)!important}
+.mobile-nav{border-top:1px solid var(--glass-border)!important}
+.mobile-nav button{color:var(--muted)!important}.mobile-nav button.active{color:var(--text)!important}
+:focus-visible{outline-color:var(--accent)!important}
+@media(prefers-reduced-transparency:reduce){
+  .sidebar,.topbar,.mobile-nav,.player-dock,.queue-drawer,.modal,.searchbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg2)!important}
+}
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -994,7 +1121,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     state.theme=theme==="light"?"light":"dark";
     document.body.setAttribute("data-theme",state.theme);
     save("sonora-theme",state.theme);
-    const meta=$('meta[name="theme-color"]');if(meta)meta.content=state.theme==="dark"?"#111218":"#F4F1EB";
+    const meta=$('meta[name="theme-color"]');if(meta)meta.content=state.theme==="dark"?"#000000":"#ffffff";
+    const themeButton=$("#themeToggle");
+    if(themeButton){
+      const label=state.theme==="dark"?"Switch to light theme":"Switch to dark theme";
+      themeButton.title=label;themeButton.setAttribute("aria-label",label);
+    }
+    $('[data-action="theme-dark"]').forEach(function(button){
+      button.classList.toggle("active",state.theme==="dark");button.setAttribute("aria-pressed",String(state.theme==="dark"));
+    });
+    $('[data-action="theme-light"]').forEach(function(button){
+      button.classList.toggle("active",state.theme==="light");button.setAttribute("aria-pressed",String(state.theme==="light"));
+    });
   }
   function setLanguage(language){
     state.language=language==="hi"?"hi":"en";save("sonora-language",state.language);
@@ -1746,14 +1884,14 @@ MusicPlayer.get('/manifest.webmanifest', (c) =>
     description: 'Your sound, your space.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#080a10',
-    theme_color: '#c9ff4d',
+    background_color: '#000000',
+    theme_color: '#000000',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
   })
 )
 MusicPlayer.get('/icon.svg', (c) =>
   c.body(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0ff8b"/><stop offset=".58" stop-color="#c9ff4d"/><stop offset="1" stop-color="#72c927"/></linearGradient></defs><rect width="128" height="128" rx="32" fill="#080a10"/><rect x="8" y="8" width="112" height="112" rx="28" fill="url(#g)"/><path d="M20 67h10l8-22 13 42 12-58 13 58 9-28 8 8h15" fill="none" stroke="#11170b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="4" fill="#11170b"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#000"/><rect x="7" y="7" width="114" height="114" rx="25" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/><path d="M20 67h10l8-22 13 42 12-58 13 58 9-28 8 8h15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="4" fill="#fff"/></svg>'',
     200,
     { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
   )
