@@ -1023,6 +1023,7 @@ body[data-theme="dark"] .theme-switch i{background:#000}
 .search-more-wrap button:disabled{opacity:.55;cursor:wait}
 .song-row,.entity-card,.library-tile,.made-card,.nav-item,.icon-btn,.filter-chip{transition:background .16s ease,border-color .16s ease,transform .16s ease,opacity .16s ease}
 
+.quick-pick-note{padding:0 8px 10px;color:var(--muted);font-size:11px;line-height:1.5}
 </style>
 </head>
 <body data-theme="light">
@@ -1370,7 +1371,7 @@ body[data-theme="dark"] .theme-switch i{background:#000}
     if(!track||!image)return;
     track.image=image;
     trackMap.set(String(track.id),track);
-    $(".song-cover[data-track-cover]").forEach(function(node){
+    $$(".song-cover[data-track-cover]").forEach(function(node){
       if(node.getAttribute("data-track-cover")!==String(track.id))return;
       const previous=node.src;
       node.onerror=function(){node.onerror=null;node.src=previous;node.style.opacity=".3"};
@@ -1472,6 +1473,35 @@ body[data-theme="dark"] .theme-switch i{background:#000}
     const resultLimit=Math.max(1,Math.min(50,Number(limit)||30));
     return api("/search/"+type+"?query="+encoded+"&page="+pageNumber+"&limit="+resultLimit);
   }
+  function quickPickSongs(){
+    return [
+      normalizeSong({
+        id:"aRZbUYD7",name:"Tum Hi Ho",primaryArtists:"Mithoon, Arijit Singh",album:"Aashiqui 2",
+        image:[{quality:"500x500",url:"https://c.saavncdn.com/430/Aashiqui-2-Hindi-2013-500x500.jpg"}],
+        duration:262,language:"hindi",url:"https://www.jiosaavn.com/song/tum-hi-ho/EToxUyFpcwQ"
+      }),
+      normalizeSong({
+        id:"-IVxR0G5",name:"Apna Bana Le",primaryArtists:"Sachin-Jigar, Arijit Singh, Amitabh Bhattacharya",album:"Endless Love Tracks",
+        image:[{quality:"500x500",url:"https://c.saavncdn.com/184/Endless-Love-Tracks-Hindi-2026-20261207234904-500x500.jpg"}],
+        duration:261,language:"hindi",url:""
+      }),
+      normalizeSong({
+        id:"URItmq7h",name:"Believer",primaryArtists:"Aish",album:"AiSh: The Covers Collection",
+        image:[{quality:"500x500",url:"https://c.saavncdn.com/078/AiSh-The-Covers-Collection-Hindi-2022-20260710184759-500x500.jpg"}],
+        duration:144,language:"hindi",url:""
+      })
+    ];
+  }
+  function renderQuickPickCards(tracks){
+    const target=$("#homeMadeFor");if(!target)return;
+    target.innerHTML=tracks.map(function(track){
+      return '<button class="made-card" data-action="play-track" data-id="'+esc(track.id)+'" aria-label="Play '+esc(track.title)+'">'+
+        '<img src="'+esc(track.image)+'" alt="" loading="lazy">'+
+        '<span class="made-card-shade"></span><span class="made-play"><i data-lucide="play"></i></span>'+
+        '<span class="made-copy"><strong>'+esc(track.title)+'</strong><small>'+esc(track.artist)+'</small></span></button>';
+    }).join("");
+    icons();
+  }
   function showHomeTracks(rows){
     const tracks=(rows||[]).map(normalizeSong).filter(function(t){return t.id});
     state.results=tracks;
@@ -1545,8 +1575,17 @@ body[data-theme="dark"] .theme-switch i{background:#000}
         icons();
       }
     }).catch(function(error){
-      const target=$("#freshFinds");if(target)target.innerHTML='<div class="empty-state">Music could not load. '+esc(error.message)+'</div>';
-      const mixes=$("#homeMadeFor");if(mixes)mixes.innerHTML='<div class="empty-state">Your mixes will appear here when the catalogue is available.</div>';
+      const quickPicks=quickPickSongs();
+      showHomeTracks(quickPicks);
+      state.featured=quickPicks[0]||null;
+      const playButton=$("#playFeatured");if(playButton&&state.featured)playButton.dataset.id=state.featured.id;
+      const target=$("#freshFinds");
+      if(target){
+        target.innerHTML='<div class="quick-pick-note">Live recommendations are taking a break. Pick a track and press play.</div>'+
+          quickPicks.map(trackRow).join("");
+        icons();
+      }
+      renderQuickPickCards(quickPicks);
     });
   }
   function renderSearchPage(){
