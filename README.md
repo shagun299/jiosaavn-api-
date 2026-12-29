@@ -1,5 +1,9 @@
 # JioSaavn API
 
+[![Open SONORA Music Player](https://img.shields.io/badge/🎧%20Open%20SONORA-Music%20Player-7c3aed?style=for-the-badge)](https://sonora-music-player.onrender.com/)
+
+**🎵 Live Music Player:** https://sonora-music-player.onrender.com/
+
 ![GitHub License](https://img.shields.io/github/license/sumitkolhe/jiosaavn-api)
 ![GitHub Release](https://img.shields.io/github/v/release/sumitkolhe/jiosaavn-api)
 
