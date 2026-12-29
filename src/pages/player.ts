@@ -1011,6 +1011,18 @@ body[data-theme="dark"] .theme-switch i{background:#000}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+.search-loading{display:flex;align-items:center;gap:8px;min-height:78px;padding:20px;color:var(--muted);font-size:11px}
+.search-loading span{width:7px;height:7px;border-radius:50%;background:var(--text);opacity:.28;animation:sonicSearchPulse .8s ease-in-out infinite alternate}
+.search-loading span:nth-child(2){animation-delay:.15s}.search-loading span:nth-child(3){animation-delay:.3s}
+.search-loading small{margin-left:5px;color:var(--muted);font-size:11px}
+@keyframes sonicSearchPulse{to{opacity:.95;transform:translateY(-3px)}}
+.search-more-wrap{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:18px 8px 8px}
+.search-more-wrap small{color:var(--muted);font-size:10px}
+.search-more-wrap button{min-width:142px;justify-content:center}
+.search-more-wrap button:disabled{opacity:.55;cursor:wait}
+.song-row,.entity-card,.library-tile,.made-card,.nav-item,.icon-btn,.filter-chip{transition:background .16s ease,border-color .16s ease,transform .16s ease,opacity .16s ease}
+
 </style>
 </head>
 <body data-theme="light">
@@ -1158,7 +1170,7 @@ body[data-theme="dark"] .theme-switch i{background:#000}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
-    page:"home",query:"",searchType:"all",libraryFilter:"playlists",results:[],current:null,queue:[],queueIndex:-1,
+    page:"home",query:"",searchType:"all",libraryFilter:"playlists",results:[],searchPage:1,searchTotal:0,searchLimit:30,searchLoadingMore:false,searchHasMore:false,current:null,queue:[],queueIndex:-1,streamIndex:-1,streamSwitching:false,
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
     theme:read("sonora-theme","light"),language:read("sonora-language","en"),
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
@@ -1169,7 +1181,7 @@ body[data-theme="dark"] .theme-switch i{background:#000}
   const artworkJobs=new Map();
   const artworkQueue=[];
   let artworkActive=0;
-  let searchTimer=0,toastTimer=0,sleepTimerId=0;
+  let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0;
 
   const iconPaths={
     "audio-lines":'<path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 5v14M22 10v4"/>',
@@ -1235,10 +1247,34 @@ body[data-theme="dark"] .theme-switch i{background:#000}
   }
   async function api(path){
     const endpoint=API_BASE+"/api"+(path.charAt(0)==="/"?"":"/")+path;
-    const response=await fetch(endpoint,{headers:{accept:"application/json"}});
-    let body={};try{body=await response.json()}catch(e){}
-    if(!response.ok||body.success===false)throw new Error(body.message||"The music service could not complete that request.");
-    return body.data;
+    let lastError=null;
+    for(let attempt=0;attempt<2;attempt++){
+      const controller=new AbortController();
+      const timeout=setTimeout(function(){controller.abort()},14000);
+      try{
+        const response=await fetch(endpoint,{headers:{accept:"application/json"},signal:controller.signal});
+        let body;
+        try{body=await response.json()}catch(error){throw new Error("The music service returned an unreadable response.")}
+        if(body&&body.success===false){
+          const rejected=new Error(body.message||"The music service could not complete that request.");
+          rejected.retryable=false;
+          throw rejected;
+        }
+        if(!response.ok){
+          const failure=new Error("Music service request failed ("+response.status+").");
+          failure.retryable=response.status===429||response.status>=500;
+          throw failure;
+        }
+        if(!body||!Object.prototype.hasOwnProperty.call(body,"data"))throw new Error("The music service returned no data.");
+        return body.data;
+      }catch(error){
+        lastError=error;
+        if(error&&error.retryable===false)throw error;
+        if(attempt===1)throw error;
+        await new Promise(function(resolve){setTimeout(resolve,300*(attempt+1))});
+      }finally{clearTimeout(timeout)}
+    }
+    throw lastError||new Error("The music service is unavailable.");
   }
   function setTheme(theme){
     state.theme=theme==="light"?"light":"dark";
@@ -1429,9 +1465,12 @@ body[data-theme="dark"] .theme-switch i{background:#000}
   function sectionHeading(title,count){
     return '<div class="result-section-head"><h2>'+title+'</h2><span>'+(count||0)+' results</span></div>';
   }
-  async function searchSongs(query,type,limit){
-    if(type==="all")return api("/search?query="+encodeURIComponent(query));
-    return api("/search/"+type+"?query="+encodeURIComponent(query)+"&page=0&limit="+(limit||24));
+  async function searchSongs(query,type,limit,page){
+    const encoded=encodeURIComponent(String(query||"").trim());
+    if(type==="all")return api("/search?query="+encoded);
+    const pageNumber=Math.max(1,Number(page)||1);
+    const resultLimit=Math.max(1,Math.min(50,Number(limit)||30));
+    return api("/search/"+type+"?query="+encoded+"&page="+pageNumber+"&limit="+resultLimit);
   }
   function showHomeTracks(rows){
     const tracks=(rows||[]).map(normalizeSong).filter(function(t){return t.id});
@@ -1520,46 +1559,163 @@ body[data-theme="dark"] .theme-switch i{background:#000}
     icons();
     if(state.query)performSearch(state.query,state.searchType);
   }
+  function mergeSearchSongItems(){
+    const merged=[],seen=new Set();
+    for(let listIndex=0;listIndex<arguments.length;listIndex++){
+      const list=arguments[listIndex];
+      (Array.isArray(list)?list:[]).forEach(function(item){
+        if(!item)return;
+        const normalized=normalizeSong(item);
+        if(!normalized.id||seen.has(normalized.id))return;
+        seen.add(normalized.id);merged.push(item);
+      });
+    }
+    return merged;
+  }
+  function searchMoreMarkup(){
+    const total=Number(state.searchTotal)||state.results.length;
+    const count=state.results.length;
+    if(!count)return "";
+    return '<div class="search-more-wrap" id="searchMore">'+
+      (state.searchHasMore?'<button class="filter-chip" data-action="load-more-songs" '+(state.searchLoadingMore?'disabled':'')+'>'+ (state.searchLoadingMore?'Loading more…':'Load more songs')+'</button>':'')+
+      '<small>Showing '+count+(total?' of '+total:'')+' songs</small></div>';
+  }
+  function updateSearchMoreControl(){
+    const wrap=$("#searchMore");if(!wrap)return;
+    wrap.innerHTML=searchMoreMarkup().replace(/^<div[^>]*>|<\/div>$/g,"");
+  }
   function renderResults(data,type){
     const target=$("#searchResults");if(!target)return;
     if(type==="all"){
+      const songItems=(data&&data.songs&&Array.isArray(data.songs.results))?data.songs.results:[];
       const groups=[
-        {title:"Songs",type:"songs",items:(data&&data.songs&&data.songs.results)||[]},
-        {title:"Albums",type:"albums",items:(data&&data.albums&&data.albums.results)||[]},
-        {title:"Artists",type:"artists",items:(data&&data.artists&&data.artists.results)||[]},
-        {title:"Playlists",type:"playlists",items:(data&&data.playlists&&data.playlists.results)||[]}
-      ].filter(function(g){return g.items&&g.items.length});
-      state.results=groups.filter(function(g){return g.type==="songs"}).flatMap(function(g){return g.items.map(normalizeSong)});
-      if(!groups.length){target.innerHTML='<div class="empty-state">No matches found. Try another spelling or a broader search.</div>';return}
-      target.innerHTML=groups.map(function(g){
-        const content=g.type==="songs"?'<div class="song-list">'+g.items.map(normalizeSong).filter(function(t){return t.id}).map(trackRow).join("")+'</div>':'<div class="search-results-grid">'+g.items.map(function(item){return entityCard(item,g.type)}).join("")+'</div>';
-        return '<section class="result-section">'+sectionHeading(g.title,g.items.length)+content+'</section>';
+        {title:"Songs",type:"songs",items:songItems.filter(function(item){return normalizeSong(item).id})},
+        {title:"Albums",type:"albums",items:((data&&data.albums&&data.albums.results)||[]).filter(function(item){return item&&item.id})},
+        {title:"Artists",type:"artists",items:((data&&data.artists&&data.artists.results)||[]).filter(function(item){return item&&item.id})},
+        {title:"Playlists",type:"playlists",items:((data&&data.playlists&&data.playlists.results)||[]).filter(function(item){return item&&item.id})}
+      ].filter(function(group){return group.items.length});
+      state.results=groups.filter(function(group){return group.type==="songs"}).flatMap(function(group){return group.items.map(normalizeSong)});
+      if(!groups.length){
+        target.innerHTML='<div class="empty-state"><i data-lucide="search"></i><div>No matches came back for this search.</div><p>Try the song title with its artist name, or check the spelling.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
+        icons();return;
+      }
+      target.innerHTML=groups.map(function(group){
+        let content;
+        if(group.type==="songs"){
+          content='<div class="song-list" id="searchSongRows">'+group.items.map(function(item,index){return trackRow(normalizeSong(item),index)}).join("")+'</div>'+searchMoreMarkup();
+        }else{
+          content='<div class="search-results-grid">'+group.items.map(function(item){return entityCard(item,group.type)}).join("")+'</div>';
+        }
+        return '<section class="result-section"><div class="result-section-head"><h2>'+group.title+'</h2><span>'+group.items.length+' results</span></div>'+content+'</section>';
       }).join("");
-    }else{
-      const rows=data&&data.results?data.results:[];
-      if(!rows.length){target.innerHTML='<div class="empty-state">No matches found. Try another spelling or a broader search.</div>';return}
-      if(type==="songs"){
-        const tracks=rows.map(normalizeSong).filter(function(t){return t.id});state.results=tracks;
-        target.innerHTML='<div class="song-list">'+tracks.map(trackRow).join("")+'</div>';
+    }else if(type==="songs"){
+      const rows=(data&&Array.isArray(data.results))?data.results:[];
+      state.results=rows.map(normalizeSong).filter(function(track){return track.id});
+      if(!state.results.length){
+        target.innerHTML='<div class="empty-state"><i data-lucide="search"></i><div>No songs matched this query in the current catalogue.</div><p>Try adding the artist name or removing extra words.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
       }else{
-        target.innerHTML='<div class="search-results-grid">'+rows.map(function(item){return entityCard(item,type)}).join("")+'</div>';
+        target.innerHTML='<div class="song-list" id="searchSongRows">'+state.results.map(trackRow).join("")+'</div>'+searchMoreMarkup();
+      }
+    }else{
+      const rows=(data&&Array.isArray(data.results))?data.results:[];
+      if(!rows.length){
+        target.innerHTML='<div class="empty-state">No matches found. Try another spelling or a broader search.</div>';
+      }else{
+        target.innerHTML='<div class="search-results-grid">'+rows.filter(function(item){return item&&item.id}).map(function(item){return entityCard(item,type)}).join("")+'</div>';
       }
     }
     icons();
   }
   async function performSearch(query,type){
     const clean=String(query||"").trim();
-    if(!clean){state.query="";return}
+    if(!clean){state.query="";state.results=[];state.searchHasMore=false;return}
     state.query=clean;state.searchType=type||state.searchType;
     const request=++state.searchRequest;
-    const target=$("#searchResults");if(target)target.innerHTML='<div class="loading">Searching the catalogue…</div>';
+    state.searchPage=1;state.searchTotal=0;state.searchHasMore=false;state.searchLoadingMore=false;state.results=[];
+    const target=$("#searchResults");
+    if(target)target.innerHTML='<div class="search-loading"><span></span><span></span><span></span><small>Searching the full catalogue…</small></div>';
     try{
-      const data=await searchSongs(clean,state.searchType,30);
+      let data={};
+      if(state.searchType==="all"){
+        const outcomes=await Promise.allSettled([
+          api("/search?query="+encodeURIComponent(clean)),
+          searchSongs(clean,"songs",state.searchLimit,1)
+        ]);
+        if(request!==state.searchRequest)return;
+        const globalData=outcomes[0].status==="fulfilled"?(outcomes[0].value||{}):{};
+        let songsData=outcomes[1].status==="fulfilled"?(outcomes[1].value||{}):{results:[]};
+        let directItems=Array.isArray(songsData.results)?songsData.results:[];
+        const globalItems=globalData.songs&&Array.isArray(globalData.songs.results)?globalData.songs.results:[];
+        const topItems=globalData.topQuery&&Array.isArray(globalData.topQuery.results)?globalData.topQuery.results.filter(function(item){return item&&item.type==="song"}):[];
+        let merged=mergeSearchSongItems(directItems,globalItems,topItems);
+        if(!merged.length){
+          const relaxed=clean.replace(/[-_]+/g," ").replace(/\s+/g," ").trim();
+          if(relaxed&&relaxed!==clean){
+            try{
+              songsData=await searchSongs(relaxed,"songs",state.searchLimit,1);
+              if(request!==state.searchRequest)return;
+              directItems=Array.isArray(songsData.results)?songsData.results:[];
+              merged=mergeSearchSongItems(directItems,globalItems,topItems);
+            }catch(error){}
+          }
+        }
+        if(outcomes[0].status==="rejected"&&outcomes[1].status==="rejected"&&!merged.length){
+          throw outcomes[1].reason||outcomes[0].reason||new Error("Search is temporarily unavailable.");
+        }
+        data=globalData;
+        data.songs=Object.assign({},data.songs||{},{results:merged});
+        state.searchTotal=Number(songsData.total)||merged.length;
+        state.searchHasMore=state.searchTotal>merged.length;
+      }else if(state.searchType==="songs"){
+        data=await searchSongs(clean,"songs",state.searchLimit,1);
+        if(request!==state.searchRequest)return;
+        const rows=Array.isArray(data&&data.results)?data.results:[];
+        if(!rows.length){
+          const relaxed=clean.replace(/[-_]+/g," ").replace(/\s+/g," ").trim();
+          if(relaxed&&relaxed!==clean){
+            const retry=await searchSongs(relaxed,"songs",state.searchLimit,1);
+            if(request!==state.searchRequest)return;
+            if(Array.isArray(retry.results)&&retry.results.length)data=retry;
+          }
+        }
+        state.searchTotal=Number(data.total)||((data.results&&data.results.length)||0);
+        state.searchHasMore=state.searchTotal>(data.results||[]).length;
+      }else{
+        data=await searchSongs(clean,state.searchType,30,1);
+        if(request!==state.searchRequest)return;
+      }
       if(request!==state.searchRequest)return;
       renderResults(data,state.searchType);
     }catch(error){
       if(request!==state.searchRequest)return;
-      if(target)target.innerHTML='<div class="empty-state">Search is unavailable right now. '+esc(error.message)+'</div>';
+      if(target)target.innerHTML='<div class="empty-state"><i data-lucide="wifi-off"></i><div>Search could not reach the music catalogue.</div><p>'+esc(error.message||"Please try again.")+'</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
+      icons();
+    }
+  }
+  async function loadMoreSearchSongs(){
+    if(state.searchLoadingMore||!state.searchHasMore||!state.query)return;
+    const request=state.searchRequest,query=state.query,nextPage=state.searchPage+1;
+    state.searchLoadingMore=true;updateSearchMoreControl();
+    try{
+      const data=await searchSongs(query,"songs",state.searchLimit,nextPage);
+      if(request!==state.searchRequest||query!==state.query)return;
+      const known=new Set(state.results.map(function(track){return String(track.id)}));
+      const added=(Array.isArray(data.results)?data.results:[]).map(normalizeSong).filter(function(track){return track.id&&!known.has(String(track.id))});
+      state.searchPage=nextPage;
+      if(added.length){
+        state.results=state.results.concat(added);
+        const rows=$("#searchSongRows");
+        if(rows)rows.insertAdjacentHTML("beforeend",added.map(trackRow).join(""));
+        icons();
+      }
+      state.searchTotal=Math.max(Number(data.total)||0,state.searchTotal,state.results.length);
+      state.searchHasMore=state.results.length<state.searchTotal&&added.length>0;
+      if(!added.length)toast("No new tracks in that page. The catalogue may have ended.");
+    }catch(error){
+      toast("More songs could not load. Please tap Load more to retry.");
+      state.searchPage=Math.max(1,nextPage-1);
+    }finally{
+      if(request===state.searchRequest){state.searchLoadingMore=false;updateSearchMoreControl()}
     }
   }
   function renderDiscover(){
@@ -1786,26 +1942,47 @@ body[data-theme="dark"] .theme-switch i{background:#000}
   function streamUrl(stream){return stream&&stream.url?stream.url:""}
   async function playTrack(track,collection){
     if(!track||!track.id){toast("Choose a song first.");return}
-    if(collection&&collection.length){state.queue=collection.slice();state.queueIndex=state.queue.findIndex(function(t){return String(t.id)===String(track.id)})}
+    const request=++playRequestId;
+    if(collection&&collection.length){state.queue=collection.slice();state.queueIndex=state.queue.findIndex(function(item){return String(item.id)===String(track.id)})}
     else{
-      const found=state.queue.findIndex(function(t){return String(t.id)===String(track.id)});
+      const found=state.queue.findIndex(function(item){return String(item.id)===String(track.id)});
       if(found>=0)state.queueIndex=found;else{state.queue=[track];state.queueIndex=0}
     }
-    state.current=track;updatePlayerUI();
+    state.current=track;state.streams=[];state.streamIndex=-1;state.streamSwitching=true;updatePlayerUI();
     try{
       toast("Loading "+track.title+"…");
-      const data=await api("/songs/"+encodeURIComponent(track.id));
-      const detail=Array.isArray(data)?data[0]:data;
-      const streams=(detail&&detail.downloadUrl)||track.downloadUrl||[];
-      state.streams=streams.filter(function(item){return item&&item.url});
-      if(!state.streams.length)throw new Error("No playable stream was returned for this track.");
-      state.streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
+      let detail=null;
+      try{
+        const data=await api("/songs/"+encodeURIComponent(track.id));
+        detail=Array.isArray(data)?data[0]:data;
+      }catch(detailError){
+        if(!(Array.isArray(track.downloadUrl)&&track.downloadUrl.length))throw detailError;
+        toast("Using the available song stream…");
+      }
+      if(request!==playRequestId)return;
+      let streams=(detail&&detail.downloadUrl)||track.downloadUrl||[];
+      streams=streams.filter(function(item){return item&&item.url}).slice();
+      streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
+      if(!streams.length)throw new Error("No playable stream is available for this result.");
+      state.streams=streams;
       const select=$("#qualitySelect");
-      select.innerHTML=state.streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
-      audio.src=streamUrl(state.streams[0]);audio.load();
-      await audio.play();
+      select.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
+      let started=false,lastError=null;
+      for(let index=0;index<streams.length;index++){
+        if(request!==playRequestId)return;
+        state.streamIndex=index;
+        audio.pause();audio.src=streamUrl(streams[index]);audio.load();
+        try{await audio.play();started=true;break}catch(playError){lastError=playError}
+      }
+      state.streamSwitching=false;
+      if(request!==playRequestId)return;
+      if(!started)throw lastError||new Error("This track could not start on any available quality.");
       addHistory(track);updateMediaSession();toast("Now playing");
-    }catch(error){updatePlayButtons();toast(error.message||"Could not play this song. Try another track.")}
+    }catch(error){
+      if(request!==playRequestId)return;
+      state.streamSwitching=false;updatePlayButtons();
+      toast(error.message||"Could not play this song. Try another track.");
+    }
   }
   function qualityScore(value){const found=String(value||"").match(/\d+/);return found?Number(found[0]):0}
   function nextTrack(){
@@ -1921,6 +2098,8 @@ body[data-theme="dark"] .theme-switch i{background:#000}
       else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(message).then(function(){toast("Profile details copied")}).catch(function(){toast("Sharing is not available in this browser")})}
       else toast("Sharing is not available in this browser");
     }
+    else if(action==="load-more-songs")loadMoreSearchSongs();
+    else if(action==="retry-search")performSearch(state.query,state.searchType);
     else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
     else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
@@ -2075,7 +2254,7 @@ MusicPlayer.get('/manifest.webmanifest', (c) =>
 )
 MusicPlayer.get('/icon.svg', (c) =>
   c.body(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#000"/><rect x="7" y="7" width="114" height="114" rx="25" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/><path d="M20 67h10l8-22 13 42 12-58 13 58 9-28 8 8h15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="4" fill="#fff"/></svg>'',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#000"/><rect x="7" y="7" width="114" height="114" rx="25" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="2"/><path d="M20 67h10l8-22 13 42 12-58 13 58 9-28 8 8h15" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="4" fill="#fff"/></svg>',
     200,
     { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
   )
