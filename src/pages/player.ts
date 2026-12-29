@@ -7,7 +7,7 @@ const page = String.raw`<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#100f17">
+  <meta name="theme-color" content="#080a10">
   <meta name="description" content="Sonic Boom is your personal music player, powered by the JioSaavn API.">
   <title>Sonic Boom | Your sound, your space</title>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -577,6 +577,196 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
 }
 @media(prefers-reduced-motion:reduce){.quick-card,.entity-card,.nav-item,.icon-btn{transition:none!important}}
 </style>
+<style id="sonic-boom-total-redesign">
+:root{color-scheme:dark;--bg:#080a10;--bg2:#0d111b;--panel:#111725;--panel2:#171f30;--surface:#202b3e;--line:rgba(211,226,255,.10);--text:#f4f7ff;--muted:#a5b0c4;--soft:#718098;--accent:#c9ff4d;--accent2:#9dff63;--accent3:#a78bfa;--green:#78edb3;--shadow:0 24px 80px rgba(0,0,0,.38);--sidebar:258px}
+[data-theme="dark"]{color-scheme:dark;--bg:#080a10;--bg2:#0d111b;--panel:#111725;--panel2:#171f30;--surface:#202b3e;--line:rgba(211,226,255,.10);--text:#f4f7ff;--muted:#a5b0c4;--soft:#718098;--accent:#c9ff4d;--accent2:#9dff63;--accent3:#a78bfa;--green:#78edb3;--shadow:0 24px 80px rgba(0,0,0,.38)}
+[data-theme="light"]{color-scheme:light;--bg:#f4f6f8;--bg2:#e9edf2;--panel:#fff;--panel2:#f0f3f6;--surface:#e1e7ed;--line:rgba(16,28,45,.10);--text:#111827;--muted:#596578;--soft:#7c8798;--accent:#83bd19;--accent2:#a1d83b;--accent3:#8064d9;--green:#16865a;--shadow:0 24px 60px rgba(28,43,61,.12)}
+html,body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.025em;background:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 75% -15%,rgba(125,89,255,.12),transparent 32%),radial-gradient(ellipse at 12% 45%,rgba(201,255,77,.035),transparent 30%),var(--bg)}
+button,input,select,textarea{font:inherit}button{transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.app-shell{grid-template-columns:var(--sidebar) minmax(0,1fr);background:transparent}
+.sidebar{position:relative;isolation:isolate;background:linear-gradient(180deg,#101522,#0b1019);border-right:1px solid var(--line);padding:28px 17px 20px;gap:31px}
+.sidebar:before{content:"";position:absolute;z-index:-1;top:0;left:0;right:0;height:200px;background:radial-gradient(ellipse at 0 0,rgba(201,255,77,.09),transparent 68%);pointer-events:none}
+.brand{padding:0 10px;gap:12px}.brand-mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(145deg,#d8ff7b,#a4eb2c 55%,#75c51b);color:#0a1010;box-shadow:0 8px 28px rgba(172,244,60,.22);transform:rotate(-5deg)}.brand-mark svg{width:23px;height:23px;stroke-width:2.3}
+.brand-name{font-size:18px;font-weight:900;letter-spacing:1.1px;color:#f6f8ff}.brand-sub{color:#75849d;font-size:8px;letter-spacing:2.4px;font-weight:800;margin-top:4px}
+.nav-group{gap:6px}.nav-label{color:#67768f;font-size:9px;letter-spacing:2px;font-weight:850;padding:0 13px 9px}
+.nav-item{min-height:45px;border-radius:13px;padding:10px 13px;gap:13px;color:#9ba8bd;font-size:12px;font-weight:650}.nav-item svg{width:18px;height:18px;stroke-width:2}
+.nav-item:hover{background:rgba(255,255,255,.055);color:#fff;transform:translateX(2px)}
+.nav-item.active{color:#10160a;background:linear-gradient(105deg,#d5ff72,#a9ed39);box-shadow:0 7px 24px rgba(190,246,67,.15);font-weight:850}.nav-item.active svg{color:#10160a}
+.side-playlist{color:#8795aa;padding:9px 13px;border-radius:10px;font-size:11px}.side-playlist:hover{background:rgba(255,255,255,.06);color:#fff}
+.sidebar-bottom{background:linear-gradient(145deg,rgba(201,255,77,.11),rgba(167,139,250,.07));border:1px solid rgba(201,255,77,.14);border-radius:16px;padding:16px}.sidebar-bottom strong{font-size:12px;color:#eaf3dc}.sidebar-bottom p{font-size:10px;color:#8795a9;line-height:1.7}
+.main-column{background:transparent;min-width:0}.topbar{height:78px;flex-basis:78px;padding:0 clamp(22px,3.3vw,48px);border-bottom:1px solid var(--line);background:rgba(8,10,16,.72);backdrop-filter:blur(24px)}
+.crumb{color:#eef3ff;font-size:12px;font-weight:850;letter-spacing:.3px}.search-wrap{max-width:560px}
+.searchbox{height:44px;border:1px solid rgba(255,255,255,.07);border-radius:13px;background:#111827;padding:0 15px;color:#91a0b7}
+.searchbox:focus-within{border-color:rgba(201,255,77,.44);box-shadow:0 0 0 4px rgba(201,255,77,.07)}.searchbox input{font-size:12px;color:#f5f7ff}.searchbox input::placeholder{color:#738199}
+.shortcut{border:1px solid rgba(255,255,255,.09);background:#1b2434;color:#8492a8;border-radius:7px}.top-actions{gap:9px}
+.icon-btn,.profile-trigger{width:39px;height:39px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#121a28;color:#aab7ca}
+.icon-btn:hover{background:#202b3e;color:var(--accent);border-color:rgba(201,255,77,.28);transform:translateY(-2px)}
+.profile-trigger{border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#c9ff4d,#a78bfa);color:#10160a}.profile-trigger img{width:100%;height:100%;object-fit:cover}
+.content{padding:32px clamp(22px,3.3vw,48px) 145px;scrollbar-width:thin;scrollbar-color:#34445c transparent}
+.home-dashboard{max-width:1600px;margin:0 auto;padding-bottom:14px}
+.welcome-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:1px 0 24px}.welcome-copy{min-width:0}
+.welcome-kicker,.section-kicker{display:flex;align-items:center;gap:9px;color:var(--accent);font-size:9px;font-weight:900;letter-spacing:2.4px;text-transform:uppercase}
+.welcome-kicker:before{content:"";width:18px;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.dashboard-title{font-size:clamp(34px,4.1vw,56px);font-weight:950;line-height:.98;letter-spacing:-3px;margin:12px 0 8px}.dashboard-title span{color:var(--accent)}
+.welcome-subtitle{max-width:560px;margin:0;color:#8c9ab0;font-size:12px;line-height:1.75}
+.welcome-badge{display:flex;align-items:center;gap:9px;border:1px solid rgba(201,255,77,.16);background:rgba(201,255,77,.055);padding:10px 13px;border-radius:999px;color:#b7c49b;font-size:9px;font-weight:850;letter-spacing:1.2px;white-space:nowrap;margin-bottom:4px}
+.live-dot,.signal-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 0 5px rgba(201,255,77,.10),0 0 13px var(--accent)}
+.hero{min-height:322px;padding:39px 44px;border-radius:26px;border:1px solid rgba(255,255,255,.10);background:radial-gradient(ellipse at 77% 35%,rgba(167,139,250,.31),transparent 35%),radial-gradient(ellipse at 88% 100%,rgba(201,255,77,.14),transparent 32%),linear-gradient(115deg,#182232,#1a1c31 53%,#282044);box-shadow:0 24px 75px rgba(0,0,0,.27);isolation:isolate}
+.hero:after{width:340px;height:340px;right:7%;top:52%;border:1px solid rgba(207,255,104,.19);box-shadow:0 0 0 32px rgba(207,255,104,.035),0 0 0 68px rgba(167,139,250,.04),inset 0 0 75px rgba(167,139,250,.12)}
+.hero-copy{max-width:55%}.hero .eyebrow{color:#caff65;font-size:9px;letter-spacing:2.3px}
+.hero h1{font-size:clamp(36px,4.5vw,62px);font-weight:950;line-height:.98;letter-spacing:-3.2px;margin:15px 0 14px;color:#fff}.hero h1 em{color:var(--accent);font-style:normal}
+.hero p{max-width:420px;color:#b4bfd0;font-size:13px;line-height:1.75}.hero-actions{gap:12px;margin-top:23px}
+.primary-btn{background:var(--accent);color:#11170b;border-radius:11px;padding:12px 18px;font-size:11px;font-weight:900;box-shadow:0 9px 28px rgba(201,255,77,.18)}
+.primary-btn:hover{background:#dcff9a;transform:translateY(-2px);box-shadow:0 12px 32px rgba(201,255,77,.22)}
+.secondary-btn{border-radius:11px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.15);padding:12px 17px;color:#f2f5fc;font-size:11px;font-weight:800}
+.secondary-btn:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+.hero-art-stack{position:absolute;right:7%;top:50%;transform:translateY(-50%);width:min(34%,340px);aspect-ratio:1;display:grid;place-items:center;z-index:2}
+.hero-record{position:relative;width:78%;aspect-ratio:1;border-radius:50%;padding:13px;background:repeating-radial-gradient(circle at center,#131722 0 3px,#202536 4px 5px,#111620 6px 8px);box-shadow:0 28px 58px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.12);animation:sonicRecordFloat 7s ease-in-out infinite}
+.hero-record:before{content:"";position:absolute;inset:-11px;border-radius:50%;border:1px solid rgba(201,255,77,.35);box-shadow:0 0 36px rgba(201,255,77,.13)}
+.hero-record img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;border:6px solid rgba(12,15,25,.9);background:linear-gradient(135deg,#a78bfa,#c9ff4d)}
+.record-hole{position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;transform:translate(-50%,-50%);border:5px solid #10131e;border-radius:50%;background:#d5ff77;box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.hero-caption{position:absolute;bottom:3%;right:0;color:#d5e5b1;font-size:9px;font-weight:900;letter-spacing:2.5px}
+.hero-eq{position:absolute;left:-2%;bottom:14%;display:flex;align-items:center;gap:4px;height:36px}
+.hero-eq i{display:block;width:4px;border-radius:9px;background:var(--accent);box-shadow:0 0 12px rgba(201,255,77,.45);animation:sonicEq .85s ease-in-out infinite alternate}
+.hero-eq i:nth-child(1){height:12px;animation-delay:-.2s}.hero-eq i:nth-child(2){height:24px;animation-delay:-.5s}.hero-eq i:nth-child(3){height:17px;animation-delay:-.1s}.hero-eq i:nth-child(4){height:32px;animation-delay:-.6s}.hero-eq i:nth-child(5){height:21px;animation-delay:-.3s}.hero-eq i:nth-child(6){height:13px;animation-delay:-.7s}.hero-eq i:nth-child(7){height:28px;animation-delay:-.4s}
+.hero-meta{display:flex;gap:17px;flex-wrap:wrap;margin-top:23px;color:#8796ac;font-size:9px;font-weight:800;letter-spacing:1px}.hero-meta span{display:flex;align-items:center;gap:7px}.hero-meta b{color:#e8f1d3}
+.stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat-card{display:flex;align-items:center;gap:12px;padding:15px 17px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(115deg,rgba(255,255,255,.045),rgba(255,255,255,.018))}
+.stat-icon{width:36px;height:36px;border-radius:11px;background:rgba(201,255,77,.10);color:var(--accent);display:grid;place-items:center;flex:0 0 auto}.stat-icon svg{width:17px;height:17px}
+.stat-card strong{display:block;font-size:17px;font-weight:900;color:#f5f7ff}.stat-card span{display:block;color:#7f8da4;font-size:9px;font-weight:750;letter-spacing:1px;margin-top:3px;text-transform:uppercase}
+.section{margin-top:35px}.section-head{align-items:center;margin-bottom:16px}.section-head h2{font-size:21px;font-weight:900;letter-spacing:-.8px;margin:0;color:var(--text)}.section-head p{font-size:11px;color:#8391a7;margin:5px 0 0}
+.text-button{border:1px solid rgba(201,255,77,.16);background:rgba(201,255,77,.06);border-radius:9px;color:var(--accent);font-size:10px;font-weight:900;padding:9px 13px}.text-button:hover{background:rgba(201,255,77,.13);transform:translateY(-1px)}
+.mood-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.mood-card{height:120px;border:1px solid rgba(255,255,255,.1);border-radius:17px;padding:17px;align-items:flex-end;font-size:14px;font-weight:900;letter-spacing:-.25px;box-shadow:inset 0 -45px 60px rgba(0,0,0,.18)}
+.mood-card:before{width:150px;height:150px;right:-28px;top:-55px;border:1px solid rgba(255,255,255,.20);background:rgba(255,255,255,.075)}.mood-card:after{width:90px;height:90px;right:24px;top:12px;border:1px solid rgba(255,255,255,.25)}
+.mood-card:nth-child(1){background:radial-gradient(circle at 78% 20%,#b9ff7f,transparent 35%),linear-gradient(135deg,#1a704e,#123c42)}
+.mood-card:nth-child(2){background:radial-gradient(circle at 75% 20%,#9bd8ff,transparent 37%),linear-gradient(135deg,#28518a,#242650)}
+.mood-card:nth-child(3){background:radial-gradient(circle at 75% 20%,#ffb1c9,transparent 37%),linear-gradient(135deg,#933f70,#45294f)}
+.mood-card:nth-child(4){background:radial-gradient(circle at 75% 20%,#ffd577,transparent 37%),linear-gradient(135deg,#a45a27,#573420)}
+.mood-card:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(0,0,0,.24),inset 0 -45px 60px rgba(0,0,0,.18);border-color:rgba(255,255,255,.24)}
+.song-list{gap:4px}.song-row{position:relative;grid-template-columns:26px 50px minmax(0,1fr) minmax(90px,170px) 48px 166px;gap:13px;padding:9px 12px;border:1px solid transparent;border-radius:13px;border-bottom:1px solid rgba(255,255,255,.055);transition:.18s}
+.song-row:hover{background:linear-gradient(90deg,rgba(201,255,77,.07),rgba(167,139,250,.045));border-color:rgba(201,255,77,.11);transform:translateX(3px)}
+.song-index{color:#64728a;font-size:10px;font-weight:800}.song-cover{width:50px;height:50px;border-radius:10px;box-shadow:0 7px 18px rgba(0,0,0,.23)}
+.song-meta strong{font-size:12px;font-weight:800;color:#edf2ff}.song-meta span,.song-album,.song-duration{font-size:10px;color:#8492a8}
+.row-actions{width:166px;min-width:166px;flex:0 0 166px;gap:3px}
+.row-actions .tiny-btn{width:38px;min-width:38px;height:38px;flex:0 0 38px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.05);border-radius:11px;color:#8190a8}
+.row-actions .tiny-btn:hover{background:rgba(201,255,77,.12);border-color:rgba(201,255,77,.18);color:var(--accent)}
+.row-actions .tiny-btn[data-action="play-track"]{background:var(--accent);color:#11170b;border-color:var(--accent)}
+.empty-state{background:rgba(255,255,255,.025);border:1px dashed rgba(255,255,255,.12);border-radius:16px;padding:28px;color:#8795aa}.loading{color:#a4b1c6}
+.search-results-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.entity-card{position:relative;overflow:hidden;padding:10px;border:1px solid transparent;border-radius:16px;background:rgba(255,255,255,.025);text-align:left}
+.entity-card:hover{background:#151f2e;border-color:rgba(201,255,77,.16);transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.18)}
+.entity-art{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.entity-card strong{font-size:12px;font-weight:850;color:#edf2ff;margin-top:12px}.entity-card span{color:#8090a8;font-size:10px}
+.page-title{font-size:clamp(30px,3.6vw,46px);font-weight:950;letter-spacing:-1.8px;margin:8px 0 10px}.page-subtitle{font-size:12px;color:#8795aa;line-height:1.6;margin-bottom:25px}
+.filter-row{gap:9px}.filter-chip{padding:9px 14px;border:1px solid rgba(255,255,255,.08);background:#121a28;border-radius:999px;color:#9baac0;font-size:10px;font-weight:800}
+.filter-chip.active,.filter-chip:hover{background:rgba(201,255,77,.11);color:var(--accent);border-color:rgba(201,255,77,.27)}
+.result-section{margin-top:25px}.result-section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 13px}.result-section-head h2{font-size:17px;font-weight:900}.result-section-head span{font-size:10px;color:#7c8ba1}
+.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.quick-card{padding:14px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#151e2d,#101623);box-shadow:none}
+.quick-card:hover{background:#1a2736;border-color:rgba(201,255,77,.2);transform:translateY(-4px)}
+.quick-art{width:48px;height:48px;flex-basis:48px;border-radius:12px;background:linear-gradient(145deg,#c9ff4d,#76bd21);color:#11170b}
+.quick-card strong{color:#f2f6ff;font-size:12px;font-weight:850}.quick-card small{color:#8593a9;font-size:10px}
+.player-dock{height:92px;grid-template-columns:minmax(190px,1fr) minmax(270px,1.15fr) minmax(140px,.75fr);padding:10px 25px;background:rgba(13,18,29,.94);border-top:1px solid rgba(201,255,77,.16);box-shadow:0 -14px 55px rgba(0,0,0,.34);backdrop-filter:blur(30px)}
+.dock-cover{width:58px;height:58px;flex-basis:58px;border-radius:10px;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+.dock-copy strong{font-size:12px;font-weight:850;color:#f4f7ff}.dock-copy span{font-size:10px;color:#8593a8}.dock-like{color:var(--accent)}
+.control-line{gap:19px}.control-btn{color:#8797af}.control-btn:hover{color:var(--accent)}.control-btn.play{width:38px;height:38px;background:var(--accent);color:#11170b;box-shadow:0 6px 20px rgba(201,255,77,.20)}
+.progress-line span{color:#8190a5;font-size:9px}.range{background:#303d52;accent-color:var(--accent)}.range::-webkit-slider-thumb{background:var(--accent);box-shadow:0 0 0 4px rgba(201,255,77,.10)}
+.now-playing{background:#080a10}.np-bg{background:radial-gradient(ellipse at 50% 38%,rgba(153,113,255,.25),transparent 43%),radial-gradient(ellipse at 15% 80%,rgba(201,255,77,.08),transparent 35%),#080a10}
+.np-top{padding:25px clamp(20px,4vw,60px)}.np-top-label{font-size:9px;color:#a3b0c4;letter-spacing:3px;font-weight:900}
+.np-layout{max-width:1240px;gap:clamp(45px,8vw,125px)}.np-art-wrap:before{background:radial-gradient(ellipse,rgba(201,255,77,.22),rgba(167,139,250,.13),transparent 68%);filter:blur(32px)}
+.np-art{border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 35px 110px rgba(0,0,0,.55)}
+.np-kicker{color:var(--accent);letter-spacing:2.5px}.np-title{font-size:clamp(34px,4.5vw,58px);font-weight:950;letter-spacing:-2.5px}
+.np-artist{color:#bcc7d8;font-size:14px}.np-album{color:#8190a5}.np-controls{margin-top:34px}
+.np-control-row .control-btn.play{width:62px;height:62px;background:var(--accent);color:#10160a}
+.np-bottom-tools{border-top:1px solid var(--line);padding-top:17px}.quality-select{background:#151e2c;border:1px solid var(--line);border-radius:9px;color:#aab6c9;padding:8px 10px}
+.queue-drawer{background:rgba(13,18,29,.98);border-left:1px solid var(--line);backdrop-filter:blur(28px)}.drawer-head h3{font-size:19px;font-weight:900}
+.queue-item{border:1px solid transparent}.queue-item:hover,.queue-item.current{background:#172235;border-color:rgba(201,255,77,.13)}.queue-item strong{color:#eff3ff}
+.modal{background:#141d2b;border:1px solid rgba(255,255,255,.12);border-radius:18px}.modal h3{font-size:20px;font-weight:900}.modal p{color:#99a7bc}
+.field,.profile-field input,.profile-field textarea{background:#0d1420;border:1px solid rgba(255,255,255,.1);border-radius:11px;color:#f4f7ff}
+.plain-btn{background:#263247;color:#d1d9e7;border-radius:10px}.status-toast{background:var(--accent);color:#11170b;box-shadow:0 12px 40px rgba(0,0,0,.36)}
+.mobile-nav{background:rgba(9,13,21,.96);border-top:1px solid rgba(201,255,77,.12);backdrop-filter:blur(28px)}.mobile-nav button{color:#7f8da4;font-size:9px;font-weight:750}.mobile-nav button.active{color:var(--accent)}
+.profile-page{max-width:1200px}.profile-banner{height:220px;border-radius:22px 22px 0 0;background:radial-gradient(circle at 78% 34%,rgba(201,255,77,.62),transparent 18%),radial-gradient(circle at 87% 90%,rgba(167,139,250,.6),transparent 27%),linear-gradient(110deg,#18273a,#232147 65%,#35204c)}
+.profile-banner:before,.profile-banner:after{border-color:rgba(201,255,77,.25);box-shadow:0 0 0 28px rgba(201,255,77,.06),0 0 0 58px rgba(167,139,250,.045)}
+.profile-banner-label{font-size:9px;letter-spacing:2.5px;color:#deefc1}.profile-header{background:#111a28;border:1px solid var(--line);border-top:0;border-radius:0 0 19px 19px;padding:0 25px 25px}
+.profile-avatar{border-color:#111a28;background:linear-gradient(140deg,#c9ff4d,#8f74f4);color:#11170b;box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.profile-identity .eyebrow{color:var(--accent)}.profile-identity h1{font-size:clamp(28px,3.4vw,44px);font-weight:950;letter-spacing:-1.6px}
+.profile-handle,.profile-bio{color:#9eacc1}.profile-stats{color:#8998af}.profile-stats strong{color:#f4f7ff}
+.profile-edit-panel,.profile-now-card{background:#111a28;border:1px solid var(--line);border-radius:15px}.profile-field label{color:#a2b0c5}
+.profile-section h2{font-size:21px;font-weight:900}.profile-section .section-note{color:#8594aa}
+.hero-entity{background:#141d2b;border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:25px}
+.entity-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}.settings-section{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+.settings-label{color:#aebbd0;font-size:10px;font-weight:850;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:8px}.settings-options{display:flex;gap:8px;flex-wrap:wrap}
+.settings-note{color:#8291a7;font-size:10px;line-height:1.6}
+@keyframes sonicEq{from{transform:scaleY(.45);opacity:.68}to{transform:scaleY(1);opacity:1}}
+@keyframes sonicRecordFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(3deg)}}
+@media(max-width:1150px){:root{--sidebar:220px}.hero{padding:31px}.hero-art-stack{right:4%;width:34%}.song-row{grid-template-columns:22px 46px minmax(0,1fr) 150px;gap:9px}.song-row .song-album,.song-row .song-duration{display:none}.row-actions{width:150px;min-width:150px;flex-basis:150px}.row-actions .tiny-btn{width:35px;min-width:35px;flex-basis:35px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ body{overflow:hidden}.app-shell{grid-template-columns:1fr}.sidebar{display:none}
+ .topbar{height:64px;flex-basis:64px;padding:0 13px;gap:9px}.crumb{display:none}.search-wrap{margin:0;max-width:none}.searchbox{height:40px;padding:0 11px}.searchbox input{font-size:11px}
+ .top-actions{gap:5px}.icon-btn,.profile-trigger{width:34px;height:34px;border-radius:11px}.profile-trigger{border-radius:50%}
+ .content{padding:18px 14px calc(176px + env(safe-area-inset-bottom))}
+ .welcome-row{align-items:flex-start;margin-bottom:17px}.welcome-badge{display:none}
+ .dashboard-title{font-size:36px;letter-spacing:-2px;margin:9px 0 6px}.welcome-subtitle{font-size:10px;max-width:330px}
+ .hero{min-height:310px;padding:24px 21px;border-radius:20px;align-items:flex-start}.hero-copy{max-width:100%;position:relative;z-index:3}
+ .hero h1{font-size:36px;letter-spacing:-2px;max-width:310px;margin:12px 0 9px}.hero p{font-size:10px;line-height:1.6;max-width:275px}
+ .hero-actions{margin-top:15px;gap:8px}.primary-btn,.secondary-btn{padding:10px 12px;font-size:10px}
+ .hero-art-stack{width:140px;right:2%;top:auto;bottom:-3px;transform:none;opacity:.8}.hero-record{width:88%;padding:7px}.hero-record img{border-width:4px}
+ .hero-caption{font-size:7px;right:0;bottom:0}.hero-eq{left:-3%;bottom:13%}
+ .hero:after{width:190px;height:190px;right:-8%;top:auto;bottom:-8%;transform:none}
+ .hero-meta{margin-top:15px;gap:9px;font-size:8px;max-width:240px}
+ .stat-strip{gap:7px;margin-top:10px}.stat-card{padding:10px 8px;gap:7px;border-radius:12px;min-height:61px}
+ .stat-icon{width:28px;height:28px;border-radius:9px}.stat-icon svg{width:14px;height:14px}
+ .stat-card strong{font-size:14px}.stat-card span{font-size:7px;letter-spacing:.5px}
+ .section{margin-top:25px}.section-head{margin-bottom:12px}.section-head h2{font-size:17px}.section-head p{font-size:9px}
+ .mood-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mood-card{height:92px;padding:12px;font-size:11px;border-radius:13px}
+ .song-row{grid-template-columns:40px minmax(0,1fr) 112px;gap:8px;padding:7px 5px;min-height:58px}
+ .song-index{display:none}.song-cover{width:40px;height:40px;flex-basis:40px;border-radius:9px}.song-album,.song-duration{display:none}
+ .row-actions{width:112px;min-width:112px;flex-basis:112px;gap:0}.row-actions .tiny-btn{width:28px;min-width:28px;flex-basis:28px;height:34px;border-radius:9px}
+ .song-meta strong{font-size:10px}.song-meta span{font-size:9px}
+ .search-results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.entity-card{padding:7px;border-radius:12px}.entity-card strong{font-size:10px;margin-top:8px}.entity-card span{font-size:9px}
+ .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-card{padding:9px;gap:8px}.quick-art{width:38px;height:38px;flex-basis:38px}
+ .quick-card strong{font-size:10px}.quick-card small{font-size:8px}
+ .page-title{font-size:29px;letter-spacing:-1px}.page-subtitle{font-size:10px;margin-bottom:19px}
+ .filter-row{gap:6px}.filter-chip{padding:8px 11px;font-size:9px}
+ .player-dock{left:9px;right:9px;bottom:calc(67px + env(safe-area-inset-bottom));height:67px;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 9px;border:1px solid rgba(201,255,77,.18);border-radius:16px;background:rgba(17,24,37,.96);box-shadow:0 12px 34px rgba(0,0,0,.48)}
+ .dock-cover{width:44px;height:44px;flex-basis:44px;border-radius:8px}.dock-track{gap:8px}.dock-copy strong{font-size:10px}.dock-copy span{font-size:8px}.dock-like{padding:4px}
+ .dock-controls{grid-column:2;grid-row:1;gap:0}.control-line{gap:9px}
+ .control-line .control-btn[data-action="shuffle"],.control-line .control-btn[data-action="repeat"],.control-line .control-btn[data-action="previous"]{display:none}
+ .control-btn.play{width:34px;height:34px;border-radius:11px}.progress-line{width:100%;gap:5px}.progress-line span{font-size:7px}.dock-tools{display:none}
+ .mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr));height:calc(64px + env(safe-area-inset-bottom));padding:7px 4px env(safe-area-inset-bottom)}
+ .mobile-nav button{font-size:8px;gap:4px}.mobile-nav button svg{width:17px;height:17px}
+ .now-playing .np-layout{grid-template-columns:1fr;gap:16px;padding:0 22px;margin:0 auto 40px;max-width:480px}
+ .np-art-wrap{max-width:min(67vw,310px)}.np-top{padding:13px 14px}.np-top .brand-mark{width:30px;height:30px}
+ .np-top .brand-name{font-size:13px}.np-top-label{font-size:8px;letter-spacing:1.5px}
+ .np-title{font-size:28px;letter-spacing:-1px}.np-artist{font-size:11px}.np-controls{margin-top:19px}
+ .np-control-row{margin:16px 0}.np-control-row .control-btn.play{width:52px;height:52px}
+ .np-bottom-tools{justify-content:center;gap:8px}.np-bottom-tools .tiny-btn{font-size:9px}.quality-select{font-size:9px;max-width:98px}
+ .profile-banner{height:135px}.profile-header{padding:0 13px 16px;gap:10px;align-items:flex-start;flex-wrap:wrap}
+ .profile-avatar{width:82px;height:82px;flex:0 0 82px;margin-top:-37px;border-width:4px;font-size:32px}
+ .profile-identity{padding-top:6px;flex:1 1 calc(100% - 100px)}.profile-identity h1{font-size:24px}
+ .profile-handle,.profile-bio{font-size:10px}.profile-stats{gap:10px;font-size:9px}.profile-stats strong{font-size:11px}
+ .profile-controls{width:100%;flex-direction:row;justify-content:flex-start;padding:0}.profile-edit-panel{grid-template-columns:1fr;padding:12px}.profile-section h2{font-size:17px}
+ .hero-entity{grid-template-columns:90px minmax(0,1fr);gap:14px;padding:13px}
+}
+@media(max-width:390px){
+ .content{padding-left:11px;padding-right:11px}.hero{min-height:300px;padding:21px 16px}
+ .hero h1{font-size:32px}.hero-art-stack{width:118px;right:-2%}.stat-card{padding:8px 6px}
+ .stat-card span{font-size:6.5px}.row-actions{width:100px;min-width:100px;flex-basis:100px}
+ .row-actions .tiny-btn{width:25px;min-width:25px;flex-basis:25px}.song-row{grid-template-columns:36px minmax(0,1fr) 100px;gap:6px}
+ .song-cover{width:36px;height:36px;flex-basis:36px}.mobile-nav button{font-size:7px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .welcome-row{align-items:flex-start}.welcome-badge{font-size:8px}.hero{min-height:300px;padding:29px}
+ .hero-art-stack{width:32%;right:3%}.hero-copy{max-width:62%}.dashboard-title{font-size:43px}.mood-card{height:105px}
+}
+@media(max-height:560px) and (orientation:landscape) and (max-width:900px){
+ .content{padding-bottom:calc(155px + env(safe-area-inset-bottom))}.hero{min-height:225px}.hero-art-stack{width:150px}
+ .player-dock{bottom:calc(60px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -715,7 +905,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
     hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़"}
   };
-  if(!read("sonora-apple-ui-v1",false)){save("sonora-theme","light");save("sonora-apple-ui-v1",true)}
+  if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
     page:"home",query:"",searchType:"all",results:[],current:null,queue:[],queueIndex:-1,
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
@@ -986,39 +1176,46 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
   function renderHome(){
     const content=$("#content");
     content.innerHTML=
-      '<div class="home-wrap">'+
+      '<div class="home-dashboard">'+
+        '<div class="welcome-row"><div class="welcome-copy"><div class="welcome-kicker">SONIC BOOM · PERSONAL RADIO</div><h1 class="dashboard-title">Your world.<br><span>Set to sound.</span></h1><p class="welcome-subtitle">A front-row seat to the songs, voices and discoveries that make your day yours.</p></div><div class="welcome-badge"><span class="live-dot"></span> YOUR MUSIC UNIVERSE</div></div>'+
         '<div class="hero">'+
           '<div class="hero-copy">'+
-            '<div class="eyebrow"><span class="signal-dot"></span> THE DAILY FREQUENCY</div>'+
-            '<h1>Find your<br><em>own tempo.</em></h1>'+
-            '<p>A personal music space for new discoveries, favourite voices, and the songs that stay with you.</p>'+
-            '<div class="hero-actions"><button class="primary-btn" data-action="search-prompt"><i data-lucide="search"></i> Explore music</button><button class="secondary-btn" data-page="library"><i data-lucide="library"></i> Your library</button></div>'+
+            '<div class="eyebrow"><span class="signal-dot"></span> THE SOUND OF RIGHT NOW</div>'+
+            '<h1>Turn it up.<br><em>Feel everything.</em></h1>'+
+            '<p>Fresh discoveries, familiar favourites and your next repeat-worthy track. Press play and make this moment yours.</p>'+
+            '<div class="hero-actions"><button class="primary-btn" id="playFeatured" data-action="play-featured"><i data-lucide="play"></i> Play the mix</button><button class="secondary-btn" data-action="search-prompt"><i data-lucide="compass"></i> Explore sounds</button></div>'+
+            '<div class="hero-meta"><span><b>01</b> LIVE CATALOGUE</span><span><b>∞</b> REPEAT MATERIAL</span></div>'+
           '</div>'+
-          '<div class="hero-art-stack" aria-hidden="true"><div class="hero-record"><img id="heroCover" alt=""><span class="record-hole"></span></div><div class="hero-caption">IN ROTATION · 01</div></div>'+
+          '<div class="hero-art-stack" aria-hidden="true"><div class="hero-record"><img id="heroCover" alt="Featured track artwork"><span class="record-hole"></span></div><div class="hero-caption">SONIC BOOM · SIDE A</div><div class="hero-eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>'+
         '</div>'+
-        '<section class="section"><div class="section-head"><div><h2>Pick a frequency</h2><p>A mood is a good place to begin.</p></div></div><div class="mood-grid"><button class="mood-card" data-query="feel good hindi songs">Feel good</button><button class="mood-card" data-query="chill indie hindi songs">Slow mornings</button><button class="mood-card" data-query="romantic hindi songs">In your feels</button><button class="mood-card" data-query="punjabi workout hits">Full energy</button></div></section>'+
-        '<section class="section"><div class="section-head"><div><h2>Freshly pressed</h2><p>New sounds to make your own.</p></div><button class="text-button" data-page="search">See all</button></div><div id="freshFinds" class="song-list"><div class="loading">Finding your next favourite…</div></div></section>'+
-        '<section class="section"><div class="section-head"><div><h2>Worth a closer listen</h2><p>Albums, artists and playlists from the catalogue.</p></div><button class="text-button" data-page="discover">Discover</button></div><div id="homeCollections" class="search-results-grid"><div class="loading">Gathering a few favourites…</div></div></section>'+
-        '<section class="section"><div class="section-head"><div><h2>Recently played</h2><p>Your listening, right where you left it.</p></div><button class="text-button" data-page="recent">See history</button></div><div id="homeRecent" class="song-list">'+(state.history.length?state.history.slice(0,4).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will show up here after you play something.</div>')+'</div></section>'+
+        '<div class="stat-strip">'+
+          '<div class="stat-card"><div class="stat-icon"><i data-lucide="clock-3"></i></div><div><strong>'+state.history.length+'</strong><span>Recently played</span></div></div>'+
+          '<div class="stat-card"><div class="stat-icon"><i data-lucide="heart"></i></div><div><strong>'+state.liked.length+'</strong><span>Loved tracks</span></div></div>'+
+          '<div class="stat-card"><div class="stat-icon"><i data-lucide="disc-3"></i></div><div><strong>'+state.playlists.length+'</strong><span>Your playlists</span></div></div>'+
+        '</div>'+
+        '<section class="section"><div class="section-head"><div><div class="section-kicker">CHOOSE YOUR MOOD</div><h2 style="margin-top:7px">What are we feeling?</h2><p>Pick a lane. We will bring the soundtrack.</p></div><button class="text-button" data-page="discover">All moods ↗</button></div><div class="mood-grid"><button class="mood-card" data-query="feel good hindi songs">Good energy</button><button class="mood-card" data-query="chill indie hindi songs">Slow mornings</button><button class="mood-card" data-query="romantic hindi songs">Heart on sleeve</button><button class="mood-card" data-query="punjabi workout hits">No brakes</button></div></section>'+
+        '<section class="section"><div class="section-head"><div><div class="section-kicker">ON HEAVY ROTATION</div><h2 style="margin-top:7px">Freshly discovered</h2><p>Tracks making noise across the catalogue.</p></div><button class="text-button" data-page="search">Browse tracks ↗</button></div><div id="freshFinds" class="song-list"><div class="loading">Tuning into the catalogue…</div></div></section>'+
+        '<section class="section"><div class="section-head"><div><div class="section-kicker">THE DEEP CUTS</div><h2 style="margin-top:7px">Worth the artwork</h2><p>Albums, artists and playlists to get lost in.</p></div><button class="text-button" data-page="discover">Discover more ↗</button></div><div id="homeCollections" class="search-results-grid"><div class="loading">Pulling together a few gems…</div></div></section>'+
+        '<section class="section"><div class="section-head"><div><div class="section-kicker">BACK IN YOUR ORBIT</div><h2 style="margin-top:7px">Recently played</h2><p>Pick up right where the music left off.</p></div><button class="text-button" data-page="recent">Listening history ↗</button></div><div id="homeRecent" class="song-list">'+(state.history.length?state.history.slice(0,5).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will live here. Play a song and start your story.</div>')+'</div></section>'+
       '</div>';
     icons();
     searchSongs("trending hindi songs","all",16).then(function(data){
-      const songs=(data&&data.songs&&data.songs.results)|| (data&&data.topQuery&&data.topQuery.results)||[];
+      const songs=(data&&data.songs&&data.songs.results)||(data&&data.topQuery&&data.topQuery.results)||[];
       showHomeTracks(songs);
       const first=songs[0];
       if(first){
         const normalized=normalizeSong(first);
         state.featured=normalized;
-        const cover=$("#heroCover");
-        if(cover)cover.src=normalized.image||"";
+        const cover=$("#heroCover");if(cover)cover.src=normalized.image||"";
+        const playButton=$("#playFeatured");if(playButton)playButton.dataset.id=normalized.id;
       }
       const albums=(data&&data.albums&&data.albums.results)||[];
       const artists=(data&&data.artists&&data.artists.results)||[];
       const playlists=(data&&data.playlists&&data.playlists.results)||[];
       const picks=[]
-        .concat(albums.slice(0,2).map(function(x){return {item:x,type:"albums"}}))
-        .concat(artists.slice(0,1).map(function(x){return {item:x,type:"artists"}}))
-        .concat(playlists.slice(0,1).map(function(x){return {item:x,type:"playlists"}}));
+        .concat(albums.slice(0,3).map(function(x){return {item:x,type:"albums"}}))
+        .concat(artists.slice(0,2).map(function(x){return {item:x,type:"artists"}}))
+        .concat(playlists.slice(0,2).map(function(x){return {item:x,type:"playlists"}}));
       const target=$("#homeCollections");
       if(target){target.innerHTML=picks.length?picks.map(function(x){return entityCard(x.item,x.type)}).join(""):'<div class="empty-state">More catalogue picks will appear here soon.</div>';icons()}
     }).catch(function(error){
@@ -1363,6 +1560,7 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
       if(playlist){if(!playlist.tracks.some(function(t){return String(t.id)===String(track.id)}))playlist.tracks.push(track);save("sonora-playlists",state.playlists);toast("Added to "+playlist.name)}
     }else if(action==="toggle-like")toggleLike(id);
     else if(action==="toggle-current-like"&&state.current)toggleLike(state.current.id);
+    else if(action==="play-featured"&&state.featured)playTrack(state.featured,state.results.length?state.results:null);
     else if(action==="open-player"&&state.current){$("#nowPlaying").classList.add("open");$("#nowPlaying").setAttribute("aria-hidden","false");}
     else if(action==="close-player"){$("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");}
     else if(action==="toggle-play"){
@@ -1547,8 +1745,8 @@ MusicPlayer.get('/manifest.webmanifest', (c) =>
     description: 'Your sound, your space.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#100f17',
-    theme_color: '#100f17',
+    background_color: '#080a10',
+    theme_color: '#c9ff4d',
     icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
   })
 )
