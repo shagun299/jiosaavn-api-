@@ -657,6 +657,10 @@ button:disabled{cursor:not-allowed;opacity:.55}
     shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null
   };
   const trackMap=new Map();
+  const originalArtworkCache=read("sonora-original-artwork",{});
+  const artworkJobs=new Map();
+  const artworkQueue=[];
+  let artworkActive=0;
   let searchTimer=0,toastTimer=0,sleepTimerId=0;
 
   const iconPaths={
@@ -779,9 +783,135 @@ button:disabled{cursor:not-allowed;opacity:.55}
     });
   }
   function isLiked(id){return state.liked.some(function(t){return String(t.id)===String(id)})}
+  function artworkText(value){
+    return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  }
+  function isCompilationArtwork(album){
+    return /\\b(trending love songs|love songs? forever|romantic hits|timeless love songs|wedding love songs|hot hits|bollywood chartbusters|top romantic hits|best of \\d{4}|1 min insta viral mix|love notes|pyaar unlimited|velvet strings|khwaabon ki dhoop|heartbeat diaries|endless love tracks|winter diaries|weekend chills|weekend wali vibes|soft love|romance reloaded|valentines special|evening vibes|bollywood love lounge|bollywood chillout|couple dance bollywood|happy vibes|happy wali feelings|mashup|lounge vol|viral mix)\\b/i.test(String(album||""));
+  }
+  function artworkArtistOverlap(trackArtist,candidateArtist){
+    const left=String(trackArtist||"").split(",").map(artworkText).filter(x=>x.length>2);
+    const right=artworkText(candidateArtist);
+    return left.filter(name=>right.includes(name)||name.split(" ").filter(Boolean).some(part=>part.length>3&&right.includes(part))).length;
+  }
+  function scoreArtworkCandidate(track,candidate){
+    const image=imageOf(candidate.image);
+    if(!image)return -999;
+    if(image===track.image)return -999;
+    const name=artworkText(candidate.albumName||candidate.title||"");
+    const songName=artworkText(candidate.songTitle||"");
+    const title=artworkText(track.title);
+    const baseTitle=title.replace(/\\b(trending version|radio version|female|male|lofi mix|remix)\\b/g,"").trim();
+    let score=0;
+    if(songName){
+      if(songName===title||songName===baseTitle)score+=11;
+      else if(songName.includes(baseTitle)||baseTitle.includes(songName))score+=6;
+      else return -999;
+    }
+    if(name===baseTitle||name===title)score+=9;
+    else if(baseTitle&&name.includes(baseTitle))score+=7;
+    else{
+      const titleWords=baseTitle.split(" ").filter(x=>x.length>3);
+      const matched=titleWords.filter(x=>name.includes(x)).length;
+      score+=Math.min(6,matched*2);
+    }
+    score+=Math.min(4,artworkArtistOverlap(track.artist,candidate.artist))*6;
+    if(isCompilationArtwork(candidate.albumName))score-=22;
+    if(/\\b(vocals only|slowed|reverb|lofi|instrumental|karaoke|cover version|remix|radio version)\\b/i.test(String(candidate.albumName||"")))score-=16;
+    if(/original motion picture|soundtrack|\\bfrom\\b/i.test(String(candidate.albumName||"")))score+=4;
+    const year=Number(candidate.year||0);
+    if(year>1900&&year<2025)score+=5;
+    return score;
+  }
+  function applyOriginalArtwork(track,image){
+    if(!track||!image)return;
+    track.image=image;
+    trackMap.set(String(track.id),track);
+    $(".song-cover[data-track-cover]").forEach(function(node){
+      if(node.getAttribute("data-track-cover")!==String(track.id))return;
+      const previous=node.src;
+      node.onerror=function(){node.onerror=null;node.src=previous;node.style.opacity=".3"};
+      node.style.opacity="";node.src=image;
+    });
+    if(state.current&&String(state.current.id)===String(track.id)){
+      const np=$("#npArt"),dock=$("#dockCover");
+      if(np)np.src=image;if(dock)dock.src=image;
+    }
+  }
+  function chooseOriginalArtwork(track,data){
+    const candidates=[];
+    const albums=(data&&data.albums&&data.albums.results)||[];
+    albums.forEach(function(album){
+      candidates.push({albumName:album.title||album.name,artist:album.artist,image:album.image,year:album.year});
+    });
+    const songs=(data&&data.songs&&data.songs.results)||(data&&data.results)||[];
+    songs.forEach(function(song){
+      candidates.push({
+        albumName:(song.album&&song.album.name)||song.album||"",
+        songTitle:song.name||song.title||"",
+        artist:song.primaryArtists||artistOf(song.artists||song.singers),
+        image:song.image,
+        year:song.year
+      });
+    });
+    let best=null,bestScore=-999;
+    candidates.forEach(function(candidate){
+      const score=scoreArtworkCandidate(track,candidate);
+      if(score>bestScore){bestScore=score;best={image:imageOf(candidate.image),score:score};}
+    });
+    return best&&best.score>=10?best:null;
+  }
+  async function findOriginalArtwork(track){
+    const title=String(track.title||"").trim();
+    if(!title)return "";
+    let best=null;
+    try{
+      const data=await api("/search?query="+encodeURIComponent(title));
+      best=chooseOriginalArtwork(track,data);
+    }catch(error){}
+    if(best&&best.score>=17)return best.image;
+    try{
+      const query=(title+" "+String(track.artist||"")).trim();
+      const data=await api("/search/songs?query="+encodeURIComponent(query)+"&page=0&limit=30");
+      const candidate=chooseOriginalArtwork(track,{results:(data&&data.results)||[]});
+      if(candidate&&(!best||candidate.score>best.score))best=candidate;
+    }catch(error){}
+    return best&&best.score>=10?best.image:"";
+  }
+  function pumpArtworkQueue(){
+    while(artworkActive<3&&artworkQueue.length){
+      const track=artworkQueue.shift();
+      artworkActive++;
+      findOriginalArtwork(track).then(function(image){
+        originalArtworkCache[String(track.id)]=image||null;
+        const keys=Object.keys(originalArtworkCache);
+        if(keys.length>240)keys.slice(0,keys.length-200).forEach(function(key){delete originalArtworkCache[key]});
+        save("sonora-original-artwork",originalArtworkCache);
+        if(image)applyOriginalArtwork(track,image);
+      }).catch(function(){}).finally(function(){
+        artworkActive=Math.max(0,artworkActive-1);
+        artworkJobs.delete(String(track.id));
+        pumpArtworkQueue();
+      });
+    }
+  }
+  function queueOriginalArtwork(track){
+    if(!track||!track.id)return;
+    const id=String(track.id);
+    if(artworkJobs.has(id))return;
+    if(Object.prototype.hasOwnProperty.call(originalArtworkCache,id)){
+      if(originalArtworkCache[id])applyOriginalArtwork(track,originalArtworkCache[id]);
+      return;
+    }
+    if(!isCompilationArtwork(track.album)&&track.image)return;
+    artworkJobs.set(id,true);
+    artworkQueue.push(track);
+    pumpArtworkQueue();
+  }
   function trackRow(track,index){
     trackMap.set(String(track.id),track);
-    return '<div class="song-row" data-track-row="'+esc(track.id)+'"><span class="song-index">'+(index+1)+'</span><img class="song-cover" src="'+esc(track.image)+'" alt="" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
+    queueOriginalArtwork(track);
+    return '<div class="song-row" data-track-row="'+esc(track.id)+'"><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
   }
   function entityCard(item,type){
     const title=item.title||item.name||"Untitled";
