@@ -1012,7 +1012,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     else if(action==="theme-light"){setTheme("light");toast("Light appearance")}
     else if(action==="clear-history"){
       if(confirm("Clear your recently played history?")){state.history=[];save("sonora-history",state.history);if(state.page==="recent")renderRecent();toast("Listening history cleared")}
-    }else if(action==="open-queue-from-settings"){openQueue();=$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true")}
+    }else if(action==="open-queue-from-settings"){openQueue();$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true")}
   }
   function entityHero(type,data,cover,title,subtitle,actions){
     return '<div class="hero-entity"><img src="'+esc(cover||"")+'" alt="" onerror="this.style.opacity=.25"><div><div class="eyebrow">'+esc(type)+'</div><h1>'+esc(title||"Untitled")+'</h1><p>'+esc(subtitle||"")+'</p><div class="entity-actions">'+actions+'</div></div></div>';
