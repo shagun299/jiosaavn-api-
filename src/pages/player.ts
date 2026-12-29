@@ -890,6 +890,14 @@ body[data-theme="light"] .mood-card:nth-child(3),body[data-theme="light"] .mood-
 .status-toast{background:var(--panel2)!important;color:var(--text)!important;border:1px solid var(--glass-border)!important;box-shadow:var(--shadow)!important}
 .mobile-nav{border-top:1px solid var(--glass-border)!important}
 .mobile-nav button{color:var(--muted)!important}.mobile-nav button.active{color:var(--text)!important}
+
+.hero-record:before{border-color:var(--line)!important;box-shadow:none!important}
+.hero-record img{background:var(--surface)!important}
+.hero-eq i{background:var(--accent)!important;box-shadow:0 0 10px var(--line)!important}
+.quick-art{background:var(--surface)!important;color:var(--text)!important}
+.text-button:hover{background:var(--surface)!important;color:var(--text)!important;border-color:var(--line)!important}
+.stat-icon{background:var(--surface)!important;color:var(--text)!important}
+.row-actions .tiny-btn:hover,.dock-like:hover,.control-btn:hover{border-color:var(--line)!important}
 :focus-visible{outline-color:var(--accent)!important}
 @media(prefers-reduced-transparency:reduce){
   .sidebar,.topbar,.mobile-nav,.player-dock,.queue-drawer,.modal,.searchbox{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg2)!important}
