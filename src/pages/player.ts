@@ -594,7 +594,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     arrow:'<path d="M7 17 17 7M7 7h10v10"/>'
   };
   function icons(){
-    $("[data-lucide]").forEach(function(node){
+    $$("[data-lucide]").forEach(function(node){
       const name=node.getAttribute("data-lucide");
       const svg='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||iconPaths.disc)+'</svg>';
       if(node.tagName.toLowerCase()==="i"){node.outerHTML=svg}
@@ -640,12 +640,12 @@ button:disabled{cursor:not-allowed;opacity:.55}
   function setLanguage(language){
     state.language=language==="hi"?"hi":"en";save("sonora-language",state.language);
     $("#languageToggle").textContent=state.language.toUpperCase();
-    $("[data-i18n]").forEach(function(node){const key=node.getAttribute("data-i18n");if(strings[state.language][key])node.textContent=strings[state.language][key]});
+    $$("[data-i18n]").forEach(function(node){const key=node.getAttribute("data-i18n");if(strings[state.language][key])node.textContent=strings[state.language][key]});
     $("#globalSearch").placeholder=strings[state.language].searchPlaceholder;
   }
   function nav(page){
     state.page=page;
-    $("[data-page]").forEach(function(node){
+    $$("[data-page]").forEach(function(node){
       const active=node.dataset.page===page;
       node.classList.toggle("active",active);
       if(active)node.setAttribute("aria-current","page");else node.removeAttribute("aria-current");
@@ -871,7 +871,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
   }
   function updatePlayButtons(){
     const playing=!audio.paused;
-    $('[data-action="toggle-play"]').forEach(function(btn){
+    $$('[data-action="toggle-play"]').forEach(function(btn){
       btn.innerHTML=playing?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';
       btn.setAttribute("aria-label",playing?"Pause":"Play");btn.setAttribute("aria-pressed",String(playing));
     });
