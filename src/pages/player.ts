@@ -459,6 +459,62 @@ button:disabled{cursor:not-allowed;opacity:.55}
   .song-meta strong{font-size:.78rem}
   .song-meta span{font-size:.68rem}
 }
+
+/* SONORA cross-device layout hardening */
+.song-list,.song-row,.song-meta,.row-actions{min-width:0}
+.song-row{width:100%;grid-template-columns:26px 50px minmax(0,1fr) 176px;gap:10px;padding:9px 10px}
+.song-meta{min-width:0;max-width:100%}
+.song-meta strong,.song-meta span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-actions{width:176px;min-width:176px;display:flex;flex:0 0 176px;align-items:center;justify-content:flex-end;gap:4px}
+.row-actions .tiny-btn{width:41px;min-width:41px;height:40px;flex:0 0 41px}
+.song-cover{width:50px;height:50px;flex:0 0 50px;object-fit:cover}
+@media(min-width:1440px){
+  .content{padding-left:clamp(28px,3vw,56px);padding-right:clamp(28px,3vw,56px)}
+  .song-row{grid-template-columns:30px 54px minmax(180px,1fr) minmax(110px,190px) 60px 176px}
+  .song-row .song-album,.song-row .song-duration{display:block}
+  .song-cover{width:54px;height:54px;flex-basis:54px}
+}
+@media(min-width:641px) and (max-width:1100px){
+  .song-row{grid-template-columns:22px 46px minmax(0,1fr) 156px;gap:8px;padding:8px 6px}
+  .song-cover{width:46px;height:46px;flex-basis:46px}
+  .row-actions{width:156px;min-width:156px;flex-basis:156px;gap:0}
+  .row-actions .tiny-btn{width:39px;min-width:39px;flex-basis:39px;height:40px}
+  .song-meta strong{font-size:.86rem}
+  .song-meta span{font-size:.74rem}
+}
+@media(max-width:640px){
+  .song-row{grid-template-columns:40px minmax(0,1fr) 116px;gap:7px;padding:7px 3px;min-height:58px}
+  .song-index{display:none}
+  .song-cover{width:40px;height:40px;flex-basis:40px;border-radius:9px}
+  .row-actions{width:116px;min-width:116px;flex-basis:116px;gap:0}
+  .row-actions .tiny-btn{width:29px;min-width:29px;flex-basis:29px;height:38px;padding:0}
+  .row-actions .tiny-btn svg{width:17px;height:17px}
+  .song-meta strong{font-size:clamp(.73rem,3.2vw,.86rem);line-height:1.25}
+  .song-meta span{font-size:clamp(.65rem,2.8vw,.74rem);margin-top:3px}
+  .song-list{gap:5px}
+}
+@media(max-width:360px){
+  .song-row{grid-template-columns:36px minmax(0,1fr) 104px;gap:5px;padding-left:1px;padding-right:1px}
+  .song-cover{width:36px;height:36px;flex-basis:36px}
+  .row-actions{width:104px;min-width:104px;flex-basis:104px}
+  .row-actions .tiny-btn{width:26px;min-width:26px;flex-basis:26px}
+  .row-actions .tiny-btn svg{width:16px;height:16px}
+  .song-meta strong{font-size:.72rem}
+  .song-meta span{font-size:.63rem}
+}
+@media(max-width:900px) and (orientation:landscape){
+  .content{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  .song-row{min-height:54px}
+  .player-dock{bottom:calc(54px + env(safe-area-inset-bottom))}
+}
+@media(min-width:901px) and (max-width:1200px){
+  .app-shell{grid-template-columns:minmax(190px,210px) minmax(0,1fr)}
+  .content{padding-left:22px;padding-right:22px}
+  .song-row{grid-template-columns:22px 46px minmax(0,1fr) 156px;gap:8px}
+  .song-cover{width:46px;height:46px;flex-basis:46px}
+  .row-actions{width:156px;min-width:156px;flex-basis:156px;gap:0}
+  .row-actions .tiny-btn{width:39px;min-width:39px;flex-basis:39px}
+}
 </style>
 </head>
 <body data-theme="dark">
