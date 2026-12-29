@@ -546,7 +546,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 (function(){
   "use strict";
   const $=(selector,root)=> (root||document).querySelector(selector);
-  const $=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
+  const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
   const audio=$("#audioPlayer");
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
@@ -1061,7 +1061,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
     const tab=event.target.closest("[data-search-type]");
     if(tab){
       state.searchType=tab.dataset.searchType;
-      $(".filter-chip[data-search-type]").forEach(function(button){const active=button.dataset.searchType===state.searchType;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
+      $$(".filter-chip[data-search-type]").forEach(function(button){const active=button.dataset.searchType===state.searchType;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});
       if(state.query)performSearch(state.query,state.searchType);
       return;
     }
