@@ -419,21 +419,21 @@ button:disabled{cursor:not-allowed;opacity:.55}
 }
 
 
-/* Samsung Music-inspired animated waveform timeline */
+/* Samsung-inspired spectrum waveform seek bar */
 .timeline-control{position:relative;display:flex;align-items:center;flex:1;min-width:0;height:34px;isolation:isolate}
 .timeline-wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:1px 1px;overflow:hidden;pointer-events:none}
-.timeline-wave i{display:block;flex:1 1 0;min-width:1px;max-width:4px;height:var(--bar-height);border-radius:999px;background:color-mix(in srgb,var(--soft) 66%,transparent);opacity:.58;transform:scaleY(.72);transform-origin:center;transition:background .16s,opacity .16s}
-.timeline-wave i.is-played{background:linear-gradient(180deg,var(--accent3),var(--accent));opacity:1}
-.timeline-wave.playing i{animation:timeline-pulse .72s ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-37ms)}
-.timeline-wave.playing i.is-played{filter:drop-shadow(0 0 3px rgba(185,165,255,.22))}
+.timeline-wave i{display:block;flex:1 1 0;min-width:1px;max-width:4px;height:var(--bar-height);border-radius:999px;background:rgba(160,157,174,.38);opacity:.78;transform:scaleY(.72);transform-origin:center;transition:background .22s,opacity .22s,filter .22s}
+.timeline-wave i.is-played{background:linear-gradient(180deg,#ffbd75 0%,#ff8eb6 34%,#b18aff 68%,#65d9ff 100%);opacity:1;filter:drop-shadow(0 0 2px rgba(174,139,255,.24))}
+.timeline-wave.playing i{animation:timeline-pulse .82s ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-31ms)}
+.timeline-wave.playing i.is-played{filter:drop-shadow(0 0 4px rgba(174,139,255,.34))}
 .wave-seek{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;border-radius:0!important;cursor:pointer;opacity:1!important;touch-action:pan-y}
 .wave-seek::-webkit-slider-runnable-track{height:34px;background:transparent}
 .wave-seek::-moz-range-track{height:34px;background:transparent}
-.wave-seek::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:16px;margin-top:9px;border:1.5px solid var(--bg);border-radius:999px;background:var(--text);box-shadow:0 0 0 3px rgba(185,165,255,.17)}
-.wave-seek::-moz-range-thumb{width:6px;height:16px;border:1.5px solid var(--bg);border-radius:999px;background:var(--text);box-shadow:0 0 0 3px rgba(185,165,255,.17)}
+.wave-seek::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:19px;margin-top:7px;border:1.5px solid var(--bg);border-radius:999px;background:#fff;box-shadow:0 0 0 3px rgba(177,138,255,.22),0 0 12px rgba(177,138,255,.55)}
+.wave-seek::-moz-range-thumb{width:7px;height:19px;border:1.5px solid var(--bg);border-radius:999px;background:#fff;box-shadow:0 0 0 3px rgba(177,138,255,.22),0 0 12px rgba(177,138,255,.55)}
 .wave-seek:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px}
 .np-progress .timeline-control{height:42px}
-@keyframes timeline-pulse{0%{transform:scaleY(.56);opacity:.62}100%{transform:scaleY(1.12);opacity:1}}
+@keyframes timeline-pulse{0%{transform:scaleY(.58);opacity:.72}100%{transform:scaleY(1.08);opacity:1}}
 @media(max-width:900px){.np-progress .timeline-control{height:38px}.timeline-wave{gap:1.5px}}
 @media(prefers-reduced-motion:reduce){.timeline-wave.playing i{animation:none;transform:none;opacity:1}}
 
@@ -490,7 +490,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
       </main>
       <div class="player-dock" id="playerDock" style="display:none">
         <div class="dock-track" data-action="open-player"><img class="dock-cover" id="dockCover" alt=""><div class="dock-copy"><strong id="dockTitle">Nothing playing</strong><span id="dockArtist">Choose a song to begin</span></div><button class="dock-like" id="dockLike" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i></button></div>
-        <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><input class="range" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
+        <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><div class="timeline-wave" id="dockWave" aria-hidden="true"></div><input class="range wave-seek" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
         <div class="dock-tools"><button class="tiny-btn" data-action="open-queue" title="Queue"><i data-lucide="list-music"></i></button><button class="tiny-btn" data-action="open-player" title="Full player"><i data-lucide="maximize-2"></i></button><i data-lucide="volume-2" style="width:16px;color:var(--muted)"></i><input class="range volume" id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.8"></div>
       </div>
     </section>
@@ -518,7 +518,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
         <div class="np-album" id="npAlbum"></div>
         
         <div class="np-controls">
-          <div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div>
+          <div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><div class="timeline-wave" id="npWave" aria-hidden="true"></div><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div>
           <div class="np-control-row"><button class="control-btn" data-action="shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play"><i data-lucide="play"></i></button><button class="control-btn" data-action="next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat"><i data-lucide="repeat"></i></button></div>
         </div>
         <div class="np-bottom-tools"><button class="tiny-btn" data-action="toggle-current-like"><i data-lucide="heart"></i><span>Like</span></button><select id="qualitySelect" class="quality-select" aria-label="Streaming quality"><option>Auto quality</option></select><select id="speedSelect" class="quality-select" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><select id="sleepSelect" class="quality-select" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button class="tiny-btn" data-action="open-queue"><i data-lucide="list-music"></i><span>Queue</span></button></div>
@@ -684,8 +684,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
     ["dockWave","npWave"].forEach(function(id){
       const target=$("#"+id);if(!target)return;
       target.innerHTML=Array.from({length:68},function(_,index){
-        const shape=(Math.abs(Math.sin(index*1.73)*Math.cos(index*.31))*.66)+(Math.abs(Math.sin(index*.39))*.34);
-        const height=Math.round(18+shape*76);
+        const shape=(Math.abs(Math.sin(index*1.73)*Math.cos(index*.31))*.58)+(Math.abs(Math.sin(index*.39))*.42);
+        const height=Math.round(12+shape*84);
         return '<i style="--bar-index:'+index+';--bar-height:'+height+'%"></i>';
       }).join("");
     });
