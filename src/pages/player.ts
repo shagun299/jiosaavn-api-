@@ -766,6 +766,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .player-dock{bottom:calc(60px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:760px){.hero{min-height:380px;padding-bottom:145px}.hero-art-stack{width:126px;right:5%;bottom:2%;top:auto;transform:none;opacity:1}.hero-copy{max-width:100%}.hero-meta{position:relative;z-index:3;max-width:235px}}
 </style>
 </head>
 <body data-theme="light">
@@ -1752,7 +1753,7 @@ MusicPlayer.get('/manifest.webmanifest', (c) =>
 )
 MusicPlayer.get('/icon.svg', (c) =>
   c.body(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d2b9ff"/><stop offset=".58" stop-color="#9775f3"/><stop offset="1" stop-color="#6b52c6"/></linearGradient></defs><rect width="128" height="128" rx="34" fill="#171321"/><rect x="9" y="9" width="110" height="110" rx="29" fill="url(#g)"/><path d="M74 29v49.5a14 14 0 1 1-8-12.6V43l35-8v35.5a14 14 0 1 1-8-12.6V29z" fill="#211832" transform="translate(-3 0)"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e0ff8b"/><stop offset=".58" stop-color="#c9ff4d"/><stop offset="1" stop-color="#72c927"/></linearGradient></defs><rect width="128" height="128" rx="32" fill="#080a10"/><rect x="8" y="8" width="112" height="112" rx="28" fill="url(#g)"/><path d="M20 67h10l8-22 13 42 12-58 13 58 9-28 8 8h15" fill="none" stroke="#11170b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="64" cy="64" r="4" fill="#11170b"/></svg>',
     200,
     { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }
   )
