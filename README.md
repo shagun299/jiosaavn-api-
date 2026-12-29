@@ -1,6 +1,6 @@
 # JioSaavn API
 
-[![Open Sonic Boom Music Player](https://img.shields.io/badge/🎧%20Open%20SONORA-Music%20Player-7c3aed?style=for-the-badge)](https://sonora-music-player.onrender.com/)
+[![Open Sonic Boom Music Player](https://img.shields.io/badge/🎧%20Open%20Sonic%20Boom-Music%20Player-7c3aed?style=for-the-badge)](https://sonora-music-player.onrender.com/)
 
 **🎵 Live Music Player:** https://sonora-music-player.onrender.com/
 
