@@ -2550,6 +2550,7 @@ button:focus-visible{
     crossfadeInProgress=true;
     const request=++crossfadeRequest,outgoing=audio,incoming=audioDecks[1-activeDeckIndex];
     try{
+      if(audioContext&&audioContext.state==="suspended")await audioContext.resume();
       let detail=null;
       try{const result=await api("/songs/"+encodeURIComponent(track.id));detail=Array.isArray(result)?result[0]:result}catch(error){}
       if(request!==crossfadeRequest)return;
@@ -2584,7 +2585,14 @@ button:focus-visible{
         const now=audioContext.currentTime;
         audioGraph.deckGains.forEach(function(gain,i){gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(i===activeDeckIndex?1:0,now)});
       }
-      state.current=track;state.queueIndex=index;state.streams=streams;state.streamIndex=0;state.streamSwitching=false;
+      state.current=track;state.queueIndex=index;state.streams=streams;state.streamIndex=0;
+      const qualitySelect=$("#qualitySelect");
+      if(qualitySelect){
+        qualitySelect.innerHTML=streams.map(function(item,streamIndex){return '<option value="'+streamIndex+'">'+esc(item.quality||("Stream "+(streamIndex+1)))+'</option>'}).join("");
+        qualitySelect.value="0";
+      }
+      incoming.playbackRate=outgoing.playbackRate;
+      state.streamSwitching=false;
       if(detail){
         const cover=imageOf(detail.image)||imageOf(detail.thumbnail)||imageOf(detail.more_info&&detail.more_info.image);
         if(cover)applyOriginalArtwork(track,cover);
@@ -2665,7 +2673,8 @@ button:focus-visible{
     const id=node&&node.dataset?node.dataset.id:"";
     const track=trackMap.get(String(id));
     const activePlaylist=state.page.indexOf("playlist:")===0?state.playlists.find(function(p){return String(p.id)===state.page.slice(9)}):null;
-    const activeCollection=state.page==="liked"?state.liked:state.page==="recent"?state.history:activePlaylist?activePlaylist.tracks:state.results;
+    const activeDiscoverPlaylist=state.discoverCurrentId&&state.discoverPlaylists[state.discoverCurrentId];
+    const activeCollection=state.page==="liked"?state.liked:state.page==="recent"?state.history:activePlaylist?activePlaylist.tracks:activeDiscoverPlaylist?activeDiscoverPlaylist.tracks:state.results;
     if(action==="play-track"&&track)playTrack(track,activeCollection.length?activeCollection:null);
     else if(action==="add-to-queue"&&track){
       if(!state.queue.some(function(t){return String(t.id)===String(track.id)}))state.queue.push(track);
@@ -2861,7 +2870,11 @@ button:focus-visible{
       audio.removeEventListener("loadedmetadata",restore);
     });
   });
-  $("#speedSelect").addEventListener("change",function(event){audio.playbackRate=Number(event.target.value)||1;toast("Playback speed "+audio.playbackRate+"×")});
+  $("#speedSelect").addEventListener("change",function(event){
+    const rate=Number(event.target.value)||1;
+    audioDecks.forEach(function(player){player.playbackRate=rate});
+    toast("Playback speed "+rate+"×");
+  });
   $("#crossfadeSelect").value=String(audioSettings.crossfadeSeconds);
   $("#crossfadeSelect").addEventListener("change",function(){
     audioSettings.crossfadeSeconds=[0,3,5,8].includes(Number(this.value))?Number(this.value):0;saveAudioSettings();
