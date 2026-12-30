@@ -1325,6 +1325,19 @@ button:focus-visible{
   let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0;
   let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],audioGraph=null,audioGraphFailed=false;
   let crossfadeInProgress=false,crossfadeRequest=0,crossfadeTickTimer=0;
+  let audioResumePromise=null;
+  function resumeAudioContext(){
+    if(!audioContext||audioContext.state==="running")return Promise.resolve(true);
+    if(audioContext.state==="closed")return Promise.resolve(false);
+    if(audioResumePromise)return audioResumePromise;
+    audioResumePromise=audioContext.resume().then(function(){
+      return audioContext&&audioContext.state==="running";
+    }).catch(function(error){
+      console.warn("AudioContext resume was blocked; playback will retry on the next user action.",error);
+      return false;
+    }).finally(function(){audioResumePromise=null});
+    return audioResumePromise;
+  }
 
   const iconPaths={
     "audio-lines":'<path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 5v14M22 10v4"/>',
@@ -1368,97 +1381,54 @@ button:focus-visible{
   function read(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch(e){return fallback}}
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
 
-  function connectConcertHallNetwork(context,source,wetOutput){
-    // Stereo Schroeder/Freeverb design: early room reflections plus a dense,
-    // damped parallel-comb tail diffused through serial all-pass stages.
+  function createConcertImpulse(context){
+    // Deterministic stereo IR based on exponential decay, a short fade-in
+    // and a gradually darker tail, following the reverbGen design approach.
     const sampleRate=context.sampleRate;
-    const earlySplitter=context.createChannelSplitter(2);
-    const earlyMerger=context.createChannelMerger(2);
-    earlySplitter.channelCount=2;
-    earlySplitter.channelCountMode="explicit";
-    earlySplitter.channelInterpretation="discrete";
-    source.connect(earlySplitter);
-
-    // Distinct first-bounce timings make the room audible before the diffuse tail.
-    const reflectionTaps=[
-      {time:.011,gain:.22},{time:.019,gain:.17},{time:.029,gain:.125},
-      {time:.043,gain:.088},{time:.061,gain:.058}
+    const decayTime=2.0;
+    const frameCount=Math.max(1,Math.round(decayTime*1.5*sampleRate));
+    const fadeInFrames=Math.round(.012*sampleRate);
+    const decayBase=Math.pow(1/1000,1/(decayTime*sampleRate));
+    const buffer=context.createBuffer(2,frameCount,sampleRate);
+    const reflections=[
+      {time:.009,gain:.22},{time:.017,gain:.16},{time:.028,gain:.115},
+      {time:.043,gain:.078},{time:.062,gain:.048},{time:.086,gain:.028}
     ];
     for(let channel=0;channel<2;channel++){
-      for(let index=0;index<reflectionTaps.length;index++){
-        const tap=reflectionTaps[index];
-        const delay=context.createDelay(.12);
-        delay.delayTime.value=tap.time+(channel===0?0:.0021+(index*.00035));
-        const tone=context.createBiquadFilter();
-        tone.type="lowpass";
-        tone.frequency.value=7200-index*420;
-        tone.Q.value=.707;
-        const level=context.createGain();
-        level.gain.value=tap.gain*(channel===0?1:.96);
-        earlySplitter.connect(delay,channel,0);
-        delay.connect(tone);
-        tone.connect(level);
-        level.connect(earlyMerger,0,channel);
+      const data=buffer.getChannelData(channel);
+      let filteredNoise=0,seed=(channel===0?0x51f15e:0x2c9277)>>>0;
+      for(let frame=0;frame<frameCount;frame++){
+        const progress=frame/(frameCount-1||1);
+        const cutoff=Math.max(1800,14500-(progress*.82*12700));
+        const alpha=1-Math.exp(-2*Math.PI*cutoff/sampleRate);
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const noise=(seed/4294967296)*2-1;
+        filteredNoise+=alpha*(noise-filteredNoise);
+        const fade=fadeInFrames?Math.min(1,frame/fadeInFrames):1;
+        data[frame]=filteredNoise*Math.pow(decayBase,frame)*fade*.075;
       }
-    }
-    earlyMerger.connect(wetOutput);
-
-    const send=context.createGain();
-    send.gain.value=.92;
-    const preDelay=context.createDelay(.12);
-    preDelay.delayTime.value=.026;
-    const splitter=context.createChannelSplitter(2);
-    splitter.channelCount=2;
-    splitter.channelCountMode="explicit";
-    splitter.channelInterpretation="discrete";
-    const merger=context.createChannelMerger(2);
-    const highpass=context.createBiquadFilter();
-    highpass.type="highpass";
-    highpass.frequency.value=150;
-    highpass.Q.value=.707;
-    source.connect(send);
-    send.connect(preDelay);
-    preDelay.connect(splitter);
-
-    const allpassFrequencies=[225,556,441,341];
-    const allpassChains=[];
-    for(let channel=0;channel<2;channel++){
-      const chain=allpassFrequencies.map(function(frequency){
-        const filter=context.createBiquadFilter();
-        filter.type="allpass";
-        filter.frequency.value=frequency;
-        filter.Q.value=.707;
-        return filter;
+      reflections.forEach(function(tap,index){
+        const offset=channel===0?0:.0017+(index*.00025);
+        const frame=Math.round((tap.time+offset)*sampleRate);
+        if(frame<data.length)data[frame]+=tap.gain*((channel===0||index%2===0)?1:-1);
       });
-      for(let index=0;index<chain.length-1;index++)chain[index].connect(chain[index+1]);
-      chain[chain.length-1].connect(merger,0,channel);
-      allpassChains.push(chain);
     }
-
-    // Eight staggered delay lines per side create a dense, stereo-decorrelated tail.
-    const combTunings=[1557,1617,1491,1422,1277,1356,1188,1116];
-    const roomFeedback=.925;
-    const dampingFrequency=4300;
-    for(let channel=0;channel<2;channel++){
-      for(let index=0;index<combTunings.length;index++){
-        const delay=context.createDelay(1);
-        delay.delayTime.value=(combTunings[index]+(channel===0?0:23))/44100;
-        const damping=context.createBiquadFilter();
-        damping.type="lowpass";
-        damping.frequency.value=dampingFrequency;
-        damping.Q.value=.707;
-        const feedback=context.createGain();
-        feedback.gain.value=roomFeedback;
-        delay.connect(damping);
-        damping.connect(feedback);
-        feedback.connect(delay);
-        splitter.connect(delay,channel,0);
-        delay.connect(allpassChains[channel][0]);
-      }
-    }
-    merger.connect(highpass);
-    highpass.connect(wetOutput);
-    return {send:send,preDelay:preDelay,earlySplitter:earlySplitter,earlyMerger:earlyMerger,splitter:splitter,merger:merger,highpass:highpass};
+    return buffer;
+  }
+  function connectConcertHallNetwork(context,source,wetOutput){
+    // Finite convolution reverb: no recursive feedback or runaway delay loops.
+    const input=context.createGain();
+    input.gain.value=.82;
+    const preDelay=context.createDelay(.08);
+    preDelay.delayTime.value=.018;
+    const convolver=context.createConvolver();
+    convolver.normalize=false;
+    convolver.buffer=createConcertImpulse(context);
+    source.connect(input);
+    input.connect(preDelay);
+    preDelay.connect(convolver);
+    convolver.connect(wetOutput);
+    return {input:input,preDelay:preDelay,convolver:convolver};
   }
   function connectAtmosReflections(context,spatialBus,spatialMix){
     // Extra cross-ear reflections reinforce the HRTF virtual-speaker image.
@@ -1496,9 +1466,9 @@ button:focus-visible{
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
     audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
-    // Stronger but controlled wet/dry blends make both modes clearly perceptible.
-    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.82:1,now,.16);
-    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.92:0,now,.16);
+    // Keep the original mix clear and blend only a controlled room tail underneath.
+    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.94:1,now,.22);
+    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.18:0,now,.22);
     const spatial=audioSettings.dolbyAtmos;
     audioGraph.directLeft.gain.setTargetAtTime(spatial?.38:1,now,.14);
     audioGraph.directRight.gain.setTargetAtTime(spatial?.38:1,now,.14);
@@ -1525,13 +1495,23 @@ button:focus-visible{
     }
   }
   function ensureAudioGraph(){
-    if(audioGraph){if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});return true}
+    if(audioGraph){resumeAudioContext();return true}
     if(audioGraphFailed)return false;
     const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextConstructor){audioGraphFailed=true;toast("Audio effects are unavailable; music playback will continue normally.");return false}
     let safeBypass=null,deckMixer=null;
     try{
       audioContext=new AudioContextConstructor();
+      const contextForRecovery=audioContext;
+      audioContext.addEventListener("statechange",function(){
+        if(contextForRecovery!==audioContext)return;
+        if(contextForRecovery.state==="suspended"&&!audio.paused)resumeAudioContext();
+        if(contextForRecovery.state==="running"&&audioGraph&&audioGraph.safeBypass){
+          const now=contextForRecovery.currentTime;
+          audioGraph.safeBypass.gain.cancelScheduledValues(now);
+          audioGraph.safeBypass.gain.setTargetAtTime(0,now,.055);
+        }
+      });
       mediaSources=audioDecks.map(function(player){return audioContext.createMediaElementSource(player)});
       deckGains=audioDecks.map(function(_,index){const gain=audioContext.createGain();gain.gain.value=index===activeDeckIndex?1:0;return gain});
       deckMixer=audioContext.createGain();deckMixer.channelCount=2;deckMixer.channelCountMode="explicit";deckMixer.channelInterpretation="speakers";
@@ -1552,12 +1532,24 @@ button:focus-visible{
       connectAtmosReflections(audioContext,spatialBus,spatialMix);
       merger.connect(stereoSum);spatialMix.connect(stereoSum);
       const dry=audioContext.createGain(),hallWet=audioContext.createGain(),master=audioContext.createGain();
-      const compressor=audioContext.createDynamicsCompressor();compressor.threshold.value=-10;compressor.knee.value=12;compressor.ratio.value=4;compressor.attack.value=.005;compressor.release.value=.24;
-      stereoSum.connect(dry);dry.connect(master);connectConcertHallNetwork(audioContext,stereoSum,hallWet);hallWet.connect(master);
+      const compressor=audioContext.createDynamicsCompressor();
+      compressor.threshold.value=-6;
+      compressor.knee.value=12;
+      compressor.ratio.value=2.2;
+      compressor.attack.value=.012;
+      compressor.release.value=.28;
+      stereoSum.connect(dry);dry.connect(master);
+      const hallNetwork=connectConcertHallNetwork(audioContext,stereoSum,hallWet);
+      hallWet.connect(master);
       master.gain.value=.9;master.connect(compressor);compressor.connect(audioContext.destination);
-      audioGraph={safeBypass:safeBypass,deckGains:deckGains,dry:dry,hallWet:hallWet,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
-      applyAudioSettings();safeBypass.gain.setTargetAtTime(0,audioContext.currentTime,.015);
-      if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      audioGraph={safeBypass:safeBypass,deckGains:deckGains,dry:dry,hallWet:hallWet,hallNetwork:hallNetwork,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
+      applyAudioSettings();
+      resumeAudioContext().then(function(running){
+        if(running&&audioGraph&&audioGraph.safeBypass){
+          const now=audioContext.currentTime;
+          audioGraph.safeBypass.gain.setTargetAtTime(0,now,.055);
+        }
+      });
       return true;
     }catch(error){
       try{
@@ -2571,7 +2563,7 @@ button:focus-visible{
     crossfadeInProgress=true;
     const request=++crossfadeRequest,outgoing=audio,incoming=audioDecks[1-activeDeckIndex];
     try{
-      if(audioContext&&audioContext.state==="suspended")await audioContext.resume();
+      if(audioContext&&audioContext.state!=="running")await resumeAudioContext();
       let detail=null;
       try{const result=await api("/songs/"+encodeURIComponent(track.id));detail=Array.isArray(result)?result[0]:result}catch(error){}
       if(request!==crossfadeRequest)return;
@@ -2766,12 +2758,14 @@ button:focus-visible{
       const next=!audioSettings.concertHall;
       if(next&&!ensureAudioGraph()){audioSettings.concertHall=false;saveAudioSettings();updateAudioEffectsUI();return}
       audioSettings.concertHall=next;
+      resumeAudioContext();
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
       toast(audioSettings.concertHall?"Concert Hall on":"Concert Hall off");
     }else if(action==="toggle-dolby-atmos"){
       const next=!audioSettings.dolbyAtmos;
       if(next&&!ensureAudioGraph()){audioSettings.dolbyAtmos=false;saveAudioSettings();updateAudioEffectsUI();return}
       audioSettings.dolbyAtmos=next;
+      resumeAudioContext();
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
       toast(audioSettings.dolbyAtmos?"Dolby Atmos spatial mode on":"Dolby Atmos spatial mode off");
     }else if(action==="eq-preset")setEqualizerPreset(node&&node.dataset?node.dataset.preset:"");
@@ -2915,7 +2909,9 @@ button:focus-visible{
       const value=audio.duration?(audio.currentTime/audio.duration)*1000:0;
       $("#dockSeek").value=value;$("#npSeek").value=value;
       $("#dockElapsed").textContent=formatTime(audio.currentTime);$("#npElapsed").textContent=formatTime(audio.currentTime);
-      updateTimelineWaves();maybeStartCrossfade();
+      updateTimelineWaves();
+      if(!audio.paused&&audioContext&&audioContext.state!=="running")resumeAudioContext();
+      maybeStartCrossfade();
     });
     player.addEventListener("loadedmetadata",function(){
       if(player!==audio)return;
@@ -2925,7 +2921,7 @@ button:focus-visible{
       if(player!==audio)return;
       const savedEffectsActive=audioSettings.concertHall||audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
-      if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      resumeAudioContext();
       updatePlayButtons();
     });
     player.addEventListener("pause",function(){if(player===audio)updatePlayButtons()});
