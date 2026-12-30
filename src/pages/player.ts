@@ -1243,9 +1243,9 @@ button:focus-visible{
       <div class="audio-effects-title" data-i18n="immersiveModes">Immersive audio modes</div>
       <div class="audio-effects-grid">
         <button class="audio-effect-card" id="concertHallToggle" data-action="toggle-concert-hall" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="disc"></i></span><span class="audio-effect-state" id="concertHallState">OFF</span></span><strong data-i18n="concertHall">Concert Hall</strong><small data-i18n="concertHallDesc">Adds spacious hall reverb and a longer, room-like tail to your music.</small></button>
-        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong data-i18n="dolbyAtmos">Dolby Atmos</strong><small data-i18n="dolbyAtmosDesc">Atmos-style stereo widening for a more open, immersive soundstage.</small></button>
+        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong data-i18n="dolbyAtmos">Dolby Atmos</strong><small data-i18n="dolbyAtmosDesc">HRTF binaural spatial processing for a wider, headphone-friendly soundstage.</small></button>
       </div>
-      <p class="audio-modal-note" data-i18n="audioModeNote">Concert Hall uses browser-generated reverb. The Dolby Atmos switch is a stereo spatial simulation, not Dolby-certified Atmos decoding. True Atmos playback requires an Atmos-encoded source and a compatible playback chain.</p>
+      <p class="audio-modal-note" data-i18n="audioModeNote">Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect.</p>
     </div>
   </div>
 
@@ -1262,8 +1262,8 @@ button:focus-visible{
   audio.crossOrigin="anonymous";
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Adds spacious hall reverb and a longer, room-like tail to your music.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"Atmos-style stereo widening for a more open, immersive soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. The Dolby Atmos switch is a stereo spatial simulation, not Dolby-certified Atmos decoding. True Atmos playback requires an Atmos-encoded source and a compatible playback chain."},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"संगीत में बड़े हॉल जैसी गूंज और लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"खुले और इमर्सिव साउंडस्टेज के लिए Atmos-स्टाइल स्टीरियो वाइडनिंग।",audioModeNote:"Concert Hall ब्राउज़र से तैयार किए गए रिवर्ब का उपयोग करता है। Dolby Atmos स्विच केवल स्टीरियो स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। असली Atmos प्लेबैक के लिए Atmos-एन्कोडेड ऑडियो और कम्पैटिबल डिवाइस व प्लेबैक चेन चाहिए।"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Adds spacious hall reverb and a longer, room-like tail to your music.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider, headphone-friendly soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"संगीत में बड़े हॉल जैसी गूंज और लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर चौड़े स्पेशियल साउंडस्टेज के लिए HRTF बाइनॉरल प्रोसेसिंग।",audioModeNote:"Concert Hall ब्राउज़र से तैयार रिवर्ब का उपयोग करता है। Dolby Atmos मोड HRTF बाइनॉरल स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -1356,10 +1356,29 @@ button:focus-visible{
     audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.82:1,now,.08);
     audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.25:0,now,.08);
     const spatial=audioSettings.dolbyAtmos;
-    audioGraph.directLeft.gain.setTargetAtTime(spatial?.94:1,now,.08);
-    audioGraph.directRight.gain.setTargetAtTime(spatial?.94:1,now,.08);
-    audioGraph.crossLeft.gain.setTargetAtTime(spatial?.13:0,now,.08);
-    audioGraph.crossRight.gain.setTargetAtTime(spatial?.13:0,now,.08);
+    audioGraph.directLeft.gain.setTargetAtTime(spatial?.62:1,now,.12);
+    audioGraph.directRight.gain.setTargetAtTime(spatial?.62:1,now,.12);
+    audioGraph.spatialMix.gain.setTargetAtTime(spatial?.46:0,now,.12);
+  }
+  function configureHrtfPanner(panner,x){
+    // HRTF renders each mono channel as a virtual source around the listener.
+    // Keep distance attenuation disabled so spatial positioning does not lower volume.
+    try{panner.panningModel="HRTF"}catch(error){panner.panningModel="equalpower"}
+    panner.distanceModel="linear";
+    panner.refDistance=1;
+    panner.maxDistance=10000;
+    panner.rolloffFactor=0;
+    panner.coneInnerAngle=360;
+    panner.coneOuterAngle=360;
+    panner.coneOuterGain=1;
+    if(panner.positionX&&typeof panner.positionX.setValueAtTime==="function"){
+      const now=audioContext.currentTime;
+      panner.positionX.setValueAtTime(x,now);
+      panner.positionY.setValueAtTime(0,now);
+      panner.positionZ.setValueAtTime(-.82,now);
+    }else if(typeof panner.setPosition==="function"){
+      panner.setPosition(x,0,-.82);
+    }
   }
   function ensureAudioGraph(){
     if(audioGraph){
@@ -1387,27 +1406,41 @@ button:focus-visible{
         filter.type="peaking";filter.frequency.value=frequency;filter.Q.value=1;
         previous.connect(filter);previous=filter;return filter;
       });
+
       const splitter=audioContext.createChannelSplitter(2);
       splitter.channelCount=2;splitter.channelCountMode="explicit";splitter.channelInterpretation="discrete";
       const merger=audioContext.createChannelMerger(2);
       const directLeft=audioContext.createGain(),directRight=audioContext.createGain();
-      const crossLeft=audioContext.createGain(),crossRight=audioContext.createGain();
-      const delayLeft=audioContext.createDelay(.05),delayRight=audioContext.createDelay(.05);
-      delayLeft.delayTime.value=.012;delayRight.delayTime.value=.017;
+
+      // Render the original left and right channels from separate virtual speaker positions.
+      // Each PannerNode uses HRTF to create a binaural stereo image for headphone listening.
+      const hrtfLeft=audioContext.createPanner(),hrtfRight=audioContext.createPanner();
+      configureHrtfPanner(hrtfLeft,-.55);
+      configureHrtfPanner(hrtfRight,.55);
+      const spatialBus=audioContext.createGain();
+      spatialBus.channelCount=2;spatialBus.channelCountMode="explicit";spatialBus.channelInterpretation="speakers";
+      const spatialMix=audioContext.createGain();
+      spatialMix.gain.value=0;
+      const stereoSum=audioContext.createGain();
+      stereoSum.channelCount=2;stereoSum.channelCountMode="explicit";stereoSum.channelInterpretation="speakers";
+
       previous.connect(splitter);
       splitter.connect(directLeft,0);directLeft.connect(merger,0,0);
       splitter.connect(directRight,1);directRight.connect(merger,0,1);
-      splitter.connect(delayLeft,0);delayLeft.connect(crossLeft);crossLeft.connect(merger,0,1);
-      splitter.connect(delayRight,1);delayRight.connect(crossRight);crossRight.connect(merger,0,0);
+      splitter.connect(hrtfLeft,0);splitter.connect(hrtfRight,1);
+      hrtfLeft.connect(spatialBus);hrtfRight.connect(spatialBus);
+      spatialBus.connect(spatialMix);
+      merger.connect(stereoSum);spatialMix.connect(stereoSum);
+
       const dry=audioContext.createGain(),convolver=audioContext.createConvolver(),hallWet=audioContext.createGain(),master=audioContext.createGain();
       convolver.normalize=true;convolver.buffer=createConcertImpulse(audioContext);
       const compressor=audioContext.createDynamicsCompressor();
       compressor.threshold.value=-7;compressor.knee.value=10;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.18;
-      merger.connect(dry);dry.connect(master);
-      merger.connect(convolver);convolver.connect(hallWet);hallWet.connect(master);
+      stereoSum.connect(dry);dry.connect(master);
+      stereoSum.connect(convolver);convolver.connect(hallWet);hallWet.connect(master);
       master.gain.value=.9;master.connect(compressor);compressor.connect(audioContext.destination);
 
-      audioGraph={dry:dry,hallWet:hallWet,directLeft:directLeft,directRight:directRight,crossLeft:crossLeft,crossRight:crossRight};
+      audioGraph={dry:dry,hallWet:hallWet,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
       applyAudioSettings();
       safeBypass.gain.setTargetAtTime(0,audioContext.currentTime,.015);
       if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
