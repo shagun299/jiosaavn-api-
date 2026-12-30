@@ -1436,14 +1436,14 @@ button:focus-visible{
   }
   function updateAudioEffectsUI(){
     const modal=$("#equalizerModal");if(!modal)return;
-    $("[data-eq-band]",modal).forEach(function(input){
+    $$("[data-eq-band]",modal).forEach(function(input){
       const index=Number(input.dataset.eqBand),value=audioSettings.bands[index]||0;
       input.value=String(value);
       const label=$("#eqValue"+index,modal);if(label)label.textContent=(value>0?"+":"")+value+" dB";
     });
     const presetKeys={"Flat":"presetFlat","Bass Boost":"presetBassBoost","Vocal":"presetVocal","Treble Boost":"presetTrebleBoost","Custom":"presetCustom"};
     $("#eqPresetName",modal).textContent=strings[state.language][presetKeys[audioSettings.preset]]||audioSettings.preset;
-    $(".eq-preset",modal).forEach(function(button){
+    $$(".eq-preset",modal).forEach(function(button){
       const active=button.dataset.preset===audioSettings.preset;
       button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
     });
