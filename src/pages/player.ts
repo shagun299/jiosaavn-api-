@@ -27,7 +27,7 @@ const page = String.raw`<!doctype html>
   --line:rgba(255,255,255,.085);--separator:rgba(255,255,255,.12);
   --text:var(--label);--muted:var(--label-2);--soft:#B0ADBB;
   --accent:#B9A5FF;--accent-text:#C2B4FF;--accent-fill:#6754C7;--accent2:#8E7BE4;--accent3:#D5A6C8;
-  --green:#B8DB75;--signal:#C8E47B;--glass-bg:rgba(29,30,38,.74);--glass-border:rgba(255,255,255,.13);--glass-highlight:rgba(255,255,255,.12);
+  --green:#B8DB75;--signal:#C8E47B;--glass-bg:rgba(29,30,38,.74);--glass-border:rgba(255,255,255,.13);--glass-highlight:rgba(255,255,255,.12);--record-a:#252331;--record-b:#343141;--record-c:#211F2B;--record-center:#1B1925;--record-hole:#F5EBD6;--record-hole-border:#312A3E;--record-caption:#D7CFFF;--record-caption-bg:rgba(20,17,30,.60);--record-outline:rgba(255,255,255,.16);
   --shadow:0 24px 80px rgba(0,0,0,.34);--sidebar:256px;--radius:22px;
   font-synthesis:none;
 }
@@ -39,7 +39,7 @@ const page = String.raw`<!doctype html>
   --line:rgba(31,30,42,.10);--separator:rgba(31,30,42,.13);
   --text:var(--label);--muted:var(--label-2);--soft:#666674;
   --accent:#6049C5;--accent-text:#5741B3;--accent-fill:#5A42BA;--accent2:#826CE0;--accent3:#B36E91;
-  --green:#397B45;--signal:#A3C95C;--glass-bg:rgba(255,255,255,.72);--glass-border:rgba(255,255,255,.78);--glass-highlight:rgba(255,255,255,.9);
+  --green:#397B45;--signal:#A3C95C;--glass-bg:rgba(255,255,255,.72);--glass-border:rgba(255,255,255,.78);--glass-highlight:rgba(255,255,255,.9);--record-a:#D7D2E1;--record-b:#C6BED6;--record-c:#ECE7F1;--record-center:#F4F1EB;--record-hole:#5741B3;--record-hole-border:#FFFFFF;--record-caption:#5741B3;--record-caption-bg:rgba(255,255,255,.78);--record-outline:rgba(40,33,55,.15);
   --shadow:0 22px 70px rgba(45,39,58,.12);
 }
 *{box-sizing:border-box}
@@ -118,14 +118,14 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .hero-art-stack{width:min(100%,310px);aspect-ratio:1;justify-self:center;position:relative;display:grid;place-items:center}
 .hero-record{
   width:88%;aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;
-  background:repeating-radial-gradient(circle at center,#252331 0 2px,#343141 3px 4px,#211F2B 5px 7px);
-  box-shadow:0 25px 65px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.22);
+  background:repeating-radial-gradient(circle at center,var(--record-a) 0 2px,var(--record-b) 3px 4px,var(--record-c) 5px 7px);
+  box-shadow:0 25px 65px rgba(0,0,0,.22),inset 0 0 0 1px var(--record-outline);
   animation:record-float 7s ease-in-out infinite;
 }
-.hero-record:before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 14px rgba(255,255,255,.025),0 0 0 30px rgba(255,255,255,.018)}
-.hero-record img{width:56%;height:56%;border-radius:50%;object-fit:cover;background:#625477;border:5px solid #1B1925;box-shadow:0 5px 24px rgba(0,0,0,.45)}
-.hero-record .record-hole{position:absolute;width:8px;height:8px;border-radius:50%;background:#F5EBD6;border:2px solid #312A3E;z-index:2}
-.hero-caption{position:absolute;right:-4px;bottom:12%;font-size:.62rem;letter-spacing:.16em;font-weight:750;color:#D7CFFF;background:rgba(20,17,30,.6);border:1px solid rgba(255,255,255,.16);padding:8px 11px;border-radius:999px;backdrop-filter:blur(12px)}
+.hero-record:before{content:"";position:absolute;inset:7%;border-radius:50%;border:1px solid var(--record-outline);box-shadow:0 0 0 14px color-mix(in srgb,var(--record-outline) 28%,transparent),0 0 0 30px color-mix(in srgb,var(--record-outline) 18%,transparent)}
+.hero-record img{width:56%;height:56%;border-radius:50%;object-fit:cover;background:var(--surface);border:5px solid var(--record-center);box-shadow:0 5px 24px rgba(0,0,0,.45)}
+.hero-record .record-hole{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--record-hole);border:2px solid var(--record-hole-border);z-index:2}
+.hero-caption{position:absolute;right:-4px;bottom:12%;font-size:.62rem;letter-spacing:.16em;font-weight:750;color:var(--record-caption);background:var(--record-caption-bg);border:1px solid var(--record-outline);padding:8px 11px;border-radius:999px;backdrop-filter:blur(12px)}
 .section{margin:36px 0 0}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:16px}
 .section-head h2{font-size:1.35rem;font-weight:740;letter-spacing:-.035em;margin:0}
@@ -1087,6 +1087,37 @@ button:focus-visible{
 .np-bottom-tools{flex-wrap:wrap;gap:10px}
 @media(max-width:560px){.audio-modal{padding:17px}.eq-bands{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:14px;padding:14px 8px}.eq-range{height:94px}.audio-effects-grid{gap:8px}.audio-effect-card{padding:11px}.audio-effect-card strong{font-size:12px}.audio-effect-card small{font-size:9px}}
 
+
+.control-btn{position:relative;transition:color .18s,background .18s,transform .18s,box-shadow .18s}
+.control-btn.active{color:var(--accent-text);background:var(--fill-2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-text) 22%,transparent)}
+.control-btn.active svg{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent-text) 42%,transparent))}
+.control-btn.mode-active{animation:modeActivate .22s ease-out}
+.repeat-one-indicator{position:absolute;right:4px;top:3px;min-width:12px;height:12px;border-radius:50%;display:grid;place-items:center;background:var(--accent-fill);color:#fff;font-size:8px;font-weight:850;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+@keyframes modeActivate{0%{transform:scale(.88)}65%{transform:scale(1.12)}100%{transform:scale(1)}}
+.timeline-control{position:relative;display:flex;align-items:center;flex:1;min-width:0}
+.range.wave-seek{height:5px;background:linear-gradient(90deg,var(--accent) 0%,var(--accent2) var(--seek-progress,0%),var(--surface) var(--seek-progress,0%),var(--surface) 100%);transition:background .12s linear;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-text) 8%,transparent)}
+.range.wave-seek::-webkit-slider-thumb{width:11px;height:11px;border:2px solid var(--bg2);box-shadow:0 0 0 2px var(--accent2);transition:box-shadow .18s,transform .18s}
+.range.wave-seek::-moz-range-thumb{width:11px;height:11px;border:2px solid var(--bg2);box-shadow:0 0 0 2px var(--accent2);transition:box-shadow .18s,transform .18s}
+.is-playing .range.wave-seek::-webkit-slider-thumb{animation:seekPulse 1.5s ease-in-out infinite}
+.is-playing .range.wave-seek::-moz-range-thumb{animation:seekPulse 1.5s ease-in-out infinite}
+@keyframes seekPulse{0%,100%{box-shadow:0 0 0 2px var(--accent2),0 0 0 4px color-mix(in srgb,var(--accent2) 10%,transparent)}50%{box-shadow:0 0 0 3px var(--accent2),0 0 0 8px color-mix(in srgb,var(--accent2) 22%,transparent)}}
+.discover-playlist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.discover-playlist-card{position:relative;display:grid;grid-template-columns:94px minmax(0,1fr);gap:13px;align-items:center;text-align:left;padding:11px 42px 11px 11px;min-height:116px;background:var(--panel);border:1px solid var(--line);border-radius:17px;color:var(--text);transition:transform .18s,border-color .18s,background .18s;overflow:hidden}
+.discover-playlist-card:hover{transform:translateY(-3px);background:var(--panel2);border-color:var(--accent-text)}
+.discover-cover-grid{width:94px;height:94px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,var(--accent-fill),var(--accent2))}
+.discover-cover-grid img{width:100%;height:100%;object-fit:cover;min-width:0;min-height:0}
+.discover-cover-empty{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;font-size:34px;color:#fff}
+.discover-playlist-copy{min-width:0;display:grid;gap:6px}
+.discover-playlist-copy strong{font-size:.92rem;font-weight:760}
+.discover-playlist-copy small{font-size:.74rem;color:var(--muted);line-height:1.4}
+.discover-play-icon{position:absolute;right:12px;bottom:12px;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:var(--accent-fill);color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+.discover-play-icon svg{width:13px;height:13px;fill:currentColor}
+.discover-playlist-hero{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;align-items:center;padding:23px;margin:15px 0 27px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.discover-cover-large{width:160px;height:160px;border-radius:16px}
+.discover-back{margin:0 0 10px}
+@media(max-width:760px){.discover-playlist-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.discover-playlist-card{grid-template-columns:1fr;gap:9px;padding:9px;min-height:0}.discover-playlist-card .discover-cover-grid{width:100%;height:auto;aspect-ratio:1}.discover-playlist-copy{padding:0 3px 25px}.discover-playlist-copy strong{font-size:.82rem}.discover-playlist-copy small{font-size:.68rem}.discover-play-icon{right:9px;bottom:9px;width:25px;height:25px}.discover-playlist-hero{grid-template-columns:100px minmax(0,1fr);gap:13px;padding:13px}.discover-cover-large{width:100px;height:100px}}
+@media(prefers-reduced-motion:reduce){.control-btn,.range.wave-seek,.discover-playlist-card{transition:none!important}.control-btn.mode-active,.is-playing .range.wave-seek::-webkit-slider-thumb,.is-playing .range.wave-seek::-moz-range-thumb{animation:none!important}}
+
 </style>
 </head>
 <body data-theme="light">
@@ -1275,7 +1306,7 @@ button:focus-visible{
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
     theme:read("sonora-theme","light"),language:read("sonora-language","en"),
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
-    shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null
+    shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null,discoverPlaylists:{},discoverCurrentId:""
   };
   const EQ_FREQUENCIES=[31,62,125,250,500,1000,2000,4000,8000,16000];
   const storedAudioSettings=read("sonora-audio-settings",{});
@@ -1714,6 +1745,13 @@ button:focus-visible{
       const matched=titleWords.filter(x=>name.includes(x)).length;
       score+=Math.min(6,matched*2);
     }
+    const expectedAlbum=artworkText(track.album);
+    if(expectedAlbum&&name){
+      if(name===expectedAlbum)score+=15;
+      else if(name.includes(expectedAlbum)||expectedAlbum.includes(name))score+=7;
+      else if(!songName)score-=12;
+      else score-=4;
+    }
     score+=Math.min(4,artworkArtistOverlap(track.artist,candidate.artist))*6;
     if(isCompilationArtwork(candidate.albumName))score-=22;
     if(/\b(vocals only|slowed|reverb|lofi|instrumental|karaoke|cover version|remix|radio version|trending version)\b/i.test(String(candidate.albumName||"")))score-=16;
@@ -1765,7 +1803,7 @@ button:focus-visible{
     if(!title)return "";
     let best=null;
     try{
-      const data=await api("/search?query="+encodeURIComponent(title));
+      const data=await api("/search?query="+encodeURIComponent((title+" "+String(track.artist||"")).trim()));
       best=chooseOriginalArtwork(track,data);
     }catch(error){}
     if(best&&best.score>=17)return best.image;
@@ -2112,19 +2150,86 @@ button:focus-visible{
       if(request===state.searchRequest){state.searchLoadingMore=false;updateSearchMoreControl()}
     }
   }
+  const DISCOVER_CATEGORIES=[
+    {id:"haryanvi",title:"Haryanvi Hits",subtitle:"Desi beats and regional favourites",query:"Haryanvi hit songs",fallback:"Haryanvi DJ songs"},
+    {id:"bollywood",title:"Bollywood Hits",subtitle:"Big-screen favourites and chartbusters",query:"Bollywood hit songs",fallback:"Hindi film hit songs"},
+    {id:"90s",title:"90s Bollywood",subtitle:"Golden-era Hindi melodies",query:"90s Hindi Bollywood songs",fallback:"90s Hindi songs"},
+    {id:"2000s",title:"2000s Bollywood",subtitle:"The soundtrack of the 2000s",query:"2000s Bollywood Hindi songs",fallback:"Hindi songs 2000"},
+    {id:"items",title:"Item Songs",subtitle:"Dance-floor Bollywood anthems",query:"Bollywood item songs",fallback:"Hindi dance hit songs"},
+    {id:"punjabi",title:"Punjabi Hits",subtitle:"Bhangra, pop and modern Punjabi",query:"Punjabi hit songs",fallback:"Punjabi pop songs"},
+    {id:"romantic",title:"Romantic Hindi",subtitle:"Love songs for every mood",query:"Hindi romantic hit songs",fallback:"Hindi love songs"},
+    {id:"party",title:"Party Mix",subtitle:"Dance and celebration favourites",query:"Hindi Bollywood party dance songs",fallback:"Bollywood dance songs"}
+  ];
+  function discoverPlaylistCard(playlist){
+    const covers=playlist.tracks.slice(0,4).map(function(track){
+      return '<img src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">';
+    }).join("");
+    return '<button class="discover-playlist-card" data-action="open-discover-playlist" data-id="'+esc(playlist.id)+'"><span class="discover-cover-grid">'+(covers||'<span class="discover-cover-empty">♫</span>')+'</span><span class="discover-playlist-copy"><strong>'+esc(playlist.title)+'</strong><small>'+playlist.tracks.length+' songs · '+esc(playlist.subtitle)+'</small></span><span class="discover-play-icon"><i data-lucide="play"></i></span></button>';
+  }
+  function renderDiscoverPlaylist(id){
+    const playlist=state.discoverPlaylists[id];
+    if(!playlist)return renderDiscover();
+    state.discoverCurrentId=id;
+    const content=$("#content");
+    const covers=playlist.tracks.slice(0,4).map(function(track){return '<img src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">'}).join("");
+    content.innerHTML=
+      '<button class="text-button discover-back" data-action="back-to-discover">‹ All playlists</button>'+
+      '<div class="discover-playlist-hero"><div class="discover-cover-grid discover-cover-large">'+covers+'</div><div><div class="eyebrow">SONIC BOOM MIX</div><h1 class="page-title">'+esc(playlist.title)+'</h1><p class="page-subtitle">'+esc(playlist.subtitle)+' · '+playlist.tracks.length+' songs</p><button class="primary-btn" data-action="play-discover-playlist" data-id="'+esc(id)+'"><i data-lucide="play"></i> Play all</button></div></div>'+
+      '<div class="section-head"><div><h2>Tracklist</h2><p>'+playlist.tracks.length+' songs from the live JioSaavn catalogue.</p></div></div>'+
+      '<div class="song-list">'+playlist.tracks.map(trackRow).join("")+'</div>';
+    icons();
+  }
   function renderDiscover(){
     const content=$("#content");
+    state.discoverCurrentId="";
     content.innerHTML=
-      '<h1 class="page-title">Discover</h1><p class="page-subtitle">Follow a feeling. Find a sound you did not know you needed.</p>'+
-      '<div class="mood-grid"><button class="mood-card" data-query="indie hindi songs">Indie scenes</button><button class="mood-card" data-query="lofi chill beats">Soft focus</button><button class="mood-card" data-query="90s bollywood hits">Golden oldies</button><button class="mood-card" data-query="punjabi hits">Desi energy</button></div>'+
-      '<section class="section"><div class="section-head"><div><h2>Popular right now</h2><p>Search results from the live JioSaavn catalogue.</p></div></div><div id="discoverResults" class="song-list"><div class="loading">Loading popular tracks…</div></div></section>'+
-      '<section class="section"><div class="section-head"><div><h2>Find an artist</h2><p>Search by voice, name or collaboration.</p></div><button class="text-button" data-page="search">Browse all</button></div></section>';
+      '<h1 class="page-title">Made for every mood</h1><p class="page-subtitle">Ready-made mixes with 20–25 tracks from the music catalogue.</p>'+
+      '<div id="discoverPlaylistGrid" class="discover-playlist-grid"><div class="loading">Loading your mixes…</div></div>'+
+      '<section class="section"><div class="section-head"><div><h2>Popular right now</h2><p>Fresh tracks from the catalogue.</p></div></div><div id="discoverResults" class="song-list"><div class="loading">Loading popular tracks…</div></div></section>';
     icons();
-    searchSongs("trending songs hindi","songs",20).then(function(data){
-      const rows=(data&&data.results?data.results:[]).map(normalizeSong).filter(function(t){return t.id});
-      state.results=rows;
-      const target=$("#discoverResults");if(target){target.innerHTML=rows.length?rows.map(trackRow).join(""):'<div class="empty-state">No tracks available at the moment.</div>';icons()}
-    }).catch(function(){const target=$("#discoverResults");if(target)target.innerHTML='<div class="empty-state">Could not load recommendations right now.</div>'});
+    Promise.all(DISCOVER_CATEGORIES.map(async function(category){
+      let tracks=[];
+      try{
+        const first=await searchSongs(category.query,"songs",25,1);
+        tracks=(first&&first.results?first.results:[]).map(normalizeSong).filter(function(track){return track.id});
+      }catch(error){}
+      if(tracks.length<20){
+        try{
+          const second=await searchSongs(category.query,"songs",25,2);
+          const seen=new Set(tracks.map(function(track){return String(track.id)}));
+          (second&&second.results?second.results:[]).map(normalizeSong).forEach(function(track){
+            if(track.id&&!seen.has(String(track.id))){seen.add(String(track.id));tracks.push(track)}
+          });
+        }catch(error){}
+      }
+      if(tracks.length<20){
+        try{
+          const extra=await searchSongs(category.fallback,"songs",25,1);
+          const seen=new Set(tracks.map(function(track){return String(track.id)}));
+          (extra&&extra.results?extra.results:[]).map(normalizeSong).forEach(function(track){
+            if(track.id&&!seen.has(String(track.id))){seen.add(String(track.id));tracks.push(track)}
+          });
+        }catch(error){}
+      }
+      return Object.assign({},category,{tracks:tracks.slice(0,25)});
+    })).then(function(playlists){
+      const target=$("#discoverPlaylistGrid");if(!target)return;
+      state.discoverPlaylists={};
+      playlists.forEach(function(playlist){state.discoverPlaylists[playlist.id]=playlist});
+      target.innerHTML=playlists.map(discoverPlaylistCard).join("");
+      icons();
+    }).catch(function(){
+      const target=$("#discoverPlaylistGrid");
+      if(target)target.innerHTML='<div class="empty-state">Could not load playlists right now. Try again in a moment.</div>';
+    });
+    searchSongs("trending songs hindi","songs",20,1).then(function(data){
+      const rows=(data&&data.results?data.results:[]).map(normalizeSong).filter(function(track){return track.id});
+      const target=$("#discoverResults");
+      if(target){target.innerHTML=rows.length?rows.map(trackRow).join(""):'<div class="empty-state">No tracks available at the moment.</div>';icons()}
+    }).catch(function(){
+      const target=$("#discoverResults");
+      if(target)target.innerHTML='<div class="empty-state">Could not load recommendations right now.</div>';
+    });
   }
   function renderLibrary(){
     const content=$("#content");
