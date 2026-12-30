@@ -2247,6 +2247,7 @@ button:focus-visible{
     });
     searchSongs("trending songs hindi","songs",20,1).then(function(data){
       const rows=(data&&data.results?data.results:[]).map(normalizeSong).filter(function(track){return track.id});
+      state.results=rows;
       const target=$("#discoverResults");
       if(target){target.innerHTML=rows.length?rows.map(trackRow).join(""):'<div class="empty-state">No tracks available at the moment.</div>';icons()}
     }).catch(function(){
@@ -2682,7 +2683,7 @@ button:focus-visible{
     const id=node&&node.dataset?node.dataset.id:"";
     const track=trackMap.get(String(id));
     const activePlaylist=state.page.indexOf("playlist:")===0?state.playlists.find(function(p){return String(p.id)===state.page.slice(9)}):null;
-    const activeDiscoverPlaylist=state.discoverCurrentId&&state.discoverPlaylists[state.discoverCurrentId];
+    const activeDiscoverPlaylist=state.page==="discover"&&state.discoverCurrentId&&state.discoverPlaylists[state.discoverCurrentId];
     const activeCollection=state.page==="liked"?state.liked:state.page==="recent"?state.history:activePlaylist?activePlaylist.tracks:activeDiscoverPlaylist?activeDiscoverPlaylist.tracks:state.results;
     if(action==="play-track"&&track)playTrack(track,activeCollection.length?activeCollection:null);
     else if(action==="add-to-queue"&&track){
