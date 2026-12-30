@@ -1181,6 +1181,16 @@ button:focus-visible{
 [data-theme="light"] .timeline-wave i{background:rgba(30,25,42,.20)}
 [data-theme="light"] .timeline-wave i.is-played{filter:drop-shadow(0 0 2px rgba(118,88,213,.18))}
 </style>
+<style id="sonic-boom-equalizer-presets">
+#equalizerModal .audio-effects-grid{grid-template-columns:minmax(0,1fr)}
+#equalizerModal .eq-presets{row-gap:8px}
+#equalizerModal .eq-preset{transition:background .18s,border-color .18s,color .18s,transform .18s}
+#equalizerModal .eq-preset:hover{transform:translateY(-1px)}
+@media(max-width:600px){
+  #equalizerModal .eq-presets{gap:6px}
+  #equalizerModal .eq-preset{padding:7px 9px;font-size:9px}
+}
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -1320,6 +1330,16 @@ button:focus-visible{
         <button class="eq-preset" data-action="eq-preset" data-preset="Bass Boost" aria-pressed="false" data-i18n="presetBassBoost">Bass Boost</button>
         <button class="eq-preset" data-action="eq-preset" data-preset="Vocal" aria-pressed="false" data-i18n="presetVocal">Vocal</button>
         <button class="eq-preset" data-action="eq-preset" data-preset="Treble Boost" aria-pressed="false" data-i18n="presetTrebleBoost">Treble Boost</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Pop" aria-pressed="false" data-i18n="presetPop">Pop</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Rock" aria-pressed="false" data-i18n="presetRock">Rock</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Jazz" aria-pressed="false" data-i18n="presetJazz">Jazz</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Classical" aria-pressed="false" data-i18n="presetClassical">Classical</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Dance" aria-pressed="false" data-i18n="presetDance">Dance</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Hip-Hop" aria-pressed="false" data-i18n="presetHipHop">Hip-Hop</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Acoustic" aria-pressed="false" data-i18n="presetAcoustic">Acoustic</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Podcast" aria-pressed="false" data-i18n="presetPodcast">Podcast</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="R&B" aria-pressed="false" data-i18n="presetRAndB">R&amp;B</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Electronic" aria-pressed="false" data-i18n="presetElectronic">Electronic</button>
       </div>
       <div class="eq-bands" aria-label="10-band equalizer">
         <label class="eq-band"><strong>31 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="0" aria-label="31 hertz"><span class="eq-band-value" id="eqValue0">0 dB</span></label>
@@ -1335,10 +1355,9 @@ button:focus-visible{
       </div>
       <div class="audio-effects-title" data-i18n="immersiveModes">Immersive audio modes</div>
       <div class="audio-effects-grid">
-        <button class="audio-effect-card" id="concertHallToggle" data-action="toggle-concert-hall" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="disc"></i></span><span class="audio-effect-state" id="concertHallState">OFF</span></span><strong data-i18n="concertHall">Concert Hall</strong><small data-i18n="concertHallDesc">Adds spacious hall reverb and a longer, room-like tail to your music.</small></button>
         <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong data-i18n="dolbyAtmos">Dolby Atmos</strong><small data-i18n="dolbyAtmosDesc">HRTF binaural spatial processing for a wider, headphone-friendly soundstage.</small></button>
       </div>
-      <p class="audio-modal-note" data-i18n="audioModeNote">Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect.</p>
+      <p class="audio-modal-note" data-i18n="audioModeNote">Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.</p>
     </div>
   </div>
 
@@ -1359,8 +1378,8 @@ button:focus-visible{
   audioDecks.forEach(function(player){player.crossOrigin="anonymous";player.preload="auto";player.volume=1;});
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Audible early hall reflections and a richer, longer concert-room tail.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"Stronger HRTF virtual speakers and cross-ear reflections for a wider headphone soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect."},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"बड़े हॉल की शुरुआती गूंज और ज्यादा गहरा, लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए मजबूत HRTF वर्चुअल स्पीकर्स और रिफ्लेक्शन्स।",audioModeNote:"Concert Hall ब्राउज़र से तैयार रिवर्ब का उपयोग करता है। Dolby Atmos मोड HRTF बाइनॉरल स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -1374,7 +1393,6 @@ button:focus-visible{
   const storedAudioSettings=read("sonora-audio-settings",{});
   const audioSettings={
     bands:EQ_FREQUENCIES.map(function(_,index){const value=storedAudioSettings&&storedAudioSettings.bands&&storedAudioSettings.bands[index];return Math.max(-12,Math.min(12,Math.round(Number(value)||0)))}),
-    concertHall:!!(storedAudioSettings&&storedAudioSettings.concertHall),
     dolbyAtmos:!!(storedAudioSettings&&storedAudioSettings.dolbyAtmos),
     preset:storedAudioSettings&&storedAudioSettings.preset||"Flat",
     crossfadeSeconds:[0,3,5,8].includes(Number(storedAudioSettings&&storedAudioSettings.crossfadeSeconds))?Number(storedAudioSettings.crossfadeSeconds):0
@@ -1447,55 +1465,6 @@ button:focus-visible{
   function read(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch(e){return fallback}}
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
 
-  function createConcertImpulse(context){
-    // Deterministic stereo IR based on exponential decay, a short fade-in
-    // and a gradually darker tail, following the reverbGen design approach.
-    const sampleRate=context.sampleRate;
-    const decayTime=2.0;
-    const frameCount=Math.max(1,Math.round(decayTime*1.5*sampleRate));
-    const fadeInFrames=Math.round(.012*sampleRate);
-    const decayBase=Math.pow(1/1000,1/(decayTime*sampleRate));
-    const buffer=context.createBuffer(2,frameCount,sampleRate);
-    const reflections=[
-      {time:.009,gain:.22},{time:.017,gain:.16},{time:.028,gain:.115},
-      {time:.043,gain:.078},{time:.062,gain:.048},{time:.086,gain:.028}
-    ];
-    for(let channel=0;channel<2;channel++){
-      const data=buffer.getChannelData(channel);
-      let filteredNoise=0,seed=(channel===0?0x51f15e:0x2c9277)>>>0;
-      for(let frame=0;frame<frameCount;frame++){
-        const progress=frame/(frameCount-1||1);
-        const cutoff=Math.max(1800,14500-(progress*.82*12700));
-        const alpha=1-Math.exp(-2*Math.PI*cutoff/sampleRate);
-        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-        const noise=(seed/4294967296)*2-1;
-        filteredNoise+=alpha*(noise-filteredNoise);
-        const fade=fadeInFrames?Math.min(1,frame/fadeInFrames):1;
-        data[frame]=filteredNoise*Math.pow(decayBase,frame)*fade*.075;
-      }
-      reflections.forEach(function(tap,index){
-        const offset=channel===0?0:.0017+(index*.00025);
-        const frame=Math.round((tap.time+offset)*sampleRate);
-        if(frame<data.length)data[frame]+=tap.gain*((channel===0||index%2===0)?1:-1);
-      });
-    }
-    return buffer;
-  }
-  function connectConcertHallNetwork(context,source,wetOutput){
-    // Finite convolution reverb: no recursive feedback or runaway delay loops.
-    const input=context.createGain();
-    input.gain.value=.82;
-    const preDelay=context.createDelay(.08);
-    preDelay.delayTime.value=.018;
-    const convolver=context.createConvolver();
-    convolver.normalize=false;
-    convolver.buffer=createConcertImpulse(context);
-    source.connect(input);
-    input.connect(preDelay);
-    preDelay.connect(convolver);
-    convolver.connect(wetOutput);
-    return {input:input,preDelay:preDelay,convolver:convolver};
-  }
   function connectAtmosReflections(context,spatialBus,spatialMix){
     // Extra cross-ear reflections reinforce the HRTF virtual-speaker image.
     // They are deliberately low-level and filtered to avoid harsh combing.
@@ -1532,9 +1501,6 @@ button:focus-visible{
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
     audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
-    // Keep the original mix clear and blend only a controlled room tail underneath.
-    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.94:1,now,.22);
-    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.18:0,now,.22);
     const spatial=audioSettings.dolbyAtmos;
     audioGraph.directLeft.gain.setTargetAtTime(spatial?.38:1,now,.14);
     audioGraph.directRight.gain.setTargetAtTime(spatial?.38:1,now,.14);
@@ -1597,18 +1563,16 @@ button:focus-visible{
       splitter.connect(hrtfLeft,0);splitter.connect(hrtfRight,1);hrtfLeft.connect(spatialBus);hrtfRight.connect(spatialBus);
       connectAtmosReflections(audioContext,spatialBus,spatialMix);
       merger.connect(stereoSum);spatialMix.connect(stereoSum);
-      const dry=audioContext.createGain(),hallWet=audioContext.createGain(),master=audioContext.createGain();
+      const master=audioContext.createGain();
       const compressor=audioContext.createDynamicsCompressor();
       compressor.threshold.value=-6;
       compressor.knee.value=12;
       compressor.ratio.value=2.2;
       compressor.attack.value=.012;
       compressor.release.value=.28;
-      stereoSum.connect(dry);dry.connect(master);
-      const hallNetwork=connectConcertHallNetwork(audioContext,stereoSum,hallWet);
-      hallWet.connect(master);
+      stereoSum.connect(master);
       master.gain.value=.9;master.connect(compressor);compressor.connect(audioContext.destination);
-      audioGraph={safeBypass:safeBypass,deckGains:deckGains,dry:dry,hallWet:hallWet,hallNetwork:hallNetwork,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
+      audioGraph={safeBypass:safeBypass,deckGains:deckGains,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
       applyAudioSettings();
       resumeAudioContext().then(function(running){
         if(running&&audioGraph&&audioGraph.safeBypass){
@@ -1642,15 +1606,13 @@ button:focus-visible{
       input.value=String(value);
       const label=$("#eqValue"+index,modal);if(label)label.textContent=(value>0?"+":"")+value+" dB";
     });
-    const presetKeys={"Flat":"presetFlat","Bass Boost":"presetBassBoost","Vocal":"presetVocal","Treble Boost":"presetTrebleBoost","Custom":"presetCustom"};
+    const presetKeys={"Flat":"presetFlat","Bass Boost":"presetBassBoost","Vocal":"presetVocal","Treble Boost":"presetTrebleBoost","Pop":"presetPop","Rock":"presetRock","Jazz":"presetJazz","Classical":"presetClassical","Dance":"presetDance","Hip-Hop":"presetHipHop","Acoustic":"presetAcoustic","Podcast":"presetPodcast","R&B":"presetRAndB","Electronic":"presetElectronic","Custom":"presetCustom"};
     $("#eqPresetName",modal).textContent=strings[state.language][presetKeys[audioSettings.preset]]||audioSettings.preset;
     $$(".eq-preset",modal).forEach(function(button){
       const active=button.dataset.preset===audioSettings.preset;
       button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
     });
-    const hall=$("#concertHallToggle",modal),atmos=$("#dolbyAtmosToggle",modal);
-    hall.classList.toggle("active",audioSettings.concertHall);hall.setAttribute("aria-pressed",String(audioSettings.concertHall));
-    $("#concertHallState",modal).textContent=audioSettings.concertHall?"ON":"OFF";
+    const atmos=$("#dolbyAtmosToggle",modal);
     atmos.classList.toggle("active",audioSettings.dolbyAtmos);atmos.setAttribute("aria-pressed",String(audioSettings.dolbyAtmos));
     $("#dolbyAtmosState",modal).textContent=audioSettings.dolbyAtmos?"ON":"OFF";
   }
@@ -1659,7 +1621,17 @@ button:focus-visible{
       "Flat":[0,0,0,0,0,0,0,0,0,0],
       "Bass Boost":[5,5,4,2,0,0,-1,-1,0,1],
       "Vocal":[-2,-1,0,3,4,3,1,0,-1,-1],
-      "Treble Boost":[-2,-1,0,0,1,2,3,4,5,5]
+      "Treble Boost":[-2,-1,0,0,1,2,3,4,5,5],
+      "Pop":[-1,1,3,3,1,0,1,2,2,1],
+      "Rock":[3,2,1,-1,-1,1,2,3,3,2],
+      "Jazz":[2,2,1,1,-1,-1,0,2,3,3],
+      "Classical":[3,2,1,0,-1,-1,0,2,3,4],
+      "Dance":[4,3,1,0,1,2,2,1,3,3],
+      "Hip-Hop":[4,4,2,1,-1,0,1,2,1,1],
+      "Acoustic":[2,2,1,0,1,2,3,3,2,1],
+      "Podcast":[-2,-1,0,2,3,4,3,1,-1,-2],
+      "R&B":[3,2,1,0,-1,1,2,2,1,2],
+      "Electronic":[3,3,1,0,-1,1,2,3,2,3]
     };
     if(!presets[name])return;
     audioSettings.bands=presets[name].slice();audioSettings.preset=name;
@@ -2871,13 +2843,6 @@ button:focus-visible{
       $("#equalizerModal").classList.add("open");$("#equalizerModal").setAttribute("aria-hidden","false");
     }else if(action==="close-equalizer"){
       $("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");
-    }else if(action==="toggle-concert-hall"){
-      const next=!audioSettings.concertHall;
-      if(next&&!ensureAudioGraph()){audioSettings.concertHall=false;saveAudioSettings();updateAudioEffectsUI();return}
-      audioSettings.concertHall=next;
-      resumeAudioContext(true);
-      saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
-      toast(audioSettings.concertHall?"Concert Hall on":"Concert Hall off");
     }else if(action==="toggle-dolby-atmos"){
       const next=!audioSettings.dolbyAtmos;
       if(next&&!ensureAudioGraph()){audioSettings.dolbyAtmos=false;saveAudioSettings();updateAudioEffectsUI();return}
@@ -3036,7 +3001,7 @@ button:focus-visible{
     });
     player.addEventListener("play",function(){
       if(player!==audio)return;
-      const savedEffectsActive=audioSettings.concertHall||audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
+      const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
       resumeAudioContext(true);
       updatePlayButtons();
