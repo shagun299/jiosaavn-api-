@@ -1368,10 +1368,19 @@ button:focus-visible{
     }
     if(audioGraphFailed)return false;
     const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextConstructor){audioGraphFailed=true;toast("Audio effects are not supported in this browser.");return false}
+    if(!AudioContextConstructor){audioGraphFailed=true;toast("Audio effects are unavailable; music playback will continue normally.");return false}
+    let safeBypass=null;
     try{
       audioContext=new AudioContextConstructor();
       mediaSource=audioContext.createMediaElementSource(audio);
+
+      // Keep a direct, unprocessed route alive until every effect node is connected.
+      // If a browser rejects an effect node, restore this route so music does not go silent.
+      safeBypass=audioContext.createGain();
+      safeBypass.gain.value=1;
+      mediaSource.connect(safeBypass);
+      safeBypass.connect(audioContext.destination);
+
       let previous=mediaSource;
       audioFilters=EQ_FREQUENCIES.map(function(frequency){
         const filter=audioContext.createBiquadFilter();
@@ -1397,12 +1406,32 @@ button:focus-visible{
       merger.connect(dry);dry.connect(master);
       merger.connect(convolver);convolver.connect(hallWet);hallWet.connect(master);
       master.gain.value=.9;master.connect(compressor);compressor.connect(audioContext.destination);
+
       audioGraph={dry:dry,hallWet:hallWet,directLeft:directLeft,directRight:directRight,crossLeft:crossLeft,crossRight:crossRight};
       applyAudioSettings();
+      safeBypass.gain.setTargetAtTime(0,audioContext.currentTime,.015);
       if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
       return true;
     }catch(error){
-      audioGraphFailed=true;toast("Audio effects could not start in this browser.");return false;
+      // Disconnect any partially built graph and return to the direct audio route.
+      try{
+        if(mediaSource){
+          mediaSource.disconnect();
+          if(safeBypass){
+            safeBypass.gain.setValueAtTime(1,audioContext.currentTime);
+            mediaSource.connect(safeBypass);
+          }else{
+            mediaSource.connect(audioContext.destination);
+          }
+        }
+      }catch(fallbackError){
+        console.warn("Could not restore direct audio output.",fallbackError);
+      }
+      audioGraph=null;audioFilters=[];audioGraphFailed=true;
+      if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      console.warn("Audio effects unavailable; direct playback is preserved.",error);
+      toast("Audio effects unavailable; music playback will continue normally.");
+      return false;
     }
   }
   function updateAudioEffectsUI(){
@@ -2351,18 +2380,22 @@ button:focus-visible{
     else if(action==="load-more-songs")loadMoreSearchSongs();
     else if(action==="retry-search")performSearch(state.query,state.searchType);
     else if(action==="open-equalizer"){
-      ensureAudioGraph();updateAudioEffectsUI();
+      updateAudioEffectsUI();
       $("#equalizerModal").classList.add("open");$("#equalizerModal").setAttribute("aria-hidden","false");
     }else if(action==="close-equalizer"){
       $("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");
     }else if(action==="toggle-concert-hall"){
-      const ready=ensureAudioGraph();audioSettings.concertHall=!audioSettings.concertHall;
+      const next=!audioSettings.concertHall;
+      if(next&&!ensureAudioGraph()){audioSettings.concertHall=false;saveAudioSettings();updateAudioEffectsUI();return}
+      audioSettings.concertHall=next;
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
-      toast(ready?(audioSettings.concertHall?"Concert Hall on":"Concert Hall off"):"Audio effects are unavailable in this browser.");
+      toast(audioSettings.concertHall?"Concert Hall on":"Concert Hall off");
     }else if(action==="toggle-dolby-atmos"){
-      const ready=ensureAudioGraph();audioSettings.dolbyAtmos=!audioSettings.dolbyAtmos;
+      const next=!audioSettings.dolbyAtmos;
+      if(next&&!ensureAudioGraph()){audioSettings.dolbyAtmos=false;saveAudioSettings();updateAudioEffectsUI();return}
+      audioSettings.dolbyAtmos=next;
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
-      toast(ready?(audioSettings.dolbyAtmos?"Dolby Atmos spatial mode on":"Dolby Atmos spatial mode off"):"Audio effects are unavailable in this browser.");
+      toast(audioSettings.dolbyAtmos?"Dolby Atmos spatial mode on":"Dolby Atmos spatial mode off");
     }else if(action==="eq-preset")setEqualizerPreset(node&&node.dataset?node.dataset.preset:"");
     else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
     else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
