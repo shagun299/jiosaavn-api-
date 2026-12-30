@@ -1560,7 +1560,17 @@ button:focus-visible{
       if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
       return true;
     }catch(error){
-      try{if(safeBypass)safeBypass.gain.setValueAtTime(1,audioContext.currentTime);else if(deckMixer)deckMixer.connect(audioContext.destination);else mediaSources.forEach(function(source){source.disconnect();source.connect(audioContext.destination)})}catch(fallbackError){console.warn("Could not restore direct audio output.",fallbackError)}
+      try{
+        if(safeBypass){
+          deckGains.forEach(function(gain){gain.gain.setValueAtTime(1,audioContext.currentTime)});
+          safeBypass.gain.setValueAtTime(1,audioContext.currentTime);
+        }else if(deckMixer){
+          deckGains.forEach(function(gain){gain.gain.setValueAtTime(1,audioContext.currentTime)});
+          deckMixer.connect(audioContext.destination);
+        }else{
+          mediaSources.forEach(function(source){source.disconnect();source.connect(audioContext.destination)});
+        }
+      }catch(fallbackError){console.warn("Could not restore direct audio output.",fallbackError)}
       audioGraph=null;audioFilters=[];audioGraphFailed=true;
       if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});
       console.warn("Audio effects unavailable; direct playback is preserved.",error);toast("Audio effects unavailable; music playback will continue normally.");
@@ -2558,7 +2568,7 @@ button:focus-visible{
       streams=streams.filter(function(item){return item&&item.url}).slice();
       streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
       if(!streams.length)throw new Error("No playable stream is available for the next song.");
-      incoming.pause();incoming.src=streams[0].url;incoming.load();incoming.volume=1;
+      incoming.pause();incoming.src=streams[0].url;incoming.load();incoming.volume=1;incoming.playbackRate=outgoing.playbackRate;
       if(audioGraph&&audioGraph.deckGains){
         const now=audioContext.currentTime;
         const from=audioGraph.deckGains[activeDeckIndex].gain,to=audioGraph.deckGains[1-activeDeckIndex].gain;
@@ -2591,7 +2601,6 @@ button:focus-visible{
         qualitySelect.innerHTML=streams.map(function(item,streamIndex){return '<option value="'+streamIndex+'">'+esc(item.quality||("Stream "+(streamIndex+1)))+'</option>'}).join("");
         qualitySelect.value="0";
       }
-      incoming.playbackRate=outgoing.playbackRate;
       state.streamSwitching=false;
       if(detail){
         const cover=imageOf(detail.image)||imageOf(detail.thumbnail)||imageOf(detail.more_info&&detail.more_info.image);
