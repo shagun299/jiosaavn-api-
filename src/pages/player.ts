@@ -1388,7 +1388,7 @@ button:focus-visible{
         previous.connect(filter);previous=filter;return filter;
       });
       const splitter=audioContext.createChannelSplitter(2);
-      splitter.channelCount=2;splitter.channelCountMode="explicit";splitter.channelInterpretation="speakers";
+      splitter.channelCount=2;splitter.channelCountMode="explicit";splitter.channelInterpretation="discrete";
       const merger=audioContext.createChannelMerger(2);
       const directLeft=audioContext.createGain(),directRight=audioContext.createGain();
       const crossLeft=audioContext.createGain(),crossRight=audioContext.createGain();
