@@ -1847,8 +1847,8 @@ button:focus-visible{
     const id=String(track.id);
     if(artworkJobs.has(id))return;
     if(Object.prototype.hasOwnProperty.call(originalArtworkCache,id)){
-      if(originalArtworkCache[id])applyOriginalArtwork(track,originalArtworkCache[id]);
-      return;
+      if(originalArtworkCache[id]){applyOriginalArtwork(track,originalArtworkCache[id]);return}
+      delete originalArtworkCache[id];
     }
     // Re-check catalogue art for visible rows too: some search responses attach a generic compilation cover.
     // Keep the queue bounded so artwork validation never floods the API.
@@ -2163,14 +2163,14 @@ button:focus-visible{
     }
   }
   const DISCOVER_CATEGORIES=[
-    {id:"haryanvi",title:"Haryanvi Hits",subtitle:"Desi beats and regional favourites",query:"Haryanvi hit songs",fallback:"Haryanvi DJ songs"},
-    {id:"bollywood",title:"Bollywood Hits",subtitle:"Big-screen favourites and chartbusters",query:"Bollywood hit songs",fallback:"Hindi film hit songs"},
-    {id:"90s",title:"90s Bollywood",subtitle:"Golden-era Hindi melodies",query:"90s Hindi Bollywood songs",fallback:"90s Hindi songs"},
-    {id:"2000s",title:"2000s Bollywood",subtitle:"The soundtrack of the 2000s",query:"2000s Bollywood Hindi songs",fallback:"Hindi songs 2000"},
-    {id:"items",title:"Item Songs",subtitle:"Dance-floor Bollywood anthems",query:"Bollywood item songs",fallback:"Hindi dance hit songs"},
-    {id:"punjabi",title:"Punjabi Hits",subtitle:"Bhangra, pop and modern Punjabi",query:"Punjabi hit songs",fallback:"Punjabi pop songs"},
-    {id:"romantic",title:"Romantic Hindi",subtitle:"Love songs for every mood",query:"Hindi romantic hit songs",fallback:"Hindi love songs"},
-    {id:"party",title:"Party Mix",subtitle:"Dance and celebration favourites",query:"Hindi Bollywood party dance songs",fallback:"Bollywood dance songs"}
+    {id:"haryanvi",title:"Haryanvi Hits",subtitle:"Desi beats and regional favourites",query:"Haryanvi hit songs",fallbacks:["Haryanvi DJ songs","Haryanvi songs 2025"]},
+    {id:"bollywood",title:"Bollywood Hits",subtitle:"Big-screen favourites and chartbusters",query:"Bollywood songs",fallbacks:["Bollywood hit songs","Hindi film hit songs","Bollywood chartbusters"]},
+    {id:"90s",title:"90s Bollywood",subtitle:"Golden-era Hindi melodies",query:"90s Hindi Bollywood songs",fallbacks:["90s Hindi songs","90s Bollywood hits"]},
+    {id:"2000s",title:"2000s Bollywood",subtitle:"The soundtrack of the 2000s",query:"2000s Hindi songs",fallbacks:["2000s Bollywood Hindi songs","Hindi songs 2000s"]},
+    {id:"items",title:"Item Songs",subtitle:"Dance-floor Bollywood anthems",query:"Bollywood item songs",fallbacks:["Hindi dance hit songs","Bollywood dance songs"]},
+    {id:"punjabi",title:"Punjabi Hits",subtitle:"Bhangra, pop and modern Punjabi",query:"Punjabi songs 2025",fallbacks:["Punjabi hit songs","Punjabi pop songs"]},
+    {id:"romantic",title:"Romantic Hindi",subtitle:"Love songs for every mood",query:"Bollywood romantic hits 2025",fallbacks:["Hindi romantic melody songs","Bollywood love songs","90s Hindi songs"]},
+    {id:"party",title:"Party Mix",subtitle:"Dance and celebration favourites",query:"Bollywood dance songs",fallbacks:["Hindi Bollywood party dance songs","Hindi party hits"]}
   ];
   function discoverPlaylistCard(playlist){
     const covers=playlist.tracks.slice(0,4).map(function(track){
@@ -2214,9 +2214,10 @@ button:focus-visible{
           });
         }catch(error){}
       }
-      if(tracks.length<20){
+      const fallbackQueries=category.fallbacks||[];
+      for(let fallbackIndex=0;tracks.length<20&&fallbackIndex<fallbackQueries.length;fallbackIndex++){
         try{
-          const extra=await searchSongs(category.fallback,"songs",25,1);
+          const extra=await searchSongs(fallbackQueries[fallbackIndex],"songs",25,1);
           const seen=new Set(tracks.map(function(track){return String(track.id)}));
           (extra&&extra.results?extra.results:[]).map(normalizeSong).forEach(function(track){
             if(track.id&&!seen.has(String(track.id))){seen.add(String(track.id));tracks.push(track)}
