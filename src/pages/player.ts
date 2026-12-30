@@ -1332,17 +1332,52 @@ button:focus-visible{
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
 
   function createConcertImpulse(context){
-    const sampleRate=context.sampleRate,duration=2.7,length=Math.floor(sampleRate*duration);
+    // Exponential T60 decay, a short fade-in and gradual high-frequency damping
+    // follow the impulse-response design approach documented by adelespinasse/reverbGen.
+    const sampleRate=context.sampleRate;
+    const decayTime=2.8;
+    const duration=decayTime*1.5;
+    const length=Math.floor(sampleRate*duration);
     const impulse=context.createBuffer(2,length,sampleRate);
-    const reflections=[{time:.019,gain:.34},{time:.033,gain:.25},{time:.052,gain:.18},{time:.081,gain:.12},{time:.117,gain:.08}];
+    const decayBase=Math.pow(1/1000,1/(decayTime*sampleRate));
+    const fadeInFrames=Math.max(1,Math.floor(sampleRate*.055));
+    const startCutoff=Math.min(15000,sampleRate*.45);
+    const endCutoff=Math.min(2600,sampleRate*.40);
+    const reflections=[
+      {time:.014,gain:.20},{time:.027,gain:.15},{time:.041,gain:.12},
+      {time:.064,gain:.088},{time:.091,gain:.064},{time:.128,gain:.046},
+      {time:.176,gain:.031},{time:.231,gain:.021}
+    ];
+    let seed=0x51f15e;
+    function randomSample(){
+      seed=(seed*1664525+1013904223)>>>0;
+      return (seed/4294967296)*2-1;
+    }
     for(let channel=0;channel<2;channel++){
       const data=impulse.getChannelData(channel);
+      let decay=1,filtered=0,alpha=0;
       for(let i=0;i<length;i++){
-        const progress=i/length,decay=Math.pow(1-progress,3.8);
-        data[i]=(Math.random()*2-1)*decay*.34;
-        for(let tap=0;tap<reflections.length;tap++){
-          const reflection=reflections[tap],position=Math.floor((reflection.time+channel*.003)*sampleRate);
-          if(i===position)data[i]+=reflection.gain*(channel===0?1:.92);
+        // Update the damping filter periodically to keep generation inexpensive.
+        if((i&255)===0){
+          const time=i/sampleRate;
+          const amount=Math.min(1,time/decayTime);
+          const cutoff=startCutoff+(endCutoff-startCutoff)*amount;
+          alpha=1-Math.exp(-2*Math.PI*cutoff/sampleRate);
+        }
+        const raw=randomSample()*decay;
+        filtered+=alpha*(raw-filtered);
+        const fade=Math.min(1,i/fadeInFrames);
+        data[i]=filtered*.48*fade;
+        decay*=decayBase;
+      }
+      // Add quiet, slightly offset early reflections to give the tail a room-like shape.
+      for(let tap=0;tap<reflections.length;tap++){
+        const reflection=reflections[tap];
+        const offset=channel===0?0:.0027;
+        const position=Math.floor((reflection.time+offset)*sampleRate);
+        if(position<length){
+          const sideGain=channel===0?1:.94;
+          data[position]+=reflection.gain*sideGain*Math.pow(decayBase,position);
         }
       }
     }
@@ -1353,8 +1388,9 @@ button:focus-visible{
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
     audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
-    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.82:1,now,.08);
-    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.25:0,now,.08);
+    // Keep the original signal present while raising the diffuse hall tail to an audible level.
+    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.78:1,now,.14);
+    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.42:0,now,.14);
     const spatial=audioSettings.dolbyAtmos;
     audioGraph.directLeft.gain.setTargetAtTime(spatial?.62:1,now,.12);
     audioGraph.directRight.gain.setTargetAtTime(spatial?.62:1,now,.12);
