@@ -1220,13 +1220,13 @@ button:focus-visible{
 
   <div class="modal-backdrop" id="equalizerModal" aria-hidden="true">
     <div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="equalizerTitle">
-      <div class="audio-modal-head"><div><h3 id="equalizerTitle">Equalizer &amp; Soundstage</h3><p>Shape the tone and open up your listening space.</p></div><button class="icon-btn" data-action="close-equalizer" aria-label="Close equalizer"><i data-lucide="x"></i></button></div>
-      <div class="audio-section-row"><div class="settings-label">Equalizer presets</div><span class="eq-current" id="eqPresetName">Flat</span></div>
+      <div class="audio-modal-head"><div><h3 id="equalizerTitle" data-i18n="audioTitle">Equalizer &amp; Soundstage</h3><p data-i18n="audioSubtitle">Shape the tone and open up your listening space.</p></div><button class="icon-btn" data-action="close-equalizer" aria-label="Close equalizer"><i data-lucide="x"></i></button></div>
+      <div class="audio-section-row"><div class="settings-label" data-i18n="eqPresets">Equalizer presets</div><span class="eq-current" id="eqPresetName">Flat</span></div>
       <div class="eq-presets">
-        <button class="eq-preset" data-action="eq-preset" data-preset="Flat" aria-pressed="true">Flat</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Bass Boost" aria-pressed="false">Bass Boost</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Vocal" aria-pressed="false">Vocal</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Treble Boost" aria-pressed="false">Treble Boost</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Flat" aria-pressed="true" data-i18n="presetFlat">Flat</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Bass Boost" aria-pressed="false" data-i18n="presetBassBoost">Bass Boost</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Vocal" aria-pressed="false" data-i18n="presetVocal">Vocal</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Treble Boost" aria-pressed="false" data-i18n="presetTrebleBoost">Treble Boost</button>
       </div>
       <div class="eq-bands" aria-label="10-band equalizer">
         <label class="eq-band"><strong>31 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="0" aria-label="31 hertz"><span class="eq-band-value" id="eqValue0">0 dB</span></label>
@@ -1240,12 +1240,12 @@ button:focus-visible{
         <label class="eq-band"><strong>8 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="8" aria-label="8 kilohertz"><span class="eq-band-value" id="eqValue8">0 dB</span></label>
         <label class="eq-band"><strong>16 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="9" aria-label="16 kilohertz"><span class="eq-band-value" id="eqValue9">0 dB</span></label>
       </div>
-      <div class="audio-effects-title">Immersive audio modes</div>
+      <div class="audio-effects-title" data-i18n="immersiveModes">Immersive audio modes</div>
       <div class="audio-effects-grid">
-        <button class="audio-effect-card" id="concertHallToggle" data-action="toggle-concert-hall" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="disc"></i></span><span class="audio-effect-state" id="concertHallState">OFF</span></span><strong>Concert Hall</strong><small>Adds spacious hall reverb and a longer, room-like tail to your music.</small></button>
-        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong>Dolby Atmos</strong><small>Atmos-style stereo widening for a more open, immersive soundstage.</small></button>
+        <button class="audio-effect-card" id="concertHallToggle" data-action="toggle-concert-hall" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="disc"></i></span><span class="audio-effect-state" id="concertHallState">OFF</span></span><strong data-i18n="concertHall">Concert Hall</strong><small data-i18n="concertHallDesc">Adds spacious hall reverb and a longer, room-like tail to your music.</small></button>
+        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong data-i18n="dolbyAtmos">Dolby Atmos</strong><small data-i18n="dolbyAtmosDesc">Atmos-style stereo widening for a more open, immersive soundstage.</small></button>
       </div>
-      <p class="audio-modal-note">Concert Hall uses browser-generated reverb. The Dolby Atmos switch is a stereo spatial simulation, not Dolby-certified Atmos decoding. True Atmos playback requires an Atmos-encoded source and a compatible playback chain.</p>
+      <p class="audio-modal-note" data-i18n="audioModeNote">Concert Hall uses browser-generated reverb. The Dolby Atmos switch is a stereo spatial simulation, not Dolby-certified Atmos decoding. True Atmos playback requires an Atmos-encoded source and a compatible playback chain.</p>
     </div>
   </div>
 
@@ -1262,8 +1262,8 @@ button:focus-visible{
   audio.crossOrigin="anonymous";
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Adds spacious hall reverb and a longer, room-like tail to your music.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"Atmos-style stereo widening for a more open, immersive soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. The Dolby Atmos switch is a stereo spatial simulation, not Dolby-certified Atmos decoding. True Atmos playback requires an Atmos-encoded source and a compatible playback chain."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"संगीत में बड़े हॉल जैसी गूंज और लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"खुले और इमर्सिव साउंडस्टेज के लिए Atmos-स्टाइल स्टीरियो वाइडनिंग।",audioModeNote:"Concert Hall ब्राउज़र से तैयार किए गए रिवर्ब का उपयोग करता है। Dolby Atmos स्विच केवल स्टीरियो स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। असली Atmos प्लेबैक के लिए Atmos-एन्कोडेड ऑडियो और कम्पैटिबल डिवाइस व प्लेबैक चेन चाहिए।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -1412,7 +1412,8 @@ button:focus-visible{
       input.value=String(value);
       const label=$("#eqValue"+index,modal);if(label)label.textContent=(value>0?"+":"")+value+" dB";
     });
-    $("#eqPresetName",modal).textContent=audioSettings.preset;
+    const presetKeys={"Flat":"presetFlat","Bass Boost":"presetBassBoost","Vocal":"presetVocal","Treble Boost":"presetTrebleBoost","Custom":"presetCustom"};
+    $("#eqPresetName",modal).textContent=strings[state.language][presetKeys[audioSettings.preset]]||audioSettings.preset;
     $(".eq-preset",modal).forEach(function(button){
       const active=button.dataset.preset===audioSettings.preset;
       button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
