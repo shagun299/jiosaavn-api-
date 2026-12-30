@@ -1262,8 +1262,8 @@ button:focus-visible{
   audio.crossOrigin="anonymous";
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Adds spacious hall reverb and a longer, room-like tail to your music.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider, headphone-friendly soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect."},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"संगीत में बड़े हॉल जैसी गूंज और लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर चौड़े स्पेशियल साउंडस्टेज के लिए HRTF बाइनॉरल प्रोसेसिंग।",audioModeNote:"Concert Hall ब्राउज़र से तैयार रिवर्ब का उपयोग करता है। Dolby Atmos मोड HRTF बाइनॉरल स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Audible early hall reflections and a richer, longer concert-room tail.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"Stronger HRTF virtual speakers and cross-ear reflections for a wider headphone soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"बड़े हॉल की शुरुआती गूंज और ज्यादा गहरा, लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए मजबूत HRTF वर्चुअल स्पीकर्स और रिफ्लेक्शन्स।",audioModeNote:"Concert Hall ब्राउज़र से तैयार रिवर्ब का उपयोग करता है। Dolby Atmos मोड HRTF बाइनॉरल स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -1332,12 +1332,44 @@ button:focus-visible{
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
 
   function connectConcertHallNetwork(context,source,wetOutput){
-    // Stereo Schroeder/Freeverb topology inspired by mmckegg/freeverb (MIT):
-    // 8 damped feedback comb filters in parallel, followed by 4 all-pass diffusers.
+    // Stereo Schroeder/Freeverb design: early room reflections plus a dense,
+    // damped parallel-comb tail diffused through serial all-pass stages.
+    const sampleRate=context.sampleRate;
+    const earlySplitter=context.createChannelSplitter(2);
+    const earlyMerger=context.createChannelMerger(2);
+    earlySplitter.channelCount=2;
+    earlySplitter.channelCountMode="explicit";
+    earlySplitter.channelInterpretation="discrete";
+    source.connect(earlySplitter);
+
+    // Distinct first-bounce timings make the room audible before the diffuse tail.
+    const reflectionTaps=[
+      {time:.011,gain:.22},{time:.019,gain:.17},{time:.029,gain:.125},
+      {time:.043,gain:.088},{time:.061,gain:.058}
+    ];
+    for(let channel=0;channel<2;channel++){
+      for(let index=0;index<reflectionTaps.length;index++){
+        const tap=reflectionTaps[index];
+        const delay=context.createDelay(.12);
+        delay.delayTime.value=tap.time+(channel===0?0:.0021+(index*.00035));
+        const tone=context.createBiquadFilter();
+        tone.type="lowpass";
+        tone.frequency.value=7200-index*420;
+        tone.Q.value=.707;
+        const level=context.createGain();
+        level.gain.value=tap.gain*(channel===0?1:.96);
+        earlySplitter.connect(delay,channel,0);
+        delay.connect(tone);
+        tone.connect(level);
+        level.connect(earlyMerger,0,channel);
+      }
+    }
+    earlyMerger.connect(wetOutput);
+
     const send=context.createGain();
-    send.gain.value=.72;
+    send.gain.value=.92;
     const preDelay=context.createDelay(.12);
-    preDelay.delayTime.value=.028;
+    preDelay.delayTime.value=.026;
     const splitter=context.createChannelSplitter(2);
     splitter.channelCount=2;
     splitter.channelCountMode="explicit";
@@ -1345,9 +1377,8 @@ button:focus-visible{
     const merger=context.createChannelMerger(2);
     const highpass=context.createBiquadFilter();
     highpass.type="highpass";
-    highpass.frequency.value=180;
+    highpass.frequency.value=150;
     highpass.Q.value=.707;
-
     source.connect(send);
     send.connect(preDelay);
     preDelay.connect(splitter);
@@ -1367,50 +1398,74 @@ button:focus-visible{
       allpassChains.push(chain);
     }
 
-    // Freeverb's staggered delay tunings create a dense, stereo-decorrelated tail.
-    const combTunings=[
-      [1557,1617,1491,1422],
-      [1277+23,1356+23,1188+23,1116+23]
-    ];
-    const roomFeedback=.91;
-    const dampingFrequency=3600;
+    // Eight staggered delay lines per side create a dense, stereo-decorrelated tail.
+    const combTunings=[1557,1617,1491,1422,1277,1356,1188,1116];
+    const roomFeedback=.925;
+    const dampingFrequency=4300;
     for(let channel=0;channel<2;channel++){
-      for(let index=0;index<combTunings[channel].length;index++){
+      for(let index=0;index<combTunings.length;index++){
         const delay=context.createDelay(1);
-        delay.delayTime.value=combTunings[channel][index]/44100;
+        delay.delayTime.value=(combTunings[index]+(channel===0?0:23))/44100;
         const damping=context.createBiquadFilter();
         damping.type="lowpass";
         damping.frequency.value=dampingFrequency;
         damping.Q.value=.707;
         const feedback=context.createGain();
         feedback.gain.value=roomFeedback;
-
-        // Delay -> low-pass -> feedback -> delay forms a stable damped comb.
         delay.connect(damping);
         damping.connect(feedback);
         feedback.connect(delay);
-
         splitter.connect(delay,channel,0);
         delay.connect(allpassChains[channel][0]);
       }
     }
-
     merger.connect(highpass);
     highpass.connect(wetOutput);
-    return {send:send,preDelay:preDelay,splitter:splitter,merger:merger,highpass:highpass};
+    return {send:send,preDelay:preDelay,earlySplitter:earlySplitter,earlyMerger:earlyMerger,splitter:splitter,merger:merger,highpass:highpass};
+  }
+  function connectAtmosReflections(context,spatialBus,spatialMix){
+    // Extra cross-ear reflections reinforce the HRTF virtual-speaker image.
+    // They are deliberately low-level and filtered to avoid harsh combing.
+    spatialBus.connect(spatialMix);
+    const splitter=context.createChannelSplitter(2);
+    const merger=context.createChannelMerger(2);
+    splitter.channelCount=2;
+    splitter.channelCountMode="explicit";
+    splitter.channelInterpretation="discrete";
+    spatialBus.connect(splitter);
+    const taps=[
+      {input:0,output:1,time:.014,gain:.19},
+      {input:1,output:0,time:.019,gain:.17}
+    ];
+    taps.forEach(function(tap){
+      const delay=context.createDelay(.08);
+      delay.delayTime.value=tap.time;
+      const tone=context.createBiquadFilter();
+      tone.type="lowpass";
+      tone.frequency.value=6800;
+      tone.Q.value=.707;
+      const level=context.createGain();
+      level.gain.value=tap.gain;
+      splitter.connect(delay,tap.input,0);
+      delay.connect(tone);
+      tone.connect(level);
+      level.connect(merger,0,tap.output);
+    });
+    merger.connect(spatialMix);
+    return {splitter:splitter,merger:merger};
   }
   function saveAudioSettings(){save("sonora-audio-settings",audioSettings)}
   function applyAudioSettings(){
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
     audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
-    // Keep the direct signal clear while giving the hall network a clearly audible return.
-    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.88:1,now,.18);
-    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.70:0,now,.18);
+    // Stronger but controlled wet/dry blends make both modes clearly perceptible.
+    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.82:1,now,.16);
+    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.92:0,now,.16);
     const spatial=audioSettings.dolbyAtmos;
-    audioGraph.directLeft.gain.setTargetAtTime(spatial?.62:1,now,.12);
-    audioGraph.directRight.gain.setTargetAtTime(spatial?.62:1,now,.12);
-    audioGraph.spatialMix.gain.setTargetAtTime(spatial?.46:0,now,.12);
+    audioGraph.directLeft.gain.setTargetAtTime(spatial?.38:1,now,.14);
+    audioGraph.directRight.gain.setTargetAtTime(spatial?.38:1,now,.14);
+    audioGraph.spatialMix.gain.setTargetAtTime(spatial?.88:0,now,.14);
   }
   function configureHrtfPanner(panner,x){
     // HRTF renders each mono channel as a virtual source around the listener.
@@ -1427,7 +1482,7 @@ button:focus-visible{
       const now=audioContext.currentTime;
       panner.positionX.setValueAtTime(x,now);
       panner.positionY.setValueAtTime(0,now);
-      panner.positionZ.setValueAtTime(-.82,now);
+      panner.positionZ.setValueAtTime(-.85,now);
     }else if(typeof panner.setPosition==="function"){
       panner.setPosition(x,0,-.82);
     }
@@ -1467,8 +1522,8 @@ button:focus-visible{
       // Render the original left and right channels from separate virtual speaker positions.
       // Each PannerNode uses HRTF to create a binaural stereo image for headphone listening.
       const hrtfLeft=audioContext.createPanner(),hrtfRight=audioContext.createPanner();
-      configureHrtfPanner(hrtfLeft,-.55);
-      configureHrtfPanner(hrtfRight,.55);
+      configureHrtfPanner(hrtfLeft,-1.05);
+      configureHrtfPanner(hrtfRight,1.05);
       const spatialBus=audioContext.createGain();
       spatialBus.channelCount=2;spatialBus.channelCountMode="explicit";spatialBus.channelInterpretation="speakers";
       const spatialMix=audioContext.createGain();
@@ -1481,12 +1536,12 @@ button:focus-visible{
       splitter.connect(directRight,1);directRight.connect(merger,0,1);
       splitter.connect(hrtfLeft,0);splitter.connect(hrtfRight,1);
       hrtfLeft.connect(spatialBus);hrtfRight.connect(spatialBus);
-      spatialBus.connect(spatialMix);
+      connectAtmosReflections(audioContext,spatialBus,spatialMix);
       merger.connect(stereoSum);spatialMix.connect(stereoSum);
 
       const dry=audioContext.createGain(),hallWet=audioContext.createGain(),master=audioContext.createGain();
       const compressor=audioContext.createDynamicsCompressor();
-      compressor.threshold.value=-8;compressor.knee.value=10;compressor.ratio.value=3.5;compressor.attack.value=.006;compressor.release.value=.22;
+      compressor.threshold.value=-10;compressor.knee.value=12;compressor.ratio.value=4;compressor.attack.value=.005;compressor.release.value=.24;
       stereoSum.connect(dry);dry.connect(master);
       connectConcertHallNetwork(audioContext,stereoSum,hallWet);
       hallWet.connect(master);
@@ -2613,7 +2668,12 @@ button:focus-visible{
   audio.addEventListener("loadedmetadata",function(){
     $("#dockDuration").textContent=formatTime(audio.duration);$("#npDuration").textContent=formatTime(audio.duration);
   });
-  audio.addEventListener("play",updatePlayButtons);
+  audio.addEventListener("play",function(){
+    // Rebuild the Web Audio graph when saved effects are enabled after a page reload.
+    const savedEffectsActive=audioSettings.concertHall||audioSettings.dolbyAtmos||audioSettings.bands.some(function(value){return value!==0});
+    if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
+    updatePlayButtons();
+  });
   audio.addEventListener("pause",updatePlayButtons);
   audio.addEventListener("ended",function(){if(state.repeat==="one"){audio.currentTime=0;audio.play();return}nextTrack()});
   audio.addEventListener("error",function(){if(state.current)toast("This stream could not be played. Try another quality or track.")});
