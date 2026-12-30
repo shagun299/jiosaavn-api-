@@ -1600,9 +1600,19 @@ button:focus-visible{
   }
   function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
   function imageOf(value){
-    if(Array.isArray(value)){const found=value.slice().reverse().find(function(x){return x&&x.url});return found?found.url:""}
+    if(Array.isArray(value)){
+      const choices=value.filter(function(item){return item&&(item.url||item.link)}).slice();
+      const dimensions=function(item){
+        const quality=String(item.quality||item.label||"");
+        const match=quality.match(/(\d{2,4})\s*x\s*(\d{2,4})/i);
+        return match?Number(match[1])*Number(match[2]):0;
+      };
+      choices.sort(function(a,b){return dimensions(b)-dimensions(a)});
+      const best=choices[0];
+      return best?(best.url||best.link):"";
+    }
     if(typeof value==="string")return value;
-    return value&&value.url?value.url:"";
+    return value&&typeof value==="object"?(value.url||value.link||""):"";
   }
   function artistOf(value){
     if(typeof value==="string")return value;
@@ -1840,7 +1850,9 @@ button:focus-visible{
       if(originalArtworkCache[id])applyOriginalArtwork(track,originalArtworkCache[id]);
       return;
     }
-    if(!isCompilationArtwork(track.album)&&track.image)return;
+    // Re-check catalogue art for visible rows too: some search responses attach a generic compilation cover.
+    // Keep the queue bounded so artwork validation never floods the API.
+    if(artworkQueue.length>=60&&!isCompilationArtwork(track.album)&&track.image)return;
     artworkJobs.set(id,true);
     artworkQueue.push(track);
     pumpArtworkQueue();
@@ -2878,7 +2890,9 @@ button:focus-visible{
     player.addEventListener("play",function(){
       if(player!==audio)return;
       const savedEffectsActive=audioSettings.concertHall||audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
-      if(savedEffectsActive&&!audioGraph)ensureAudioGraph();updatePlayButtons();
+      if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
+      if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      updatePlayButtons();
     });
     player.addEventListener("pause",function(){if(player===audio)updatePlayButtons()});
     player.addEventListener("ended",function(){
