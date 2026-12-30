@@ -1784,7 +1784,7 @@ button:focus-visible{
     if(!track||!image)return;
     track.image=image;
     trackMap.set(String(track.id),track);
-    $$(".song-cover[data-track-cover]").forEach(function(node){
+    $$("img[data-track-cover]").forEach(function(node){
       if(node.getAttribute("data-track-cover")!==String(track.id))return;
       const previous=node.src;
       node.onerror=function(){node.onerror=null;node.src=previous;node.style.opacity=".3"};
@@ -2182,9 +2182,19 @@ button:focus-visible{
     {id:"romantic",title:"Romantic Hindi",subtitle:"Love songs for every mood",query:"Bollywood romantic hits 2025",fallbacks:["Hindi romantic melody songs","Bollywood love songs","90s Hindi songs"]},
     {id:"party",title:"Party Mix",subtitle:"Dance and celebration favourites",query:"Bollywood dance songs",fallbacks:["Hindi Bollywood party dance songs","Hindi party hits"]}
   ];
+  function discoverCoverTracks(playlist){
+    const selected=[],seen=new Set();
+    (playlist&&playlist.tracks||[]).forEach(function(track){
+      const image=track.image||"";
+      if(image&&!seen.has(image)&&selected.length<4){
+        seen.add(image);selected.push(track);
+      }
+    });
+    return selected;
+  }
   function discoverPlaylistCard(playlist){
-    const covers=playlist.tracks.slice(0,4).map(function(track){
-      return '<img src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">';
+    const covers=discoverCoverTracks(playlist).map(function(track){
+      return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">';
     }).join("");
     return '<button class="discover-playlist-card" data-action="open-discover-playlist" data-id="'+esc(playlist.id)+'"><span class="discover-cover-grid">'+(covers||'<span class="discover-cover-empty">♫</span>')+'</span><span class="discover-playlist-copy"><strong>'+esc(playlist.title)+'</strong><small>'+playlist.tracks.length+' songs · '+esc(playlist.subtitle)+'</small></span><span class="discover-play-icon"><i data-lucide="play"></i></span></button>';
   }
@@ -2193,7 +2203,7 @@ button:focus-visible{
     if(!playlist)return renderDiscover();
     state.discoverCurrentId=id;
     const content=$("#content");
-    const covers=playlist.tracks.slice(0,4).map(function(track){return '<img src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">'}).join("");
+    const covers=discoverCoverTracks(playlist).map(function(track){return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">'}).join("");
     content.innerHTML=
       '<button class="text-button discover-back" data-action="back-to-discover">‹ All playlists</button>'+
       '<div class="discover-playlist-hero"><div class="discover-cover-grid discover-cover-large">'+covers+'</div><div><div class="eyebrow">SONIC BOOM MIX</div><h1 class="page-title">'+esc(playlist.title)+'</h1><p class="page-subtitle">'+esc(playlist.subtitle)+' · '+playlist.tracks.length+' songs</p><button class="primary-btn" data-action="play-discover-playlist" data-id="'+esc(id)+'"><i data-lucide="play"></i> Play all</button></div></div>'+
