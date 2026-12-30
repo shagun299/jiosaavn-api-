@@ -1331,66 +1331,82 @@ button:focus-visible{
   function read(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch(e){return fallback}}
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
 
-  function createConcertImpulse(context){
-    // Exponential T60 decay, a short fade-in and gradual high-frequency damping
-    // follow the impulse-response design approach documented by adelespinasse/reverbGen.
-    const sampleRate=context.sampleRate;
-    const decayTime=2.8;
-    const duration=decayTime*1.5;
-    const length=Math.floor(sampleRate*duration);
-    const impulse=context.createBuffer(2,length,sampleRate);
-    const decayBase=Math.pow(1/1000,1/(decayTime*sampleRate));
-    const fadeInFrames=Math.max(1,Math.floor(sampleRate*.055));
-    const startCutoff=Math.min(15000,sampleRate*.45);
-    const endCutoff=Math.min(2600,sampleRate*.40);
-    const reflections=[
-      {time:.014,gain:.20},{time:.027,gain:.15},{time:.041,gain:.12},
-      {time:.064,gain:.088},{time:.091,gain:.064},{time:.128,gain:.046},
-      {time:.176,gain:.031},{time:.231,gain:.021}
-    ];
-    let seed=0x51f15e;
-    function randomSample(){
-      seed=(seed*1664525+1013904223)>>>0;
-      return (seed/4294967296)*2-1;
-    }
+  function connectConcertHallNetwork(context,source,wetOutput){
+    // Stereo Schroeder/Freeverb topology inspired by mmckegg/freeverb (MIT):
+    // 8 damped feedback comb filters in parallel, followed by 4 all-pass diffusers.
+    const send=context.createGain();
+    send.gain.value=.72;
+    const preDelay=context.createDelay(.12);
+    preDelay.delayTime.value=.028;
+    const splitter=context.createChannelSplitter(2);
+    splitter.channelCount=2;
+    splitter.channelCountMode="explicit";
+    splitter.channelInterpretation="discrete";
+    const merger=context.createChannelMerger(2);
+    const highpass=context.createBiquadFilter();
+    highpass.type="highpass";
+    highpass.frequency.value=180;
+    highpass.Q.value=.707;
+
+    source.connect(send);
+    send.connect(preDelay);
+    preDelay.connect(splitter);
+
+    const allpassFrequencies=[225,556,441,341];
+    const allpassChains=[];
     for(let channel=0;channel<2;channel++){
-      const data=impulse.getChannelData(channel);
-      let decay=1,filtered=0,alpha=0;
-      for(let i=0;i<length;i++){
-        // Update the damping filter periodically to keep generation inexpensive.
-        if((i&255)===0){
-          const time=i/sampleRate;
-          const amount=Math.min(1,time/decayTime);
-          const cutoff=startCutoff+(endCutoff-startCutoff)*amount;
-          alpha=1-Math.exp(-2*Math.PI*cutoff/sampleRate);
-        }
-        const raw=randomSample()*decay;
-        filtered+=alpha*(raw-filtered);
-        const fade=Math.min(1,i/fadeInFrames);
-        data[i]=filtered*.48*fade;
-        decay*=decayBase;
-      }
-      // Add quiet, slightly offset early reflections to give the tail a room-like shape.
-      for(let tap=0;tap<reflections.length;tap++){
-        const reflection=reflections[tap];
-        const offset=channel===0?0:.0027;
-        const position=Math.floor((reflection.time+offset)*sampleRate);
-        if(position<length){
-          const sideGain=channel===0?1:.94;
-          data[position]+=reflection.gain*sideGain*Math.pow(decayBase,position);
-        }
+      const chain=allpassFrequencies.map(function(frequency){
+        const filter=context.createBiquadFilter();
+        filter.type="allpass";
+        filter.frequency.value=frequency;
+        filter.Q.value=.707;
+        return filter;
+      });
+      for(let index=0;index<chain.length-1;index++)chain[index].connect(chain[index+1]);
+      chain[chain.length-1].connect(merger,0,channel);
+      allpassChains.push(chain);
+    }
+
+    // Freeverb's staggered delay tunings create a dense, stereo-decorrelated tail.
+    const combTunings=[
+      [1557,1617,1491,1422],
+      [1277+23,1356+23,1188+23,1116+23]
+    ];
+    const roomFeedback=.91;
+    const dampingFrequency=3600;
+    for(let channel=0;channel<2;channel++){
+      for(let index=0;index<combTunings[channel].length;index++){
+        const delay=context.createDelay(1);
+        delay.delayTime.value=combTunings[channel][index]/44100;
+        const damping=context.createBiquadFilter();
+        damping.type="lowpass";
+        damping.frequency.value=dampingFrequency;
+        damping.Q.value=.707;
+        const feedback=context.createGain();
+        feedback.gain.value=roomFeedback;
+
+        // Delay -> low-pass -> feedback -> delay forms a stable damped comb.
+        delay.connect(damping);
+        damping.connect(feedback);
+        feedback.connect(delay);
+
+        splitter.connect(delay,channel,0);
+        delay.connect(allpassChains[channel][0]);
       }
     }
-    return impulse;
+
+    merger.connect(highpass);
+    highpass.connect(wetOutput);
+    return {send:send,preDelay:preDelay,splitter:splitter,merger:merger,highpass:highpass};
   }
   function saveAudioSettings(){save("sonora-audio-settings",audioSettings)}
   function applyAudioSettings(){
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
     audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
-    // Keep the original signal present while raising the diffuse hall tail to an audible level.
-    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.78:1,now,.14);
-    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.42:0,now,.14);
+    // Keep the direct signal clear while giving the hall network a clearly audible return.
+    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.88:1,now,.18);
+    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.70:0,now,.18);
     const spatial=audioSettings.dolbyAtmos;
     audioGraph.directLeft.gain.setTargetAtTime(spatial?.62:1,now,.12);
     audioGraph.directRight.gain.setTargetAtTime(spatial?.62:1,now,.12);
@@ -1468,12 +1484,12 @@ button:focus-visible{
       spatialBus.connect(spatialMix);
       merger.connect(stereoSum);spatialMix.connect(stereoSum);
 
-      const dry=audioContext.createGain(),convolver=audioContext.createConvolver(),hallWet=audioContext.createGain(),master=audioContext.createGain();
-      convolver.normalize=true;convolver.buffer=createConcertImpulse(audioContext);
+      const dry=audioContext.createGain(),hallWet=audioContext.createGain(),master=audioContext.createGain();
       const compressor=audioContext.createDynamicsCompressor();
-      compressor.threshold.value=-7;compressor.knee.value=10;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.18;
+      compressor.threshold.value=-8;compressor.knee.value=10;compressor.ratio.value=3.5;compressor.attack.value=.006;compressor.release.value=.22;
       stereoSum.connect(dry);dry.connect(master);
-      stereoSum.connect(convolver);convolver.connect(hallWet);hallWet.connect(master);
+      connectConcertHallNetwork(audioContext,stereoSum,hallWet);
+      hallWet.connect(master);
       master.gain.value=.9;master.connect(compressor);compressor.connect(audioContext.destination);
 
       audioGraph={dry:dry,hallWet:hallWet,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
