@@ -63,6 +63,6 @@ Open the local server root to use Sonic Boom. The API documentation for the loca
 
 The JioSaavn API in this repository and the external Worker API are unofficial. Stream playback depends on the upstream service, returned stream URLs, network availability, and browser compatibility.
 
-This release does not save JioSaavn streams as offline downloads. The upstream lyrics endpoint has been removed, so synced/static lyrics are not presented as a working feature. Crossfade, equalizer processing, and true audio-reactive visual analysis are not implemented; the visualizer shown in the player is an ambient animation, not beat detection.
+This release does not save JioSaavn streams as offline downloads. The upstream lyrics endpoint has been removed, so synced/static lyrics are not presented as a working feature. The browser player now includes a 10-band equalizer with presets, a generated Concert Hall reverb mode, and an Atmos-style stereo-widening mode. The Dolby Atmos control is a browser-side spatial simulation, not Dolby-certified Atmos decoding; true Atmos playback requires compatible Atmos-encoded content and hardware. The visualizer remains an ambient animation, not beat detection.
 
 Do not use this unofficial integration to bypass provider restrictions or licensing requirements.
