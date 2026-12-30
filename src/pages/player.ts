@@ -2685,7 +2685,7 @@ button:focus-visible{
       const playlist=state.discoverPlaylists[id];if(playlist&&playlist.tracks.length)playTrack(playlist.tracks[0],playlist.tracks);
     }else if(action==="back-to-discover"){
       renderDiscover();
-    }    }else if(action==="open-queue")openQueue();
+    }else if(action==="open-queue")openQueue();
     else if(action==="close-queue")closeQueue();
     else if(action==="clear-queue"){state.queue=[];state.queueIndex=-1;renderQueue();toast("Queue cleared")}
     else if(action==="new-playlist"){$("#playlistModal").classList.add("open");$("#playlistModal").setAttribute("aria-hidden","false");}
