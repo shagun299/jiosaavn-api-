@@ -1325,15 +1325,19 @@ button:focus-visible{
   let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0;
   let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],audioGraph=null,audioGraphFailed=false;
   let crossfadeInProgress=false,crossfadeRequest=0,crossfadeTickTimer=0;
-  let audioResumePromise=null;
-  function resumeAudioContext(){
+  let audioResumePromise=null,audioResumeRetryAfter=0;
+  function resumeAudioContext(force){
     if(!audioContext||audioContext.state==="running")return Promise.resolve(true);
     if(audioContext.state==="closed")return Promise.resolve(false);
+    if(force)audioResumeRetryAfter=0;
+    if(Date.now()<audioResumeRetryAfter)return Promise.resolve(false);
     if(audioResumePromise)return audioResumePromise;
     audioResumePromise=audioContext.resume().then(function(){
+      audioResumeRetryAfter=0;
       return audioContext&&audioContext.state==="running";
     }).catch(function(error){
-      console.warn("AudioContext resume was blocked; playback will retry on the next user action.",error);
+      audioResumeRetryAfter=Date.now()+1800;
+      console.warn("AudioContext resume was blocked; playback will retry after another user action.",error);
       return false;
     }).finally(function(){audioResumePromise=null});
     return audioResumePromise;
@@ -2758,7 +2762,7 @@ button:focus-visible{
       const next=!audioSettings.concertHall;
       if(next&&!ensureAudioGraph()){audioSettings.concertHall=false;saveAudioSettings();updateAudioEffectsUI();return}
       audioSettings.concertHall=next;
-      resumeAudioContext();
+      resumeAudioContext(true);
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
       toast(audioSettings.concertHall?"Concert Hall on":"Concert Hall off");
     }else if(action==="toggle-dolby-atmos"){
@@ -2921,7 +2925,7 @@ button:focus-visible{
       if(player!==audio)return;
       const savedEffectsActive=audioSettings.concertHall||audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
-      resumeAudioContext();
+      resumeAudioContext(true);
       updatePlayButtons();
     });
     player.addEventListener("pause",function(){if(player===audio)updatePlayButtons()});
