@@ -1119,6 +1119,68 @@ button:focus-visible{
 @media(prefers-reduced-motion:reduce){.control-btn,.range.wave-seek,.discover-playlist-card{transition:none!important}.control-btn.mode-active,.is-playing .range.wave-seek::-webkit-slider-thumb,.is-playing .range.wave-seek::-moz-range-thumb{animation:none!important}}
 
 </style>
+<style id="sonic-boom-premium-timeline">
+/* Premium animated seek timeline */
+#nowPlaying .np-timeline-card{
+  margin-top:30px;padding:15px 17px 13px;border:1px solid var(--line);border-radius:17px;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 91%,var(--accent) 9%),color-mix(in srgb,var(--panel2) 94%,transparent));
+  box-shadow:0 14px 34px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.08);
+  position:relative;overflow:visible
+}
+#nowPlaying .np-timeline-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 1px 5px}
+#nowPlaying .np-timeline-head>span:first-child{font-size:9px;font-weight:800;letter-spacing:1.65px;color:var(--muted)}
+#nowPlaying .np-timeline-hint{font-size:8px;font-weight:700;letter-spacing:1.05px;color:var(--soft);white-space:nowrap}
+#nowPlaying .np-progress{display:flex;align-items:center;gap:12px;width:100%;margin:0}
+#nowPlaying .np-progress>span{min-width:31px;text-align:center;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline-control{position:relative!important;display:flex!important;align-items:center;flex:1 1 auto!important;min-width:0!important;height:45px!important;isolation:isolate;overflow:visible}
+.timeline-wave{position:absolute!important;inset:0!important;z-index:0;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:2px!important;padding:0 2px!important;overflow:hidden;pointer-events:none}
+.timeline-wave i{display:block;flex:1 1 0;min-width:1px;max-width:4px;height:var(--bar-height);border-radius:999px;background:color-mix(in srgb,var(--muted) 42%,transparent);opacity:.55;transform:scaleY(.58);transform-origin:center;transition:background .24s,opacity .24s,filter .24s}
+.timeline-wave i.is-played{background:linear-gradient(180deg,#ffc978 0%,#ff9dba 32%,#ad8bff 69%,#69dfff 100%);opacity:.98;filter:drop-shadow(0 0 2px rgba(173,139,255,.22))}
+.timeline-wave i.is-head{filter:drop-shadow(0 0 7px rgba(173,139,255,.72));transform:scaleY(1.08)}
+.timeline-wave.playing i{animation:sonic-timeline-breathe var(--bar-speed,.8s) ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-29ms)}
+.timeline-wave.playing i.is-played{filter:drop-shadow(0 0 4px rgba(173,139,255,.34))}
+.timeline-control:after{content:"";position:absolute;z-index:2;top:5px;bottom:5px;left:var(--hover-x,0%);width:1px;background:rgba(255,255,255,.62);box-shadow:0 0 8px rgba(177,138,255,.55);opacity:0;pointer-events:none}
+.timeline-control.is-hovering:after{opacity:.9}
+.wave-seek{position:absolute!important;inset:0!important;z-index:3;width:100%!important;height:100%!important;margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;border-radius:0!important;cursor:pointer;opacity:1!important;touch-action:pan-y}
+.wave-seek::-webkit-slider-runnable-track{height:45px;background:transparent}
+.wave-seek::-moz-range-track{height:45px;background:transparent}
+.wave-seek::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:23px;margin-top:11px;border:2px solid var(--bg);border-radius:999px;background:var(--text);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent),0 0 15px color-mix(in srgb,var(--accent) 70%,transparent);transition:transform .16s,box-shadow .16s}
+.wave-seek::-moz-range-thumb{width:9px;height:23px;border:2px solid var(--bg);border-radius:999px;background:var(--text);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent),0 0 15px color-mix(in srgb,var(--accent) 70%,transparent)}
+.timeline-control.is-hovering .wave-seek::-webkit-slider-thumb{transform:scale(1.13)}
+.timeline-tooltip{position:absolute;z-index:5;left:var(--hover-x,0%);top:-2px;transform:translate(-50%,-100%);padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--text);color:var(--bg);font-size:9px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 5px 18px rgba(0,0,0,.2);opacity:0;visibility:hidden;pointer-events:none;white-space:nowrap;transition:opacity .12s}
+.timeline-control.is-hovering .timeline-tooltip{opacity:1;visibility:visible}
+#playerDock .timeline-control{height:28px!important}
+#playerDock .timeline-wave{gap:1px!important}
+#playerDock .timeline-wave i{max-width:3px}
+#playerDock .wave-seek::-webkit-slider-runnable-track{height:28px}
+#playerDock .wave-seek::-moz-range-track{height:28px}
+#playerDock .wave-seek::-webkit-slider-thumb{width:7px;height:17px;margin-top:5.5px}
+#playerDock .wave-seek::-moz-range-thumb{width:7px;height:17px}
+#playerDock .timeline-tooltip{top:-1px}
+@keyframes sonic-timeline-breathe{0%{transform:scaleY(.45);opacity:.62}100%{transform:scaleY(1.04);opacity:1}}
+@media(max-width:900px){
+  #nowPlaying .np-timeline-card{margin-top:25px;padding:13px 13px 11px}
+  #nowPlaying .np-progress{gap:8px}
+  #nowPlaying .np-timeline-hint{font-size:7px;letter-spacing:.7px}
+  .timeline-control{height:40px!important}
+  .wave-seek::-webkit-slider-runnable-track,.wave-seek::-moz-range-track{height:40px}
+}
+@media(max-width:600px){
+  #nowPlaying .np-timeline-card{margin-top:22px;padding:12px 10px 10px;border-radius:14px}
+  #nowPlaying .np-timeline-head>span:first-child{font-size:8px}
+  #nowPlaying .np-timeline-hint{font-size:7px}
+  #nowPlaying .np-progress>span{min-width:28px;font-size:9px}
+  .timeline-wave{gap:1px!important}
+  .timeline-tooltip{display:none}
+}
+@media(hover:none){.timeline-tooltip{display:none!important}.timeline-control:after{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .timeline-wave.playing i{animation:none!important;transform:none!important}
+  .timeline-wave i,.wave-seek::-webkit-slider-thumb{transition:none!important}
+}
+[data-theme="light"] .timeline-wave i{background:rgba(30,25,42,.20)}
+[data-theme="light"] .timeline-wave i.is-played{filter:drop-shadow(0 0 2px rgba(118,88,213,.18))}
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -1208,7 +1270,7 @@ button:focus-visible{
         <div class="np-album" id="npAlbum"></div>
         
         <div class="np-controls">
-          <div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div>
+          <div class="np-timeline-card"><div class="np-timeline-head"><span data-i18n="trackTimeline">TRACK TIMELINE</span><span class="np-timeline-hint" data-i18n="seekHint">DRAG TO SEEK</span></div><div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div></div>
           <div class="np-control-row"><button class="control-btn" data-action="shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play"><i data-lucide="play"></i></button><button class="control-btn" data-action="next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat"><i data-lucide="repeat"></i></button></div>
         </div>
         <div class="np-bottom-tools"><button class="tiny-btn" data-action="toggle-current-like"><i data-lucide="heart"></i><span>Like</span></button><button class="tiny-btn" data-action="open-equalizer" title="Equalizer"><i data-lucide="sliders-horizontal"></i><span>Equalizer</span></button><select id="qualitySelect" class="quality-select" aria-label="Streaming quality"><option>Auto quality</option></select><select id="speedSelect" class="quality-select" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><select id="sleepSelect" class="quality-select" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><select id="crossfadeSelect" class="quality-select" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Crossfade off</option><option value="3">Crossfade 3s</option><option value="5">Crossfade 5s</option><option value="8">Crossfade 8s</option></select><button class="tiny-btn" data-action="open-queue"><i data-lucide="list-music"></i><span>Queue</span></button></div>
@@ -1297,8 +1359,8 @@ button:focus-visible{
   audioDecks.forEach(function(player){player.crossOrigin="anonymous";player.preload="auto";player.volume=1;});
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Audible early hall reflections and a richer, longer concert-room tail.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"Stronger HRTF virtual speakers and cross-ear reflections for a wider headphone soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect."},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"बड़े हॉल की शुरुआती गूंज और ज्यादा गहरा, लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए मजबूत HRTF वर्चुअल स्पीकर्स और रिफ्लेक्शन्स।",audioModeNote:"Concert Hall ब्राउज़र से तैयार रिवर्ब का उपयोग करता है। Dolby Atmos मोड HRTF बाइनॉरल स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Soundstage",audioSubtitle:"Shape the tone and open up your listening space.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetCustom:"Custom",immersiveModes:"Immersive audio modes",concertHall:"Concert Hall",concertHallDesc:"Audible early hall reflections and a richer, longer concert-room tail.",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"Stronger HRTF virtual speakers and cross-ear reflections for a wider headphone soundstage.",audioModeNote:"Concert Hall uses browser-generated reverb. Dolby Atmos mode uses HRTF binaural spatial simulation, not Dolby-certified Atmos decoding. Headphones give the clearest spatial effect."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और साउंडस्टेज",audioSubtitle:"अपनी पसंद के अनुसार टोन और साउंडस्पेस बदलें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetCustom:"कस्टम",immersiveModes:"इमर्सिव ऑडियो मोड",concertHall:"कॉन्सर्ट हॉल",concertHallDesc:"बड़े हॉल की शुरुआती गूंज और ज्यादा गहरा, लंबा रिवर्ब जोड़ता है।",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए मजबूत HRTF वर्चुअल स्पीकर्स और रिफ्लेक्शन्स।",audioModeNote:"Concert Hall ब्राउज़र से तैयार रिवर्ब का उपयोग करता है। Dolby Atmos मोड HRTF बाइनॉरल स्पेशल सिमुलेशन है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -1714,15 +1776,66 @@ button:focus-visible{
   }
   function formatTime(seconds){const n=Math.floor(Number(seconds)||0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
   function buildTimelineWaves(){
-    $$(".wave-seek").forEach(function(input){input.style.setProperty("--seek-progress","0%");input.setAttribute("aria-valuetext","0 percent played")});
+    $(".wave-seek").forEach(function(input){
+      const control=input.closest(".timeline-control");
+      if(!control)return;
+      let wave=control.querySelector(".timeline-wave");
+      if(!wave){
+        wave=document.createElement("div");
+        wave.className="timeline-wave";
+        wave.setAttribute("aria-hidden","true");
+        const count=input.id==="dockSeek"?42:86;
+        for(let i=0;i<count;i++){
+          const bar=document.createElement("i");
+          const rhythm=Math.abs(Math.sin(i*.39)*.58+Math.sin(i*.127+1.1)*.27+Math.cos(i*.77)*.15);
+          const height=Math.round(7+rhythm*25);
+          bar.style.setProperty("--bar-height",height+"px");
+          bar.style.setProperty("--bar-index",String(i));
+          bar.style.setProperty("--bar-speed",(0.62+(i%7)*.055).toFixed(2)+"s");
+          wave.appendChild(bar);
+        }
+        control.insertBefore(wave,input);
+      }
+      if(!control.querySelector(".timeline-tooltip")){
+        const tooltip=document.createElement("span");
+        tooltip.className="timeline-tooltip";
+        tooltip.setAttribute("aria-hidden","true");
+        tooltip.textContent="0:00";
+        control.appendChild(tooltip);
+      }
+      if(control.dataset.timelineReady!=="true"){
+        control.dataset.timelineReady="true";
+        control.addEventListener("pointermove",function(event){
+          const duration=Number(audio.duration)||0;
+          if(!duration)return;
+          const rect=control.getBoundingClientRect();
+          const ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/Math.max(1,rect.width)));
+          const tooltip=control.querySelector(".timeline-tooltip");
+          if(tooltip)tooltip.textContent=formatTime(duration*ratio);
+          control.style.setProperty("--hover-x",(ratio*100).toFixed(2)+"%");
+          control.classList.add("is-hovering");
+        });
+        control.addEventListener("pointerleave",function(){control.classList.remove("is-hovering")});
+      }
+    });
     updateTimelineWaves();
   }
   function updateTimelineWaves(){
     const duration=Number(audio.duration)||0;
     const progress=duration>0?Math.max(0,Math.min(100,(audio.currentTime/duration)*100)):0;
-    $$(".wave-seek").forEach(function(input){
+    $(".wave-seek").forEach(function(input){
       input.style.setProperty("--seek-progress",progress.toFixed(3)+"%");
       input.setAttribute("aria-valuetext",Math.round(progress)+" percent played");
+      const wave=input.closest(".timeline-control")&&input.closest(".timeline-control").querySelector(".timeline-wave");
+      if(wave){
+        const bars=Array.from(wave.children);
+        const played=Math.ceil((progress/100)*bars.length);
+        bars.forEach(function(bar,index){
+          bar.classList.toggle("is-played",index<played);
+          bar.classList.toggle("is-head",progress>0&&index===played-1);
+        });
+        wave.classList.toggle("playing",!audio.paused);
+      }
     });
     const dock=$("#playerDock"),now=$("#nowPlaying");
     if(dock)dock.classList.toggle("is-playing",!audio.paused);
