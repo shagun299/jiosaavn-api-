@@ -1058,6 +1058,35 @@ button:focus-visible{
   outline:2px solid var(--text)!important;
   outline-offset:3px;
 }
+
+/* Sonic Boom audio lab */
+.audio-modal{width:min(720px,calc(100vw - 28px));max-height:min(88dvh,780px);overflow:auto;padding:clamp(18px,3vw,26px)}
+.audio-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.audio-modal-head h3{margin-bottom:5px}.audio-modal-head p{margin:0 0 18px}.audio-modal-head .icon-btn{flex:0 0 38px}
+.audio-section-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.audio-section-row .settings-label{margin:0}
+.eq-current{font-size:10px;color:var(--accent);font-weight:800}
+.eq-presets{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0 15px}
+.eq-preset{border:1px solid var(--line);background:var(--bg2);color:var(--muted);padding:8px 11px;border-radius:10px;font-size:10px;font-weight:700}
+.eq-preset.active,.eq-preset:hover{border-color:var(--accent);background:rgba(177,149,255,.14);color:var(--accent)}
+.eq-bands{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:15px 10px 12px;border:1px solid var(--line);background:var(--bg2);border-radius:15px}
+.eq-band{display:flex;min-width:0;flex-direction:column;align-items:center;gap:7px}.eq-band strong{font-size:9px;color:var(--muted);font-weight:800}
+.eq-range{width:25px;height:112px;margin:0;accent-color:var(--accent);cursor:pointer;writing-mode:vertical-lr;direction:rtl;touch-action:pan-x}
+.eq-band-value{min-height:12px;font-size:8px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.audio-effects-title{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--soft);font-weight:800;margin:20px 0 10px}
+.audio-effects-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.audio-effect-card{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:14px;border:1px solid var(--line);background:var(--bg2);border-radius:15px;text-align:left;transition:.18s}
+.audio-effect-card:hover{border-color:rgba(177,149,255,.35);transform:translateY(-1px)}
+.audio-effect-card.active{border-color:var(--accent);background:linear-gradient(145deg,rgba(177,149,255,.16),var(--bg2) 78%);box-shadow:inset 0 0 0 1px rgba(177,149,255,.08)}
+.audio-effect-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.audio-effect-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--panel2);color:var(--accent);font-size:16px}
+.audio-effect-icon svg{width:18px;height:18px}.audio-effect-state{font-size:9px;letter-spacing:1px;font-weight:900;color:var(--soft)}
+.audio-effect-card.active .audio-effect-state{color:var(--accent)}
+.audio-effect-card strong{font:800 13px 'Manrope',sans-serif;color:var(--text)}
+.audio-effect-card small{font-size:10px;line-height:1.45;color:var(--muted)}
+.audio-modal-note{margin:14px 0 0!important;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:10px!important;line-height:1.55!important;color:var(--muted)!important}
+.np-bottom-tools{flex-wrap:wrap;gap:10px}
+@media(max-width:560px){.audio-modal{padding:17px}.eq-bands{grid-template-columns:repeat(5,minmax(0,1fr));row-gap:14px;padding:14px 8px}.eq-range{height:94px}.audio-effects-grid{gap:8px}.audio-effect-card{padding:11px}.audio-effect-card strong{font-size:12px}.audio-effect-card small{font-size:9px}}
+
 </style>
 </head>
 <body data-theme="light">
@@ -1122,7 +1151,7 @@ button:focus-visible{
       <div class="player-dock" id="playerDock" style="display:none">
         <div class="dock-track" data-action="open-player"><img class="dock-cover" id="dockCover" alt=""><div class="dock-copy"><strong id="dockTitle">Nothing playing</strong><span id="dockArtist">Choose a song to begin</span></div><button class="dock-like" id="dockLike" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i></button></div>
         <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
-        <div class="dock-tools"><button class="tiny-btn" data-action="open-queue" title="Queue"><i data-lucide="list-music"></i></button><button class="tiny-btn" data-action="open-player" title="Full player"><i data-lucide="maximize-2"></i></button><i data-lucide="volume-2" style="width:16px;color:var(--muted)"></i><input class="range volume" id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+        <div class="dock-tools"><button class="tiny-btn" data-action="open-queue" title="Queue"><i data-lucide="list-music"></i></button><button class="tiny-btn" data-action="open-equalizer" title="Equalizer" aria-label="Open equalizer"><i data-lucide="sliders-horizontal"></i></button><button class="tiny-btn" data-action="open-player" title="Full player"><i data-lucide="maximize-2"></i></button><i data-lucide="volume-2" style="width:16px;color:var(--muted)"></i><input class="range volume" id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.8"></div>
       </div>
     </section>
   </div>
@@ -1151,7 +1180,7 @@ button:focus-visible{
           <div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div>
           <div class="np-control-row"><button class="control-btn" data-action="shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play"><i data-lucide="play"></i></button><button class="control-btn" data-action="next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat"><i data-lucide="repeat"></i></button></div>
         </div>
-        <div class="np-bottom-tools"><button class="tiny-btn" data-action="toggle-current-like"><i data-lucide="heart"></i><span>Like</span></button><select id="qualitySelect" class="quality-select" aria-label="Streaming quality"><option>Auto quality</option></select><select id="speedSelect" class="quality-select" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><select id="sleepSelect" class="quality-select" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button class="tiny-btn" data-action="open-queue"><i data-lucide="list-music"></i><span>Queue</span></button></div>
+        <div class="np-bottom-tools"><button class="tiny-btn" data-action="toggle-current-like"><i data-lucide="heart"></i><span>Like</span></button><button class="tiny-btn" data-action="open-equalizer" title="Equalizer"><i data-lucide="sliders-horizontal"></i><span>Equalizer</span></button><select id="qualitySelect" class="quality-select" aria-label="Streaming quality"><option>Auto quality</option></select><select id="speedSelect" class="quality-select" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><select id="sleepSelect" class="quality-select" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><button class="tiny-btn" data-action="open-queue"><i data-lucide="list-music"></i><span>Queue</span></button></div>
       </div>
     </div>
   </section>
@@ -1188,9 +1217,41 @@ button:focus-visible{
       <div class="modal-actions"><button class="primary-btn" data-action="close-settings">Done</button></div>
     </div>
   </div>
+
+  <div class="modal-backdrop" id="equalizerModal" aria-hidden="true">
+    <div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="equalizerTitle">
+      <div class="audio-modal-head"><div><h3 id="equalizerTitle">Equalizer &amp; Soundstage</h3><p>Shape the tone and open up your listening space.</p></div><button class="icon-btn" data-action="close-equalizer" aria-label="Close equalizer"><i data-lucide="x"></i></button></div>
+      <div class="audio-section-row"><div class="settings-label">Equalizer presets</div><span class="eq-current" id="eqPresetName">Flat</span></div>
+      <div class="eq-presets">
+        <button class="eq-preset" data-action="eq-preset" data-preset="Flat" aria-pressed="true">Flat</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Bass Boost" aria-pressed="false">Bass Boost</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Vocal" aria-pressed="false">Vocal</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Treble Boost" aria-pressed="false">Treble Boost</button>
+      </div>
+      <div class="eq-bands" aria-label="10-band equalizer">
+        <label class="eq-band"><strong>31 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="0" aria-label="31 hertz"><span class="eq-band-value" id="eqValue0">0 dB</span></label>
+        <label class="eq-band"><strong>62 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="1" aria-label="62 hertz"><span class="eq-band-value" id="eqValue1">0 dB</span></label>
+        <label class="eq-band"><strong>125 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="2" aria-label="125 hertz"><span class="eq-band-value" id="eqValue2">0 dB</span></label>
+        <label class="eq-band"><strong>250 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="3" aria-label="250 hertz"><span class="eq-band-value" id="eqValue3">0 dB</span></label>
+        <label class="eq-band"><strong>500 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="4" aria-label="500 hertz"><span class="eq-band-value" id="eqValue4">0 dB</span></label>
+        <label class="eq-band"><strong>1 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="5" aria-label="1 kilohertz"><span class="eq-band-value" id="eqValue5">0 dB</span></label>
+        <label class="eq-band"><strong>2 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="6" aria-label="2 kilohertz"><span class="eq-band-value" id="eqValue6">0 dB</span></label>
+        <label class="eq-band"><strong>4 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="7" aria-label="4 kilohertz"><span class="eq-band-value" id="eqValue7">0 dB</span></label>
+        <label class="eq-band"><strong>8 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="8" aria-label="8 kilohertz"><span class="eq-band-value" id="eqValue8">0 dB</span></label>
+        <label class="eq-band"><strong>16 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="9" aria-label="16 kilohertz"><span class="eq-band-value" id="eqValue9">0 dB</span></label>
+      </div>
+      <div class="audio-effects-title">Immersive audio modes</div>
+      <div class="audio-effects-grid">
+        <button class="audio-effect-card" id="concertHallToggle" data-action="toggle-concert-hall" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="disc"></i></span><span class="audio-effect-state" id="concertHallState">OFF</span></span><strong>Concert Hall</strong><small>Adds spacious hall reverb and a longer, room-like tail to your music.</small></button>
+        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong>Dolby Atmos</strong><small>Atmos-style stereo widening for a more open, immersive soundstage.</small></button>
+      </div>
+      <p class="audio-modal-note">Concert Hall uses browser-generated reverb. The Dolby Atmos switch is a stereo spatial simulation, not Dolby-certified Atmos decoding. True Atmos playback requires an Atmos-encoded source and a compatible playback chain.</p>
+    </div>
+  </div>
+
   <div class="status-toast" id="toast" role="status" aria-live="polite"></div>
   <input id="profileAvatarInput" type="file" accept="image/*" hidden aria-label="Choose profile photo">
-  <audio id="audioPlayer" preload="metadata"></audio>
+  <audio id="audioPlayer" preload="metadata" crossorigin="anonymous"></audio>
   <script>
 
 (function(){
@@ -1198,6 +1259,7 @@ button:focus-visible{
   const $=(selector,root)=> (root||document).querySelector(selector);
   const $$=(selector,root)=>Array.from((root||document).querySelectorAll(selector));
   const audio=$("#audioPlayer");
+  audio.crossOrigin="anonymous";
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way"},
@@ -1211,12 +1273,21 @@ button:focus-visible{
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
     shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null
   };
+  const EQ_FREQUENCIES=[31,62,125,250,500,1000,2000,4000,8000,16000];
+  const storedAudioSettings=read("sonora-audio-settings",{});
+  const audioSettings={
+    bands:EQ_FREQUENCIES.map(function(_,index){const value=storedAudioSettings&&storedAudioSettings.bands&&storedAudioSettings.bands[index];return Math.max(-12,Math.min(12,Math.round(Number(value)||0)))}),
+    concertHall:!!(storedAudioSettings&&storedAudioSettings.concertHall),
+    dolbyAtmos:!!(storedAudioSettings&&storedAudioSettings.dolbyAtmos),
+    preset:storedAudioSettings&&storedAudioSettings.preset||"Flat"
+  };
   const trackMap=new Map();
   const originalArtworkCache=read("sonora-original-artwork",{});
   const artworkJobs=new Map();
   const artworkQueue=[];
   let artworkActive=0;
   let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0;
+  let audioContext=null,mediaSource=null,audioFilters=[],audioGraph=null,audioGraphFailed=false;
 
   const iconPaths={
     "audio-lines":'<path d="M2 10v4M6 7v10M10 4v16M14 8v8M18 5v14M22 10v4"/>',
@@ -1259,6 +1330,111 @@ button:focus-visible{
   }
   function read(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch(e){return fallback}}
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
+
+  function createConcertImpulse(context){
+    const sampleRate=context.sampleRate,duration=2.7,length=Math.floor(sampleRate*duration);
+    const impulse=context.createBuffer(2,length,sampleRate);
+    const reflections=[{time:.019,gain:.34},{time:.033,gain:.25},{time:.052,gain:.18},{time:.081,gain:.12},{time:.117,gain:.08}];
+    for(let channel=0;channel<2;channel++){
+      const data=impulse.getChannelData(channel);
+      for(let i=0;i<length;i++){
+        const progress=i/length,decay=Math.pow(1-progress,3.8);
+        data[i]=(Math.random()*2-1)*decay*.34;
+        for(let tap=0;tap<reflections.length;tap++){
+          const reflection=reflections[tap],position=Math.floor((reflection.time+channel*.003)*sampleRate);
+          if(i===position)data[i]+=reflection.gain*(channel===0?1:.92);
+        }
+      }
+    }
+    return impulse;
+  }
+  function saveAudioSettings(){save("sonora-audio-settings",audioSettings)}
+  function applyAudioSettings(){
+    if(!audioGraph||!audioContext)return;
+    const now=audioContext.currentTime;
+    audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
+    audioGraph.dry.gain.setTargetAtTime(audioSettings.concertHall?.82:1,now,.08);
+    audioGraph.hallWet.gain.setTargetAtTime(audioSettings.concertHall?.25:0,now,.08);
+    const spatial=audioSettings.dolbyAtmos;
+    audioGraph.directLeft.gain.setTargetAtTime(spatial?.94:1,now,.08);
+    audioGraph.directRight.gain.setTargetAtTime(spatial?.94:1,now,.08);
+    audioGraph.crossLeft.gain.setTargetAtTime(spatial?.13:0,now,.08);
+    audioGraph.crossRight.gain.setTargetAtTime(spatial?.13:0,now,.08);
+  }
+  function ensureAudioGraph(){
+    if(audioGraph){
+      if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      return true;
+    }
+    if(audioGraphFailed)return false;
+    const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextConstructor){audioGraphFailed=true;toast("Audio effects are not supported in this browser.");return false}
+    try{
+      audioContext=new AudioContextConstructor();
+      mediaSource=audioContext.createMediaElementSource(audio);
+      let previous=mediaSource;
+      audioFilters=EQ_FREQUENCIES.map(function(frequency){
+        const filter=audioContext.createBiquadFilter();
+        filter.type="peaking";filter.frequency.value=frequency;filter.Q.value=1;
+        previous.connect(filter);previous=filter;return filter;
+      });
+      const splitter=audioContext.createChannelSplitter(2);
+      splitter.channelCount=2;splitter.channelCountMode="explicit";splitter.channelInterpretation="speakers";
+      const merger=audioContext.createChannelMerger(2);
+      const directLeft=audioContext.createGain(),directRight=audioContext.createGain();
+      const crossLeft=audioContext.createGain(),crossRight=audioContext.createGain();
+      const delayLeft=audioContext.createDelay(.05),delayRight=audioContext.createDelay(.05);
+      delayLeft.delayTime.value=.012;delayRight.delayTime.value=.017;
+      previous.connect(splitter);
+      splitter.connect(directLeft,0);directLeft.connect(merger,0,0);
+      splitter.connect(directRight,1);directRight.connect(merger,0,1);
+      splitter.connect(delayLeft,0);delayLeft.connect(crossLeft);crossLeft.connect(merger,0,1);
+      splitter.connect(delayRight,1);delayRight.connect(crossRight);crossRight.connect(merger,0,0);
+      const dry=audioContext.createGain(),convolver=audioContext.createConvolver(),hallWet=audioContext.createGain(),master=audioContext.createGain();
+      convolver.normalize=true;convolver.buffer=createConcertImpulse(audioContext);
+      const compressor=audioContext.createDynamicsCompressor();
+      compressor.threshold.value=-7;compressor.knee.value=10;compressor.ratio.value=4;compressor.attack.value=.004;compressor.release.value=.18;
+      merger.connect(dry);dry.connect(master);
+      merger.connect(convolver);convolver.connect(hallWet);hallWet.connect(master);
+      master.gain.value=.9;master.connect(compressor);compressor.connect(audioContext.destination);
+      audioGraph={dry:dry,hallWet:hallWet,directLeft:directLeft,directRight:directRight,crossLeft:crossLeft,crossRight:crossRight};
+      applyAudioSettings();
+      if(audioContext.state==="suspended")audioContext.resume().catch(function(){});
+      return true;
+    }catch(error){
+      audioGraphFailed=true;toast("Audio effects could not start in this browser.");return false;
+    }
+  }
+  function updateAudioEffectsUI(){
+    const modal=$("#equalizerModal");if(!modal)return;
+    $("[data-eq-band]",modal).forEach(function(input){
+      const index=Number(input.dataset.eqBand),value=audioSettings.bands[index]||0;
+      input.value=String(value);
+      const label=$("#eqValue"+index,modal);if(label)label.textContent=(value>0?"+":"")+value+" dB";
+    });
+    $("#eqPresetName",modal).textContent=audioSettings.preset;
+    $(".eq-preset",modal).forEach(function(button){
+      const active=button.dataset.preset===audioSettings.preset;
+      button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+    });
+    const hall=$("#concertHallToggle",modal),atmos=$("#dolbyAtmosToggle",modal);
+    hall.classList.toggle("active",audioSettings.concertHall);hall.setAttribute("aria-pressed",String(audioSettings.concertHall));
+    $("#concertHallState",modal).textContent=audioSettings.concertHall?"ON":"OFF";
+    atmos.classList.toggle("active",audioSettings.dolbyAtmos);atmos.setAttribute("aria-pressed",String(audioSettings.dolbyAtmos));
+    $("#dolbyAtmosState",modal).textContent=audioSettings.dolbyAtmos?"ON":"OFF";
+  }
+  function setEqualizerPreset(name){
+    const presets={
+      "Flat":[0,0,0,0,0,0,0,0,0,0],
+      "Bass Boost":[5,5,4,2,0,0,-1,-1,0,1],
+      "Vocal":[-2,-1,0,3,4,3,1,0,-1,-1],
+      "Treble Boost":[-2,-1,0,0,1,2,3,4,5,5]
+    };
+    if(!presets[name])return;
+    audioSettings.bands=presets[name].slice();audioSettings.preset=name;
+    if(!audioGraph)ensureAudioGraph();
+    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();toast(name+" preset applied");
+  }
   function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
   function imageOf(value){
     if(Array.isArray(value)){const found=value.slice().reverse().find(function(x){return x&&x.url});return found?found.url:""}
@@ -2173,6 +2349,20 @@ button:focus-visible{
     }
     else if(action==="load-more-songs")loadMoreSearchSongs();
     else if(action==="retry-search")performSearch(state.query,state.searchType);
+    else if(action==="open-equalizer"){
+      ensureAudioGraph();updateAudioEffectsUI();
+      $("#equalizerModal").classList.add("open");$("#equalizerModal").setAttribute("aria-hidden","false");
+    }else if(action==="close-equalizer"){
+      $("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");
+    }else if(action==="toggle-concert-hall"){
+      const ready=ensureAudioGraph();audioSettings.concertHall=!audioSettings.concertHall;
+      saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
+      toast(ready?(audioSettings.concertHall?"Concert Hall on":"Concert Hall off"):"Audio effects are unavailable in this browser.");
+    }else if(action==="toggle-dolby-atmos"){
+      const ready=ensureAudioGraph();audioSettings.dolbyAtmos=!audioSettings.dolbyAtmos;
+      saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
+      toast(ready?(audioSettings.dolbyAtmos?"Dolby Atmos spatial mode on":"Dolby Atmos spatial mode off"):"Audio effects are unavailable in this browser.");
+    }else if(action==="eq-preset")setEqualizerPreset(node&&node.dataset?node.dataset.preset:"");
     else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
     else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
@@ -2250,6 +2440,7 @@ button:focus-visible{
     if(event.target===$("#queueBackdrop"))closeQueue();
     if(event.target===$("#playlistModal")){$("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");}
     if(event.target===$("#settingsModal")){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
+    if(event.target===$("#equalizerModal")){$("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");}
   });
   $("#globalSearch").addEventListener("input",function(){
     const query=this.value.trim();clearTimeout(searchTimer);
@@ -2265,6 +2456,15 @@ button:focus-visible{
   $("#languageToggle").addEventListener("click",function(){routeAction("toggle-language",this)});
   $("#themeToggle").addEventListener("click",function(){setTheme(state.theme==="dark"?"light":"dark")});
   $("#settingsButton").addEventListener("click",function(){routeAction("open-settings",this)});
+  document.addEventListener("input",function(event){
+    const input=event.target.closest&&event.target.closest("[data-eq-band]");
+    if(!input)return;
+    const index=Number(input.dataset.eqBand);if(index<0||index>=EQ_FREQUENCIES.length)return;
+    audioSettings.bands[index]=Math.max(-12,Math.min(12,Number(input.value)||0));
+    audioSettings.preset="Custom";
+    if(!audioGraph)ensureAudioGraph();
+    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();
+  });
   $("#volumeControl").addEventListener("input",function(event){audio.volume=Number(event.target.value)});
   function seek(input){if(audio.duration){audio.currentTime=(Number(input.value)/1000)*audio.duration;updateTimelineWaves()}}
   $("#dockSeek").addEventListener("input",function(event){seek(event.target)});
@@ -2310,7 +2510,7 @@ button:focus-visible{
     if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();$("#globalSearch").focus()}
     if(event.key==="Escape"){
       $("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");closeQueue();
-      $("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");
+      $("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");$("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");
     }
   });
   buildTimelineWaves();
