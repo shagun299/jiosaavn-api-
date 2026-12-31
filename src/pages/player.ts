@@ -2211,6 +2211,114 @@ button:focus-visible{
 }
 </style>
 
+
+<style id="sonic-boom-profile-song-rows">
+/* Keep the My Profile listening lists compact and aligned on phones. */
+@media(max-width:640px){
+  .profile-section{margin-top:17px!important}
+  .profile-section .section-head{margin-bottom:5px!important}
+  .profile-section .song-list{
+    display:grid!important;
+    gap:0!important;
+    margin-top:4px!important;
+  }
+  .profile-section .song-row{
+    display:grid!important;
+    grid-template-columns:38px minmax(0,1fr) 148px!important;
+    grid-template-areas:none!important;
+    align-items:center!important;
+    column-gap:7px!important;
+    row-gap:0!important;
+    min-height:52px!important;
+    padding:6px 4px!important;
+    margin:0!important;
+    border:0!important;
+    border-bottom:1px solid var(--line)!important;
+    border-radius:7px!important;
+    background:transparent!important;
+    transform:none!important;
+  }
+  .profile-section .song-row:hover{background:var(--fill-2)!important}
+  .profile-section .song-index{display:none!important}
+  .profile-section .song-row .song-cover{
+    grid-area:auto!important;
+    grid-column:1!important;
+    width:38px!important;height:38px!important;flex:0 0 38px!important;
+    border-radius:7px!important;
+  }
+  .profile-section .song-row .song-meta{
+    grid-area:auto!important;
+    grid-column:2!important;
+    min-width:0!important;
+    align-self:center!important;
+  }
+  .profile-section .song-meta strong{
+    display:block!important;
+    font-size:11px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  .profile-section .song-meta span{
+    display:block!important;
+    margin-top:3px!important;
+    font-size:9px!important;
+    line-height:1.2!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  .profile-section .song-row .row-actions{
+    grid-area:auto!important;
+    grid-column:3!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    justify-content:flex-end!important;
+    gap:2px!important;
+    width:148px!important;
+    min-width:148px!important;
+    max-width:148px!important;
+    flex:0 0 148px!important;
+    overflow:visible!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn{
+    display:grid!important;
+    place-items:center!important;
+    width:28px!important;
+    min-width:28px!important;
+    max-width:28px!important;
+    height:34px!important;
+    min-height:34px!important;
+    flex:0 0 28px!important;
+    margin:0!important;
+    padding:0!important;
+    border-radius:8px!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn svg{
+    width:14px!important;height:14px!important;
+  }
+}
+@media(max-width:380px){
+  .profile-section .song-row{
+    grid-template-columns:35px minmax(0,1fr) 142px!important;
+    column-gap:5px!important;
+    padding-left:2px!important;padding-right:2px!important;
+  }
+  .profile-section .song-row .song-cover{
+    width:35px!important;height:35px!important;flex-basis:35px!important;
+  }
+  .profile-section .song-row .row-actions{
+    width:142px!important;min-width:142px!important;max-width:142px!important;flex-basis:142px!important;
+    gap:1px!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn{
+    width:27px!important;min-width:27px!important;max-width:27px!important;flex-basis:27px!important;
+  }
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
