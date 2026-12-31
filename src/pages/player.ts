@@ -3141,6 +3141,28 @@ button:focus-visible{
 }
 </style>
 
+
+<style id="sonic-boom-smooth-live-lyrics">
+.lyrics-content{
+  scroll-behavior:auto!important;
+  overflow-anchor:none;
+  scrollbar-gutter:stable;
+}
+.lyrics-lines{
+  padding-block:clamp(54px,13vh,112px);
+  contain:layout style;
+}
+.lyric-line{
+  contain:layout style;
+  transition:color .24s ease,opacity .24s ease,background .24s ease,border-color .24s ease,transform .24s ease;
+}
+.lyric-line.active{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){
+  .lyrics-content{scroll-behavior:auto!important}
+  .lyric-line{transition:none!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -3358,6 +3380,7 @@ button:focus-visible{
   let lyricsTrackKey="",lyricsTrack=null,lyricsMode="idle",lyricsRecord=null;
   let lyricsLines=[],lyricsPlainLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
   let lyricsRetryAfterAt=0,lyricsLastRequestAt=0,lyricsRequestQueue=Promise.resolve();
+  let lyricsScrollFrame=0,lyricsScrollTarget=null,lyricsScrollLastFrame=0;
 
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again"},
@@ -5110,6 +5133,7 @@ button:focus-visible{
     const cover=$("#lyricsCover"),title=$("#lyricsTitle"),artist=$("#lyricsArtist");
     const status=$("#lyricsStatus"),content=$("#lyricsContent"),retry=$("#lyricsRetry");
     if(!cover||!title||!artist||!status||!content||!retry)return;
+    stopLyricsAutoScroll();
     if(track){
       cover.src=track.image||"";
       title.textContent=track.title||"Unknown track";
@@ -5156,6 +5180,55 @@ const source=$("#lyricsSource");
     if(lyricsMode==="synced")syncLyricsToTime(audio.currentTime||0,true);
     icons();
   }
+  function stopLyricsAutoScroll(){
+    if(lyricsScrollFrame)cancelAnimationFrame(lyricsScrollFrame);
+    lyricsScrollFrame=0;
+    lyricsScrollTarget=null;
+    lyricsScrollLastFrame=0;
+  }
+  function scheduleLyricsAutoScroll(line){
+    const content=$("#lyricsContent");
+    if(!content||!line)return;
+    lyricsScrollTarget=line;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const contentRect=content.getBoundingClientRect();
+      const lineRect=line.getBoundingClientRect();
+      const target=content.scrollTop+lineRect.top-contentRect.top-content.clientTop-content.clientHeight*.42+lineRect.height*.5;
+      content.scrollTop=Math.max(0,Math.min(content.scrollHeight-content.clientHeight,target));
+      stopLyricsAutoScroll();
+      return;
+    }
+    if(lyricsScrollFrame)return;
+    const animate=function(timestamp){
+      lyricsScrollFrame=0;
+      const targetLine=lyricsScrollTarget;
+      const activeContent=$("#lyricsContent");
+      const modal=$("#lyricsModal");
+      if(!targetLine||!activeContent||!targetLine.isConnected||!modal||!modal.classList.contains("open")){
+        stopLyricsAutoScroll();
+        return;
+      }
+      const contentRect=activeContent.getBoundingClientRect();
+      const lineRect=targetLine.getBoundingClientRect();
+      const desired=activeContent.scrollTop+lineRect.top-contentRect.top-activeContent.clientTop-activeContent.clientHeight*.42+lineRect.height*.5;
+      const maxScroll=Math.max(0,activeContent.scrollHeight-activeContent.clientHeight);
+      const clamped=Math.max(0,Math.min(maxScroll,desired));
+      const delta=clamped-activeContent.scrollTop;
+      if(Math.abs(delta)<.65){
+        activeContent.scrollTop=clamped;
+        lyricsScrollTarget=null;
+        lyricsScrollLastFrame=0;
+        return;
+      }
+      const now=Number(timestamp)||0;
+      const elapsed=lyricsScrollLastFrame?Math.max(0,Math.min(50,now-lyricsScrollLastFrame)):16.7;
+      lyricsScrollLastFrame=now;
+      const easing=1-Math.exp(-elapsed/105);
+      activeContent.scrollTop+=delta*easing;
+      lyricsScrollFrame=requestAnimationFrame(animate);
+    };
+    lyricsScrollFrame=requestAnimationFrame(animate);
+  }
   function syncLyricsToTime(seconds,force){
     const modal=$("#lyricsModal");
     if(!modal||!modal.classList.contains("open")||lyricsMode!=="synced"||!lyricsLines.length)return;
@@ -5166,6 +5239,7 @@ const source=$("#lyricsSource");
     }
     if(!force&&active===lyricsActiveIndex)return;
     const content=$("#lyricsContent");
+    if(!content)return;
     if(lyricsActiveIndex>=0){
       const previous=$('[data-lyrics-index="'+lyricsActiveIndex+'"]',content);
       if(previous)previous.classList.remove("active");
@@ -5175,11 +5249,10 @@ const source=$("#lyricsSource");
       const current=$('[data-lyrics-index="'+active+'"]',content);
       if(current){
         current.classList.add("active");
-        if(force||modal.classList.contains("open")){
-          const top=current.offsetTop-content.clientHeight*.43;
-          content.scrollTo({top:Math.max(0,top),behavior:"smooth"});
-        }
+        scheduleLyricsAutoScroll(current);
       }
+    }else{
+      stopLyricsAutoScroll();
     }
   }
   async function loadLyricsForTrack(track,force){
@@ -5246,6 +5319,7 @@ const source=$("#lyricsSource");
   function closeLyrics(){
     const modal=$("#lyricsModal");
     if(!modal)return;
+    stopLyricsAutoScroll();
     modal.classList.remove("open");modal.setAttribute("aria-hidden","true");
     updateLyricsButtonState();
   }
