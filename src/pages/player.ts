@@ -3393,7 +3393,7 @@ button:focus-visible{
       const key=artworkText(artist.name);
       const fallback=usableArtistArtwork(artist.fallbackImage);
       const image=usableArtistArtwork(artistArtworkCache[key])||fallback;
-      const initials=artist.name.split(/\\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
+      const initials=artist.name.split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
       return '<button class="entity-card" data-query="'+esc(artist.name)+'"><div class="artist-profile-art" style="--artist-index:'+index+'"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+index+'" data-fallback-src="'+esc(fallback)+'" '+(image?'src="'+esc(image)+'"':'')+' alt="'+esc(artist.name)+' portrait" loading="lazy"></div><strong>'+esc(artist.name)+'</strong><span>Recently played artist</span></button>';
     }).join(""):'<div class="empty-state">Artists you listen to will appear here.</div>';
     const now=state.current?'<div class="profile-now-card"><img src="'+esc(state.current.image||"")+'" alt=""><div><strong>'+esc(state.current.title)+'</strong><span>Listening now · '+esc(state.current.artist)+'</span></div></div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
