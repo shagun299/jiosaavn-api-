@@ -2319,6 +2319,148 @@ button:focus-visible{
 }
 </style>
 
+
+<style id="sonic-boom-landscape-profile-fix">
+/* Landscape phones: switch to the mobile shell instead of squeezing desktop columns. */
+@media (orientation:landscape) and (max-width:1100px) and (max-height:600px){
+  .app-shell{grid-template-columns:minmax(0,1fr)!important}
+  .sidebar{display:none!important}
+  .main-column{min-width:0!important;min-height:0!important;width:100%!important}
+  .topbar{
+    height:56px!important;flex:0 0 56px!important;
+    padding:0 16px!important;gap:10px!important;
+  }
+  .search-wrap{max-width:620px!important;margin-left:0!important;margin-right:auto!important}
+  .searchbox{height:38px!important}
+  .top-actions{gap:6px!important}
+  .icon-btn,.profile-trigger{width:34px!important;height:34px!important}
+  .content{
+    min-height:0!important;
+    padding:16px 20px calc(132px + env(safe-area-inset-bottom))!important;
+    scroll-behavior:auto!important;
+  }
+
+  /* Use the full landscape width for profile sections and artist cards. */
+  .profile-page{
+    grid-template-columns:minmax(0,1fr)!important;
+    column-gap:0!important;row-gap:0!important;
+    max-width:100%!important;padding:18px 0 30px!important;
+  }
+  .profile-header{
+    grid-column:1!important;
+    grid-template-columns:58px minmax(0,1fr) auto!important;
+    align-items:center!important;gap:13px!important;
+    padding:5px 0 14px!important;margin:0 0 2px!important;
+  }
+  .profile-avatar{width:58px!important;height:58px!important;flex-basis:58px!important;font-size:22px!important}
+  .profile-identity h1{font-size:clamp(20px,3vw,27px)!important}
+  .profile-bio{font-size:11px!important}
+  .profile-stats{margin-top:8px!important;gap:0!important;flex-wrap:wrap!important}
+  .profile-stats span{padding:0 10px!important;font-size:9px!important}
+  .profile-stats span:first-child{padding-left:0!important}
+  .profile-stats strong{font-size:13px!important}
+  .profile-controls{grid-column:auto!important;flex-direction:row!important;justify-content:flex-end!important;gap:6px!important;margin:0!important}
+  .profile-controls .filter-chip{min-height:32px!important;padding:0 10px!important;font-size:9px!important}
+  .profile-edit-panel{grid-column:1!important;margin:8px 0!important}
+  .profile-section:nth-of-type(n){grid-column:1!important;margin-top:18px!important;min-width:0!important}
+  .profile-section:nth-of-type(1){margin-top:14px!important}
+  .profile-section .search-results-grid{
+    grid-template-columns:repeat(auto-fill,minmax(122px,1fr))!important;
+    gap:12px!important;margin-top:8px!important;
+  }
+  .profile-section .entity-card{min-width:0!important;padding:7px!important}
+  .profile-section .artist-profile-art,
+  .profile-section .entity-art{
+    width:100%!important;aspect-ratio:1!important;
+    border-radius:12px!important;
+  }
+  .profile-section .entity-card strong{font-size:10px!important;margin-top:6px!important}
+  .profile-section .entity-card>span{font-size:9px!important;margin-top:2px!important}
+
+  /* One clear full-width track row: artwork, readable metadata, then separated actions. */
+  .profile-section .song-list{display:grid!important;gap:6px!important;margin-top:7px!important}
+  .profile-section .song-row{
+    display:grid!important;
+    grid-template-columns:42px minmax(0,1fr) 184px!important;
+    grid-template-areas:none!important;
+    align-items:center!important;
+    column-gap:11px!important;row-gap:0!important;
+    width:100%!important;min-width:0!important;min-height:56px!important;
+    margin:0!important;padding:7px 10px!important;
+    border:1px solid var(--line)!important;border-radius:12px!important;
+    background:var(--panel)!important;transform:none!important;
+  }
+  .profile-section .song-row:hover{background:var(--panel2)!important}
+  .profile-section .song-index{display:none!important}
+  .profile-section .song-row .song-cover{
+    grid-column:1!important;grid-area:auto!important;
+    width:42px!important;height:42px!important;flex:0 0 42px!important;
+    border-radius:8px!important;
+  }
+  .profile-section .song-row .song-meta{
+    grid-column:2!important;grid-area:auto!important;
+    min-width:0!important;overflow:hidden!important;
+  }
+  .profile-section .song-meta strong{
+    display:block!important;font-size:11px!important;line-height:1.25!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  .profile-section .song-meta span{
+    display:block!important;margin-top:3px!important;font-size:9px!important;
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  }
+  .profile-section .song-row .row-actions{
+    grid-column:3!important;grid-area:auto!important;
+    display:flex!important;flex-direction:row!important;
+    align-items:center!important;justify-content:flex-end!important;
+    gap:3px!important;width:184px!important;min-width:184px!important;
+    max-width:184px!important;flex:0 0 184px!important;overflow:visible!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn{
+    display:grid!important;place-items:center!important;
+    width:34px!important;min-width:34px!important;max-width:34px!important;
+    height:36px!important;min-height:36px!important;flex:0 0 34px!important;
+    margin:0!important;padding:0!important;border-radius:9px!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn svg{width:15px!important;height:15px!important}
+
+  /* Replace the desktop sidebar with the same compact bottom navigation used on phones. */
+  .mobile-nav{
+    position:absolute!important;display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    height:56px!important;left:0!important;right:0!important;bottom:0!important;
+    z-index:9!important;padding:3px 12px env(safe-area-inset-bottom)!important;
+    background:var(--glass-bg)!important;border-top:1px solid var(--line)!important;
+    backdrop-filter:blur(24px) saturate(180%)!important;
+    -webkit-backdrop-filter:blur(24px) saturate(180%)!important;
+  }
+  .mobile-nav button{
+    display:grid!important;justify-items:center!important;align-content:center!important;
+    gap:3px!important;min-height:48px!important;border-radius:11px!important;
+    font-size:9px!important;line-height:1!important;white-space:nowrap!important;
+  }
+  .mobile-nav button svg{width:18px!important;height:18px!important}
+  .player-dock{
+    left:10px!important;right:10px!important;bottom:calc(58px + env(safe-area-inset-bottom))!important;
+    height:58px!important;flex-basis:58px!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    gap:8px!important;padding:5px 10px!important;border-radius:14px!important;
+  }
+  .dock-cover{width:42px!important;height:42px!important;flex-basis:42px!important}
+  .dock-like,.dock-tools,.dock-controls .progress-line{display:none!important}
+  .dock-controls{display:flex!important;justify-content:flex-end!important}
+  .dock-controls .control-line{gap:9px!important}
+  .dock-controls .control-line .control-btn[data-action="shuffle"],
+  .dock-controls .control-line .control-btn[data-action="repeat"],
+  .dock-controls .control-line .control-btn[data-action="previous"]{display:none!important}
+}
+@media (orientation:landscape) and (max-width:1100px) and (max-height:600px) and (max-width:760px){
+  .profile-header{grid-template-columns:52px minmax(0,1fr)!important}
+  .profile-avatar{width:52px!important;height:52px!important;flex-basis:52px!important}
+  .profile-controls{grid-column:1/-1!important;justify-content:flex-start!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
