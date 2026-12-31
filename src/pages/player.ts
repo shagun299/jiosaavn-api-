@@ -3363,22 +3363,26 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
 
 
   <style id="sonic-boom-light-timeline-contrast">
-    /* Give the animated seek waveform enough contrast on the light surface. Dark mode is unchanged. */
+    /* Keep the entire timeline colourful in light mode; played bars stay more vivid. Dark mode is untouched. */
     html[data-theme="light"] .timeline-wave i{
-      background:rgba(55,42,73,.34);
-      opacity:.94;
+      background:linear-gradient(180deg,#f4b44f 0%,#ed83a5 34%,#9a7be9 68%,#63b9d0 100%);
+      opacity:.78;
+      filter:saturate(.92);
     }
     html[data-theme="light"] .timeline-wave i.is-played{
-      background:linear-gradient(180deg,#c66b18 0%,#c94b78 34%,#7048c4 68%,#287d9e 100%);
+      background:linear-gradient(180deg,#ffb52e 0%,#ff5f91 32%,#8651e8 68%,#21a9cf 100%);
       opacity:1;
-      filter:drop-shadow(0 1px 2px rgba(47,31,74,.20));
+      filter:saturate(1.18) drop-shadow(0 1px 3px rgba(91,58,151,.24));
     }
     html[data-theme="light"] .timeline-wave i.is-head{
-      filter:drop-shadow(0 0 7px rgba(104,76,185,.46));
+      filter:saturate(1.2) drop-shadow(0 0 7px rgba(104,76,185,.5));
       transform:scaleY(1.08);
     }
+    html[data-theme="light"] .timeline-wave.playing i{
+      opacity:.9;
+    }
     html[data-theme="light"] .timeline-wave.playing i.is-played{
-      filter:drop-shadow(0 0 4px rgba(104,76,185,.42));
+      filter:saturate(1.22) drop-shadow(0 0 4px rgba(104,76,185,.46));
     }
     html[data-theme="light"] .timeline-control:after{
       background:rgba(80,55,130,.72);
