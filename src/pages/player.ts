@@ -2831,11 +2831,15 @@ button:focus-visible{
     queueOriginalArtwork(track);
     return '<div class="song-row" data-track-row="'+esc(track.id)+'" role="group" tabindex="0" aria-label="Song '+esc(track.title)+' by '+esc(track.artist||"Unknown artist")+'. Press Enter or Space to play."><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue-next" data-id="'+esc(track.id)+'" title="Play next" aria-label="Play '+esc(track.title)+' next"><i data-lucide="skip-forward"></i></button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
   }
-  function entityCard(item,type){
+  function entityCard(item,type,index){
     const title=item.title||item.name||"Untitled";
     const artist=item.artist||item.subtitle||artistOf(item.artists)||item.description||type;
-    const cover=imageOf(item.image)||"";
-    return '<button class="entity-card" data-action="open-entity" data-type="'+type+'" data-id="'+esc(item.id)+'" aria-label="Open '+esc(title)+'"><img class="entity-art" src="'+esc(cover)+'" alt="" loading="lazy" onerror="this.style.opacity=.25"><strong>'+esc(title)+'</strong><span>'+esc(artist)+'</span></button>';
+    const cover=type==="artists"?usableArtistArtwork(item.image):imageOf(item.image);
+    if(type==="artists"){
+      const initials=title.split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
+      return '<button class="entity-card" data-action="open-entity" data-type="'+type+'" data-id="'+esc(item.id)+'" aria-label="Open '+esc(title)+'"><div class="entity-art artist-profile-art"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+Number(index)||0+'" data-fallback-src="'+esc(cover)+'" '+(cover?'src="'+esc(cover)+'"':'')+' alt="'+esc(title)+' portrait" loading="lazy"></div><strong>'+esc(title)+'</strong><span>'+esc(artist)+'</span></button>';
+    }
+    return '<button class="entity-card" data-action="open-entity" data-type="'+type+'" data-id="'+esc(item.id)+'" aria-label="Open '+esc(title)+'"><img class="entity-art" src="'+esc(cover||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.25"><strong>'+esc(title)+'</strong><span>'+esc(artist)+'</span></button>';
   }
   function sectionHeading(title,count){
     return '<div class="result-section-head"><h2>'+title+'</h2><span>'+(count||0)+' results</span></div>';
@@ -3041,7 +3045,7 @@ button:focus-visible{
         if(group.type==="songs"){
           content='<div class="song-list" id="searchSongRows">'+group.items.map(function(item,index){return trackRow(normalizeSong(item),index)}).join("")+'</div>'+searchMoreMarkup();
         }else{
-          content='<div class="search-results-grid">'+group.items.map(function(item){return entityCard(item,group.type)}).join("")+'</div>';
+          content='<div class="search-results-grid">'+group.items.map(function(item,index){return entityCard(item,group.type,index)}).join("")+'</div>';
         }
         return '<section class="result-section"><div class="result-section-head"><h2>'+group.title+'</h2><span>'+group.items.length+' results</span></div>'+content+'</section>';
       }).join("");
@@ -3058,10 +3062,17 @@ button:focus-visible{
       if(!rows.length){
         target.innerHTML='<div class="empty-state">No matches found. Try another spelling or a broader search.</div>';
       }else{
-        target.innerHTML='<div class="search-results-grid">'+rows.filter(function(item){return item&&item.id}).map(function(item){return entityCard(item,type)}).join("")+'</div>';
+        const filteredRows=rows.filter(function(item){return item&&item.id});
+        target.innerHTML='<div class="search-results-grid">'+filteredRows.map(function(item,index){return entityCard(item,type,index)}).join("")+'</div>';
       }
     }
     icons();
+    const artistItems=type==="artists"?(Array.isArray(data&&data.results)?data.results:[]).filter(function(item){return item&&item.id}):type==="all"?((data&&data.artists&&data.artists.results)||[]).filter(function(item){return item&&item.id}):[];
+    if(artistItems.length){
+      const recentArtists=artistItems.map(function(item){return {name:item.name||item.title||"Unknown artist",fallbackImage:usableArtistArtwork(item.image)}});
+      bindRecentArtistImages(target);
+      loadRecentArtistArtwork(recentArtists,target);
+    }
   }
   async function performSearch(query,type){
     const clean=String(query||"").trim();
@@ -4035,7 +4046,8 @@ button:focus-visible{
         const albumData=results[2].status==="fulfilled"?results[2].value:{};
         const songs=(artist.topSongs||songData.songs||[]).map(normalizeSong).filter(function(t){return t.id});
         const albums=artist.topAlbums||albumData.albums||[];
-        content.innerHTML=entityHero("ARTIST",artist,imageOf(artist.image),artist.name,artist.bio||((artist.followerCount||"")+" followers"),'<button class="primary-btn" data-action="play-entity" data-id="'+esc(id)+'"><i data-lucide="play"></i> Play top songs</button>')+
+        const artistCover=usableArtistArtwork(artist.image)||(songs[0]&&usableArtistArtwork(songs[0].image))||"";
+        content.innerHTML=entityHero("ARTIST",artist,artistCover,artist.name,artist.bio||((artist.followerCount||"")+" followers"),'<button class="primary-btn" data-action="play-entity" data-id="'+esc(id)+'"><i data-lucide="play"></i> Play top songs</button>')+
           '<section class="section"><div class="section-head"><div><h2>Popular songs</h2><p>Most played from this artist.</p></div></div><div class="song-list">'+songs.map(trackRow).join("")+'</div></section>'+
           '<section class="section"><div class="section-head"><div><h2>Albums</h2><p>More from this artist.</p></div></div><div class="search-results-grid">'+albums.map(function(item){return entityCard(item,"albums")}).join("")+'</div></section>';
         state.entityTracks=songs;
