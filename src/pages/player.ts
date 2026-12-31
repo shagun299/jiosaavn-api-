@@ -2011,6 +2011,12 @@ button:focus-visible{
       .queue-now-pill{font-size:7px;padding:5px 6px}
     }
   </style>
+  <style id="sonic-boom-artist-artwork">
+    .artist-profile-art{position:relative;overflow:hidden}
+    .artist-profile-initial{position:relative;z-index:0;display:grid;place-items:center;width:100%;height:100%;font:800 clamp(25px,4vw,38px)/1 'Manrope',sans-serif;letter-spacing:-1px;color:rgba(255,255,255,.94);text-shadow:0 4px 18px rgba(0,0,0,.2);background:radial-gradient(circle at 28% 22%,rgba(255,255,255,.22),transparent 38%),linear-gradient(145deg,#50436f,#9279c7 58%,#c184ae)}
+    .artist-profile-image{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--surface);transition:opacity .2s}
+    .artist-profile-image.is-broken{display:none}
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -2228,6 +2234,8 @@ button:focus-visible{
   };
   const trackMap=new Map();
   const originalArtworkCache=read("sonora-original-artwork",{});
+  const artistArtworkCache=read("sonora-artist-artwork",{});
+  const artistArtworkJobs=new Map();
   const artworkJobs=new Map();
   const artworkQueue=[];
   let artworkActive=0;
@@ -3297,6 +3305,71 @@ button:focus-visible{
     const profile=state.profile||{};
     return profile.avatar?'<img src="'+esc(profile.avatar)+'" alt="Profile photo">':esc((profile.name||"M").trim().charAt(0).toUpperCase()||"M");
   }
+  function usableArtistArtwork(value){
+    const image=imageOf(value);
+    if(!image||/(artist-default|default-music|default-film|share-image|placeholder|no-image)/i.test(image))return "";
+    return image;
+  }
+  async function findRecentArtistArtwork(name){
+    const key=artworkText(name);
+    if(!key)return "";
+    const data=await api("/search/artists?query="+encodeURIComponent(name)+"&page=1&limit=10");
+    const results=Array.isArray(data&&data.results)?data.results:[];
+    const exact=results.find(function(item){return artworkText(item&&item.name)===key});
+    if(!exact)return "";
+    let image=usableArtistArtwork(exact.image);
+    if(image)return image;
+    if(exact.id){
+      try{
+        const detail=await api("/artists/"+encodeURIComponent(exact.id));
+        image=usableArtistArtwork(detail&&detail.image);
+        if(image)return image;
+      }catch(error){}
+    }
+    return "";
+  }
+  async function loadRecentArtistArtwork(artists,root){
+    for(let offset=0;offset<artists.length;offset+=3){
+      const batch=artists.slice(offset,offset+3);
+      await Promise.all(batch.map(async function(artist,localIndex){
+        const index=offset+localIndex,key=artworkText(artist.name);
+        const node=$('[data-artist-artwork-index="'+index+'"]',root);
+        if(!node||!key)return;
+        const fallback=usableArtistArtwork(artist.fallbackImage);
+        const cached=usableArtistArtwork(artistArtworkCache[key]);
+        if(cached){
+          node.dataset.fallbackSrc=fallback;
+          if(node.getAttribute("src")!==cached){node.classList.remove("is-broken");node.src=cached}
+          return;
+        }
+        let pending=artistArtworkJobs.get(key);
+        if(!pending){
+          pending=findRecentArtistArtwork(artist.name).then(function(image){
+            if(image){artistArtworkCache[key]=image;save("sonora-artist-artwork",artistArtworkCache)}
+            return image;
+          }).catch(function(){return ""}).finally(function(){artistArtworkJobs.delete(key)});
+          artistArtworkJobs.set(key,pending);
+        }
+        const image=await pending;
+        if(!node.isConnected)return;
+        node.dataset.fallbackSrc=fallback;
+        const resolved=usableArtistArtwork(image)||fallback;
+        if(resolved){node.classList.remove("is-broken");node.src=resolved}
+      }));
+    }
+  }
+  function bindRecentArtistImages(root){
+    $("[data-artist-artwork-index]",root).forEach(function(node){
+      node.addEventListener("error",function(){
+        const fallback=usableArtistArtwork(node.dataset.fallbackSrc||"");
+        if(fallback&&node.getAttribute("src")!==fallback){
+          node.classList.remove("is-broken");node.src=fallback;return;
+        }
+        node.classList.add("is-broken");
+      });
+      node.addEventListener("load",function(){node.classList.remove("is-broken")});
+    });
+  }
   function renderProfile(){
     const content=$("#content");
     const profile=state.profile||{name:"Music Lover",handle:"musiclover",bio:"",avatar:""};
@@ -3304,7 +3377,10 @@ button:focus-visible{
     const artists=[];
     state.history.forEach(function(track){
       const artist=String(track.artist||"").split(",")[0].trim();
-      if(artist&&!artists.some(function(x){return x.toLowerCase()===artist.toLowerCase()}))artists.push(artist);
+      const key=artworkText(artist);
+      const existing=artists.find(function(item){return artworkText(item.name)===key});
+      if(artist&&!existing)artists.push({name:artist,fallbackImage:usableArtistArtwork(track.image)});
+      else if(existing&&!existing.fallbackImage&&track.image)existing.fallbackImage=usableArtistArtwork(track.image);
     });
     const playlistCards=state.playlists.length?state.playlists.map(function(p){
       const image=p.tracks&&p.tracks[0]&&p.tracks[0].image;
@@ -3312,8 +3388,13 @@ button:focus-visible{
         (image?'<img class="entity-art" src="'+esc(image)+'" alt="">':'<div class="entity-art" style="display:grid;place-items:center;background:linear-gradient(135deg,#f34b65,#b90f31);color:#fff"><i data-lucide="music-2" style="width:36px;height:36px"></i></div>')+
         '<strong>'+esc(p.name)+'</strong><span>'+((p.tracks&&p.tracks.length)||0)+' songs</span></button>';
     }).join(""):'<div class="empty-state">Your playlists will appear here. Create one and make it yours.</div>';
-    const artistCards=artists.length?artists.slice(0,8).map(function(name,index){
-      return '<button class="entity-card" data-query="'+esc(name)+'"><div class="artist-profile-art" style="--artist-index:'+index+'"><i data-lucide="user"></i></div><strong>'+esc(name)+'</strong><span>Recently played artist</span></button>';
+    const visibleArtists=artists.slice(0,8);
+    const artistCards=visibleArtists.length?visibleArtists.map(function(artist,index){
+      const key=artworkText(artist.name);
+      const fallback=usableArtistArtwork(artist.fallbackImage);
+      const image=usableArtistArtwork(artistArtworkCache[key])||fallback;
+      const initials=artist.name.split(/\\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
+      return '<button class="entity-card" data-query="'+esc(artist.name)+'"><div class="artist-profile-art" style="--artist-index:'+index+'"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+index+'" data-fallback-src="'+esc(fallback)+'" '+(image?'src="'+esc(image)+'"':'')+' alt="'+esc(artist.name)+' portrait" loading="lazy"></div><strong>'+esc(artist.name)+'</strong><span>Recently played artist</span></button>';
     }).join(""):'<div class="empty-state">Artists you listen to will appear here.</div>';
     const now=state.current?'<div class="profile-now-card"><img src="'+esc(state.current.image||"")+'" alt=""><div><strong>'+esc(state.current.title)+'</strong><span>Listening now · '+esc(state.current.artist)+'</span></div></div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
     content.innerHTML=
@@ -3343,6 +3424,8 @@ button:focus-visible{
         '<p class="profile-footnote">Your music profile is saved privately in this browser.</p>'+
       '</div>';
     icons();
+    bindRecentArtistImages(content);
+    loadRecentArtistArtwork(visibleArtists,content);
   }
   function saveProfile(){
     const name=$("#profileName").value.trim();
