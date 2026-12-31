@@ -3162,6 +3162,89 @@ button:focus-visible{
   .lyric-line{transition:none!important}
 }
 </style>
+<style id="sonic-boom-live-lyrics-apple-smooth">
+.lyrics-content{
+  scroll-behavior:auto!important;
+  overflow-anchor:none;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  padding:clamp(34px,7vh,64px) clamp(16px,4vw,42px);
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 68%),var(--bg2);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 90%,transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 10%,#000 90%,transparent 100%);
+}
+.lyrics-lines{
+  gap:clamp(13px,2.1vh,22px);
+  max-width:640px;
+  padding-block:clamp(76px,17vh,142px);
+}
+.lyric-line{
+  min-height:48px;
+  padding:12px 17px;
+  border:1px solid transparent;
+  border-radius:0;
+  background:transparent;
+  color:var(--soft);
+  text-align:center;
+  font-size:clamp(18px,2.6vw,25px);
+  line-height:1.34;
+  font-weight:700;
+  letter-spacing:-.45px;
+  opacity:.25;
+  filter:blur(.2px);
+  transform:scale(.955);
+  box-shadow:none;
+  transition:color .42s cubic-bezier(.22,.61,.36,1),opacity .52s cubic-bezier(.22,.61,.36,1),transform .58s cubic-bezier(.22,.61,.36,1),filter .42s ease,background .42s ease;
+  will-change:opacity,transform;
+}
+.lyric-line.near{
+  opacity:.62;
+  color:var(--muted);
+  filter:none;
+  transform:scale(.985);
+}
+.lyric-line.active{
+  opacity:1;
+  color:var(--text);
+  font-weight:850;
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+  filter:none;
+  transform:scale(1.015);
+  text-shadow:0 0 30px color-mix(in srgb,var(--accent) 18%,transparent);
+}
+.lyric-line:hover:not(.active){
+  opacity:.82;
+  color:var(--text);
+  background:color-mix(in srgb,var(--text) 4%,transparent);
+}
+.lyric-line-time{
+  opacity:0;
+  transform:translateY(3px);
+  margin-bottom:5px;
+  transition:opacity .3s ease,transform .3s ease;
+}
+.lyric-line.active .lyric-line-time{
+  opacity:.48;
+  transform:translateY(0);
+  color:var(--accent-text);
+}
+@media(max-width:600px){
+  .lyrics-content{padding:clamp(26px,6vh,46px) 13px calc(24px + env(safe-area-inset-bottom))}
+  .lyrics-lines{gap:clamp(12px,2vh,18px);padding-block:clamp(74px,15vh,120px)}
+  .lyric-line{font-size:clamp(17px,5vw,21px);min-height:46px;padding:10px 12px;letter-spacing:-.25px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .lyrics-content{padding:16px 20px}
+  .lyrics-lines{gap:7px;padding-block:42px}
+  .lyric-line{font-size:16px;min-height:40px;padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lyrics-content{-webkit-mask-image:none;mask-image:none}
+  .lyric-line{filter:none;transform:none;will-change:auto}
+}
+</style>
 
 </head>
 <body data-theme="light">
@@ -3380,7 +3463,7 @@ button:focus-visible{
   let lyricsTrackKey="",lyricsTrack=null,lyricsMode="idle",lyricsRecord=null;
   let lyricsLines=[],lyricsPlainLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
   let lyricsRetryAfterAt=0,lyricsLastRequestAt=0,lyricsRequestQueue=Promise.resolve();
-  let lyricsScrollFrame=0,lyricsScrollTarget=null,lyricsScrollLastFrame=0;
+  let lyricsScrollFrame=0,lyricsScrollTarget=null,lyricsScrollLastFrame=0,lyricsScrollVelocity=0;
 
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again"},
@@ -5185,6 +5268,7 @@ const source=$("#lyricsSource");
     lyricsScrollFrame=0;
     lyricsScrollTarget=null;
     lyricsScrollLastFrame=0;
+    lyricsScrollVelocity=0;
   }
   function scheduleLyricsAutoScroll(line){
     const content=$("#lyricsContent");
@@ -5193,7 +5277,7 @@ const source=$("#lyricsSource");
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
       const contentRect=content.getBoundingClientRect();
       const lineRect=line.getBoundingClientRect();
-      const target=content.scrollTop+lineRect.top-contentRect.top-content.clientTop-content.clientHeight*.42+lineRect.height*.5;
+      const target=content.scrollTop+lineRect.top-contentRect.top-content.clientTop-content.clientHeight*.46+lineRect.height*.5;
       content.scrollTop=Math.max(0,Math.min(content.scrollHeight-content.clientHeight,target));
       stopLyricsAutoScroll();
       return;
@@ -5210,21 +5294,27 @@ const source=$("#lyricsSource");
       }
       const contentRect=activeContent.getBoundingClientRect();
       const lineRect=targetLine.getBoundingClientRect();
-      const desired=activeContent.scrollTop+lineRect.top-contentRect.top-activeContent.clientTop-activeContent.clientHeight*.42+lineRect.height*.5;
+      const desired=activeContent.scrollTop+lineRect.top-contentRect.top-activeContent.clientTop-activeContent.clientHeight*.46+lineRect.height*.5;
       const maxScroll=Math.max(0,activeContent.scrollHeight-activeContent.clientHeight);
       const clamped=Math.max(0,Math.min(maxScroll,desired));
       const delta=clamped-activeContent.scrollTop;
-      if(Math.abs(delta)<.65){
+      const now=Number(timestamp)||0;
+      const elapsed=lyricsScrollLastFrame?Math.max(1,Math.min(34,now-lyricsScrollLastFrame)):16.7;
+      lyricsScrollLastFrame=now;
+      const dt=elapsed/1000;
+      const springFrequency=18;
+      const dampingRatio=1.02;
+      const acceleration=delta*springFrequency*springFrequency-2*dampingRatio*springFrequency*lyricsScrollVelocity;
+      lyricsScrollVelocity+=acceleration*dt;
+      const next=activeContent.scrollTop+lyricsScrollVelocity*dt;
+      activeContent.scrollTop=Math.max(0,Math.min(maxScroll,next));
+      if(Math.abs(clamped-activeContent.scrollTop)<.7&&Math.abs(lyricsScrollVelocity)<7){
         activeContent.scrollTop=clamped;
         lyricsScrollTarget=null;
         lyricsScrollLastFrame=0;
+        lyricsScrollVelocity=0;
         return;
       }
-      const now=Number(timestamp)||0;
-      const elapsed=lyricsScrollLastFrame?Math.max(0,Math.min(50,now-lyricsScrollLastFrame)):16.7;
-      lyricsScrollLastFrame=now;
-      const easing=1-Math.exp(-elapsed/105);
-      activeContent.scrollTop+=delta*easing;
       lyricsScrollFrame=requestAnimationFrame(animate);
     };
     lyricsScrollFrame=requestAnimationFrame(animate);
@@ -5241,16 +5331,25 @@ const source=$("#lyricsSource");
     const content=$("#lyricsContent");
     if(!content)return;
     if(lyricsActiveIndex>=0){
-      const previous=$('[data-lyrics-index="'+lyricsActiveIndex+'"]',content);
-      if(previous)previous.classList.remove("active");
+      const previousStart=Math.max(0,lyricsActiveIndex-2);
+      const previousEnd=Math.min(lyricsLines.length-1,lyricsActiveIndex+2);
+      for(let index=previousStart;index<=previousEnd;index++){
+        const previous=$('[data-lyrics-index="'+index+'"]',content);
+        if(previous)previous.classList.remove("active","near");
+      }
     }
     lyricsActiveIndex=active;
     if(active>=0){
-      const current=$('[data-lyrics-index="'+active+'"]',content);
-      if(current){
-        current.classList.add("active");
-        scheduleLyricsAutoScroll(current);
+      const focusStart=Math.max(0,active-2);
+      const focusEnd=Math.min(lyricsLines.length-1,active+2);
+      for(let index=focusStart;index<=focusEnd;index++){
+        const line=$('[data-lyrics-index="'+index+'"]',content);
+        if(!line)continue;
+        if(index===active)line.classList.add("active");
+        else line.classList.add("near");
       }
+      const current=$('[data-lyrics-index="'+active+'"]',content);
+      if(current)scheduleLyricsAutoScroll(current);
     }else{
       stopLyricsAutoScroll();
     }
