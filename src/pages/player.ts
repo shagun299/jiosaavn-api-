@@ -3530,6 +3530,7 @@ button:focus-visible{
     if(player!==audio||!state.current||state.streamSwitching||crossfadeInProgress)return false;
     const request=playRequestId,track=state.current;
     const resumeAt=Math.max(0,Number(player.currentTime)||0);
+    state.streamSwitching=true;
     let streams=Array.isArray(state.streams)?state.streams.slice():[];
     let nextIndex=Math.max(-1,Number(state.streamIndex)||0)+1;
     if(nextIndex>=streams.length){
@@ -3542,14 +3543,20 @@ button:focus-visible{
         const known=new Set(streams.map(function(item){return streamUrl(item)}));
         refreshed.forEach(function(item){if(item.url&&!known.has(item.url)){known.add(item.url);streams.push(item)}});
         state.streams=streams;
+        const qualitySelect=$("#qualitySelect");
+        if(qualitySelect){
+          qualitySelect.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
+          qualitySelect.value=String(state.streamIndex);
+        }
       }catch(error){}
     }
+    if(request!==playRequestId||player!==audio||state.current!==track)return false;
     if(nextIndex>=streams.length){
+      state.streamSwitching=false;
       toast(reason==="stalled"?"The stream stopped responding. Try another track.":"This stream failed and no backup quality is available.");
       updatePlayButtons();return false;
     }
     clearTimeout(streamStallTimer);streamStallTimer=0;
-    state.streamSwitching=true;
     for(let index=nextIndex;index<streams.length;index++){
       if(request!==playRequestId||player!==audio||state.current!==track)return false;
       const stream=streams[index];if(!streamUrl(stream))continue;
@@ -3610,8 +3617,7 @@ button:focus-visible{
   }
   function nextQueueTarget(){
     if(!state.queue.length)return null;
-    const currentIndex=state.current?state.queue.findIndex(function(item){return String(item.id)===String(state.current.id)}):-1;
-    if(state.current&&currentIndex>=0)state.queueIndex=currentIndex;
+    const currentIndex=state.current?syncQueueCurrentIndex():-1;
     const activeIndex=state.current?state.queueIndex:-1;
     let index=-1;
     if(state.shuffle&&state.queue.length>(activeIndex>=0?1:0)){
@@ -3699,8 +3705,11 @@ button:focus-visible{
   }
   function syncQueueCurrentIndex(){
     if(!state.current){state.queueIndex=-1;return -1}
-    state.queueIndex=state.queue.findIndex(function(item){return String(item.id)===String(state.current.id)});
-    return state.queueIndex;
+    if(!Array.isArray(state.queue))state.queue=[];
+    let index=state.queue.findIndex(function(item){return String(item.id)===String(state.current.id)});
+    if(index<0){state.queue.unshift(state.current);index=0}
+    state.queueIndex=index;
+    return index;
   }
   function addTrackToQueue(track){
     if(!track||!track.id)return false;
