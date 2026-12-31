@@ -4559,13 +4559,15 @@ button:focus-visible{
       .replace(/\s*[([]\s*(?:ft\.?|feat\.?|featuring)\s+[^)\]]+[)\]]/gi," ")
       .replace(/[^\p{L}\p{N}]+/gu,"");
   }
-  async function requestLrclib(url){
+  async function requestLrclib(url,requestId){
     const perform=async function(){
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
       const cooldown=lyricsRetryAfterAt-Date.now();
       if(cooldown>0)throw new Error("Lyrics service is busy. Try again in "+Math.ceil(cooldown/1000)+" seconds.");
       const spacing=Math.max(0,1350-(Date.now()-lyricsLastRequestAt));
       if(spacing)await new Promise(function(resolve){setTimeout(resolve,spacing)});
       lyricsLastRequestAt=Date.now();
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
       const response=await fetch(url,{
         method:"GET",
         headers:{
@@ -4622,7 +4624,7 @@ button:focus-visible{
     });
     return bestScore>=75?best:null;
   }
-  async function fetchLyricsRecord(track){
+  async function fetchLyricsRecord(track,requestId){
     const title=String(track.title||"").trim();
     const artist=String(track.artist||"").trim();
     if(!title||!artist)throw new Error("This track has incomplete title or artist information.");
@@ -4631,10 +4633,12 @@ button:focus-visible{
     if(album)exactParams.set("album_name",album);
     const duration=Number(track.duration)||0;
     if(duration>0&&duration<=3600)exactParams.set("duration",String(Math.round(duration)));
-    const exact=await requestLrclib("https://lrclib.net/api/get?"+exactParams.toString());
+    const exact=await requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId);
+    if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
     if(exact&&(exact.syncedLyrics||exact.plainLyrics||exact.instrumental))return exact;
     const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-    const results=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString());
+    const results=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId);
+    if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
     const match=chooseLrclibMatch(results,track);
     return match||null;
   }
@@ -4752,7 +4756,7 @@ button:focus-visible{
     }
     renderLyricsPanel();
     try{
-      const record=await fetchLyricsRecord(track);
+      const record=await fetchLyricsRecord(track,request);
       if(request!==lyricsRequestId||lyricsTrackKey!==key)return;
       lyricsCache.set(key,record);
       if(lyricsCache.size>80)lyricsCache.delete(lyricsCache.keys().next().value);
