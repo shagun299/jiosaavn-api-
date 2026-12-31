@@ -3361,6 +3361,31 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
   </style>
 
+
+  <style id="sonic-boom-light-timeline-contrast">
+    /* Give the animated seek waveform enough contrast on the light surface. Dark mode is unchanged. */
+    html[data-theme="light"] .timeline-wave i{
+      background:rgba(55,42,73,.34);
+      opacity:.94;
+    }
+    html[data-theme="light"] .timeline-wave i.is-played{
+      background:linear-gradient(180deg,#c66b18 0%,#c94b78 34%,#7048c4 68%,#287d9e 100%);
+      opacity:1;
+      filter:drop-shadow(0 1px 2px rgba(47,31,74,.20));
+    }
+    html[data-theme="light"] .timeline-wave i.is-head{
+      filter:drop-shadow(0 0 7px rgba(104,76,185,.46));
+      transform:scaleY(1.08);
+    }
+    html[data-theme="light"] .timeline-wave.playing i.is-played{
+      filter:drop-shadow(0 0 4px rgba(104,76,185,.42));
+    }
+    html[data-theme="light"] .timeline-control:after{
+      background:rgba(80,55,130,.72);
+      box-shadow:0 0 8px rgba(118,88,213,.28);
+    }
+  </style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
