@@ -2853,6 +2853,7 @@ button:focus-visible{
   font-size:9px;color:var(--muted);
 }
 .lyrics-modal-foot>div{display:flex;align-items:center;gap:8px}
+.lyrics-modal-foot>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lyrics-modal-foot .primary-btn,.lyrics-modal-foot .plain-btn{min-height:35px;padding:0 14px;border-radius:10px;font-size:10px}
 .lyrics-retry[hidden]{display:none!important}
 .lyrics-loading-dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--accent);margin-right:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 13%,transparent);animation:lyricsPulse 1s infinite alternate}
@@ -4727,7 +4728,14 @@ button:focus-visible{
       cover.removeAttribute("src");title.textContent="Choose a song";artist.textContent="Lyrics will follow the music.";
     }
 const source=$("#lyricsSource");
-    if(source)source.textContent=lyricsRecord&&lyricsRecord.lyricsSource==="JioSaavn"?lyricsText("JioSaavn lyrics","JioSaavn लिरिक्स"):lyricsText("Lyrics provided by LRCLIB","LRCLIB से लिरिक्स");
+    if(source){
+      const provider=lyricsRecord&&lyricsRecord.lyricsSource==="JioSaavn"
+        ?lyricsText("JioSaavn lyrics","JioSaavn लिरिक्स")
+        :lyricsText("Lyrics provided by LRCLIB","LRCLIB से लिरिक्स");
+      const copyright=lyricsRecord&&(lyricsRecord.lyricsCopyright||lyricsRecord.copyright);
+      source.textContent=provider+(copyright?" · "+String(copyright):"");
+      source.title=copyright?String(copyright):provider;
+    }
         retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
     status.classList.toggle("is-synced",lyricsMode==="synced");
     if(lyricsMode==="loading"){
