@@ -3246,6 +3246,107 @@ button:focus-visible{
 }
 </style>
 
+
+<style id="sonic-boom-hover-color-reveal">
+/* Theme-aware colour reveal: only the item under the pointer changes. */
+body[data-theme="light"]{
+  --hover-accent:#7655d8;
+  --hover-accent-2:#df6c9c;
+  --hover-ink:#fff;
+  --hover-edge:rgba(118,85,216,.26);
+  --hover-shadow:rgba(118,85,216,.13);
+}
+body[data-theme="dark"]{
+  --hover-accent:#c2a0ff;
+  --hover-accent-2:#71dce8;
+  --hover-ink:#171020;
+  --hover-edge:rgba(194,160,255,.34);
+  --hover-shadow:rgba(122,82,205,.28);
+}
+
+/* Restore the source artwork's real colours when its own card is hovered. */
+.made-card>img,.library-art,.profile-banner-image{
+  transition:filter .72s cubic-bezier(.22,.61,.36,1),opacity .72s ease,transform .58s cubic-bezier(.22,.61,.36,1);
+}
+.made-card:is(:hover,:focus-visible)>img,
+.library-tile:is(:hover,:focus-visible) .library-art{
+  filter:grayscale(0) saturate(1.22) contrast(1.035)!important;
+}
+.profile-banner:is(:hover,:focus-within) .profile-banner-image{
+  filter:grayscale(0) saturate(1.2) contrast(1.025)!important;
+  opacity:.86!important;
+}
+.made-card:is(:hover,:focus-visible),
+.library-tile:is(:hover,:focus-visible){
+  border-color:var(--hover-edge)!important;
+  box-shadow:0 12px 30px var(--hover-shadow)!important;
+}
+.made-card:is(:hover,:focus-visible) .made-card-fallback,
+.library-tile:is(:hover,:focus-visible) .library-art-fallback{
+  background:linear-gradient(140deg,var(--hover-accent),var(--hover-accent-2))!important;
+}
+.profile-banner:is(:hover,:focus-within){
+  box-shadow:0 0 0 1px var(--hover-edge),0 14px 34px var(--hover-shadow)!important;
+}
+
+/* A small, local colour wash for monochrome controls and interactive rows. */
+:where(
+  .nav-item,.side-playlist,.sidebar-footer-item,.sidebar-user,
+  .icon-btn,.profile-trigger,.filter-chip,.tiny-btn,.control-btn,
+  .dock-like,.secondary-btn,.library-tab,.lyrics-open-button,
+  .lyrics-dock-button,.song-row,.discover-playlist-card,
+  .entity-card,.searchbox
+):is(:hover,:focus-visible),
+button[data-action]:is(:hover,:focus-visible):not(.primary-btn):not(.control-btn.play),
+button[data-page]:is(:hover,:focus-visible){
+  color:var(--hover-accent)!important;
+  background:linear-gradient(115deg,
+    color-mix(in srgb,var(--hover-accent) 13%,transparent),
+    color-mix(in srgb,var(--hover-accent-2) 8%,transparent))!important;
+  border-color:var(--hover-edge)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--hover-accent) 12%,transparent) inset,
+    0 8px 24px var(--hover-shadow)!important;
+}
+:where(
+  .nav-item,.sidebar-footer-item,.icon-btn,.profile-trigger,
+  .filter-chip,.tiny-btn,.control-btn,.dock-like,
+  .lyrics-open-button,.lyrics-dock-button
+):is(:hover,:focus-visible) :is(svg,i),
+button[data-action]:is(:hover,:focus-visible):not(.primary-btn):not(.control-btn.play) :is(svg,i),
+button[data-page]:is(:hover,:focus-visible) :is(svg,i){
+  color:var(--hover-accent)!important;
+}
+.primary-btn:is(:hover,:focus-visible),
+.control-btn.play:is(:hover,:focus-visible){
+  background:var(--hover-accent)!important;
+  border-color:var(--hover-accent)!important;
+  color:var(--hover-ink)!important;
+  box-shadow:0 8px 24px var(--hover-shadow)!important;
+}
+
+/* The home hero picks up a theme-matched tint without recolouring the whole page. */
+.hero.hero-home:is(:hover,:focus-within){
+  background:
+    radial-gradient(ellipse at 78% 38%,color-mix(in srgb,var(--hover-accent) 19%,transparent),transparent 37%),
+    radial-gradient(ellipse at 18% 92%,color-mix(in srgb,var(--hover-accent-2) 13%,transparent),transparent 42%),
+    linear-gradient(115deg,var(--panel),color-mix(in srgb,var(--hover-accent) 8%,var(--panel2)) 65%,var(--surface))!important;
+  border-color:var(--hover-edge)!important;
+}
+.hero.hero-home .hero-headphones{
+  transition:filter .65s ease;
+}
+.hero.hero-home:is(:hover,:focus-within) .hero-headphones{
+  filter:drop-shadow(0 20px 28px var(--hover-shadow)) saturate(1.18);
+}
+
+@media(prefers-reduced-motion:reduce){
+  .made-card>img,.library-art,.profile-banner-image,
+  .hero.hero-home .hero-headphones{
+    transition:none!important;
+  }
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
