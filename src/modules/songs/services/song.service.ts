@@ -1,3 +1,6 @@
+import { Endpoints } from '#common/constants'
+import { useFetch } from '#common/helpers'
+import { HTTPException } from 'hono/http-exception'
 import {
   CreateSongStationUseCase,
   GetSongByIdUseCase,
@@ -30,6 +33,25 @@ export class SongService {
 
   createSongStation = (songIds: string) => {
     return this.createSongStationUseCase.execute(songIds)
+  }
+
+  getSongLyrics = async (lyricsId: string) => {
+    const { data, ok } = await useFetch<{
+      lyrics?: string
+      lyrics_copyright?: string
+      snippet?: string
+    }>({
+      endpoint: Endpoints.songs.lyrics,
+      params: { lyrics_id: lyricsId }
+    })
+
+    if (!ok) throw new HTTPException(502, { message: 'Could not retrieve lyrics from JioSaavn' })
+
+    return {
+      lyrics: typeof data?.lyrics === 'string' ? data.lyrics : '',
+      copyright: typeof data?.lyrics_copyright === 'string' ? data.lyrics_copyright : null,
+      snippet: typeof data?.snippet === 'string' ? data.snippet : null
+    }
   }
 
   getSongSuggestions = (args: GetSongSuggestionsArgs) => {
