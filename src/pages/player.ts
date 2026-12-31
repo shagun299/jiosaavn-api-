@@ -2191,6 +2191,26 @@ button:focus-visible{
 }
 </style>
 
+
+<style id="sonic-boom-mobile-profile-tab">
+@media(max-width:760px){
+  .mobile-nav button[data-page="profile"]{
+    min-width:0;min-height:52px;padding:6px 4px;
+    display:grid;grid-template-rows:20px auto;
+    justify-items:center;align-content:center;gap:4px;
+    border-radius:12px;font-size:9px;line-height:1;white-space:nowrap;
+  }
+  .mobile-nav button[data-page="profile"] svg{width:19px;height:19px}
+  .mobile-nav button[data-page="profile"].active{
+    background:var(--fill-2)!important;color:var(--text)!important;
+  }
+  .mobile-nav button[data-page="profile"].active svg{color:var(--accent-text)!important}
+  .mobile-nav button[data-page="profile"]:focus-visible{outline-offset:-2px}
+  #content:has(.profile-page){scroll-behavior:auto!important}
+  .profile-page{scroll-margin-top:0}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -2378,8 +2398,8 @@ button:focus-visible{
   audioDecks.forEach(function(player){player.crossOrigin="anonymous";player.preload="auto";player.volume=1;});
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"म्यूज़िक प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -2761,7 +2781,18 @@ button:focus-visible{
     else if(page==="library")renderLibrary();
     else if(page==="liked")renderLiked();
     else if(page==="recent")renderRecent();
-    else if(page==="profile"){renderProfile();const profileContent=$("#content");if(profileContent)profileContent.scrollTop=0;}
+    else if(page==="profile"){
+      renderProfile();
+      const profileContent=$("#content");
+      if(profileContent){
+        profileContent.style.scrollBehavior="auto";
+        profileContent.scrollTop=0;
+        profileContent.scrollTo(0,0);
+        requestAnimationFrame(function(){
+          if(profileContent.isConnected){profileContent.scrollTop=0;profileContent.scrollTo(0,0);}
+        });
+      }
+    }
     else if(page.indexOf("playlist:")===0)renderPlaylist(page.slice(9));
     icons();
   }
