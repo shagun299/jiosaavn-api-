@@ -1976,6 +1976,30 @@ button:focus-visible{
 .hero:not(.hero-home) p{color:rgba(255,255,255,.84)!important}
 .hero:not(.hero-home) .eyebrow{color:#e7d9ff!important}
 </style>
+  <style id="sonic-boom-queue-stability">
+    .queue-list{flex:1;min-height:0;align-content:start;padding:2px 2px 14px}
+    .queue-item{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 7px!important;border-radius:14px!important}
+    .queue-item.current{border-color:rgba(182,154,255,.34)!important;background:rgba(182,154,255,.09)!important}
+    .queue-track{display:flex;align-items:center;gap:11px;min-width:0;width:100%;padding:0;background:transparent;text-align:left}
+    .queue-track img{width:46px;height:46px;flex:0 0 46px;border-radius:10px;object-fit:cover;background:var(--surface)}
+    .queue-copy{display:block;min-width:0;flex:1}
+    .queue-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--text)}
+    .queue-copy small{display:block;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:var(--muted)}
+    .queue-now-pill{display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:999px;background:rgba(182,154,255,.14);color:var(--accent);font-size:8px;font-weight:800;letter-spacing:.8px;white-space:nowrap}
+    .queue-now-pill svg{width:12px;height:12px}
+    .queue-actions{display:flex;align-items:center;gap:2px}
+    .queue-action{width:28px;height:30px;display:grid;place-items:center;border-radius:8px;background:transparent;color:var(--muted)}
+    .queue-action:hover:not(:disabled){background:var(--surface);color:var(--text)}
+    .queue-action:disabled{opacity:.2;cursor:not-allowed}
+    .queue-action.remove:hover:not(:disabled){color:#ff8c9b}
+    .queue-action svg{width:15px;height:15px}
+    @media(max-width:420px){
+      .queue-drawer{padding:20px 14px calc(18px + env(safe-area-inset-bottom))}
+      .queue-actions{gap:0}
+      .queue-action{width:26px}
+      .queue-now-pill{font-size:7px;padding:5px 6px}
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -2196,7 +2220,7 @@ button:focus-visible{
   const artworkJobs=new Map();
   const artworkQueue=[];
   let artworkActive=0;
-  let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0;
+  let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0,streamStallTimer=0;
   let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],audioGraph=null,audioGraphFailed=false;
   let crossfadeInProgress=false,crossfadeRequest=0,crossfadeTickTimer=0;
   let audioResumePromise=null,audioResumeRetryAfter=0;
@@ -3439,6 +3463,7 @@ button:focus-visible{
   async function playTrack(track,collection){
     if(!track||!track.id){toast("Choose a song first.");return}
     cancelCrossfade();
+    clearTimeout(streamStallTimer);streamStallTimer=0;
     const request=++playRequestId;
     if(collection&&collection.length){state.queue=collection.slice();state.queueIndex=state.queue.findIndex(function(item){return String(item.id)===String(track.id)})}
     else{
@@ -3501,6 +3526,76 @@ button:focus-visible{
       toast(error.message||"Could not play this song. Try another track.");
     }
   }
+  async function recoverFailedStream(player,reason){
+    if(player!==audio||!state.current||state.streamSwitching||crossfadeInProgress)return false;
+    const request=playRequestId,track=state.current;
+    const resumeAt=Math.max(0,Number(player.currentTime)||0);
+    let streams=Array.isArray(state.streams)?state.streams.slice():[];
+    let nextIndex=Math.max(-1,Number(state.streamIndex)||0)+1;
+    if(nextIndex>=streams.length){
+      try{
+        const data=await api("/songs/"+encodeURIComponent(track.id));
+        if(request!==playRequestId||player!==audio||state.current!==track)return false;
+        const detail=Array.isArray(data)?data[0]:data;
+        const refreshed=(detail&&detail.downloadUrl||[]).filter(function(item){return item&&item.url}).slice();
+        refreshed.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
+        const known=new Set(streams.map(function(item){return streamUrl(item)}));
+        refreshed.forEach(function(item){if(item.url&&!known.has(item.url)){known.add(item.url);streams.push(item)}});
+        state.streams=streams;
+      }catch(error){}
+    }
+    if(nextIndex>=streams.length){
+      toast(reason==="stalled"?"The stream stopped responding. Try another track.":"This stream failed and no backup quality is available.");
+      updatePlayButtons();return false;
+    }
+    clearTimeout(streamStallTimer);streamStallTimer=0;
+    state.streamSwitching=true;
+    for(let index=nextIndex;index<streams.length;index++){
+      if(request!==playRequestId||player!==audio||state.current!==track)return false;
+      const stream=streams[index];if(!streamUrl(stream))continue;
+      state.streamIndex=index;
+      const select=$("#qualitySelect");if(select)select.value=String(index);
+      player.pause();
+      const restorePosition=function(){
+        player.removeEventListener("loadedmetadata",restorePosition);
+        if(request!==playRequestId||player!==audio||state.current!==track||resumeAt<=1)return;
+        if(Number.isFinite(player.duration)&&player.duration>0){
+          try{player.currentTime=Math.min(resumeAt,Math.max(0,player.duration-.5))}catch(error){}
+        }
+      };
+      player.addEventListener("loadedmetadata",restorePosition);
+      player.src=streamUrl(stream);player.load();
+      try{
+        await player.play();
+        if(request!==playRequestId||player!==audio||state.current!==track)return false;
+        state.streamSwitching=false;
+        toast("Recovered playback using "+(stream.quality||"a backup stream"));
+        return true;
+      }catch(error){
+        player.removeEventListener("loadedmetadata",restorePosition);
+        if(request!==playRequestId||player!==audio||state.current!==track)return false;
+        if(error&&error.name==="NotAllowedError"){
+          state.streamSwitching=false;toast("Tap Play once to resume audio.");updatePlayButtons();return false;
+        }
+      }
+    }
+    if(request===playRequestId&&player===audio&&state.current===track){
+      state.streamSwitching=false;
+      toast("Backup streams could not start. Try another track.");
+      updatePlayButtons();
+    }
+    return false;
+  }
+  function scheduleStreamRecovery(player,reason){
+    if(player!==audio||!state.current||state.streamSwitching||crossfadeInProgress)return;
+    clearTimeout(streamStallTimer);
+    const request=playRequestId,observedTime=Number(player.currentTime)||0;
+    streamStallTimer=setTimeout(function(){
+      streamStallTimer=0;
+      if(request!==playRequestId||player!==audio||player.paused||!state.current||state.streamSwitching)return;
+      if((Number(player.currentTime)||0)<=observedTime+.25)recoverFailedStream(player,reason);
+    },9000);
+  }
   function qualityScore(value){const found=String(value||"").match(/\d+/);return found?Number(found[0]):0}
   const CROSSFADE_IN=Float32Array.from({length:64},function(_,i){return Math.sin((i/63)*(Math.PI/2))});
   const CROSSFADE_OUT=Float32Array.from(CROSSFADE_IN).reverse();
@@ -3515,10 +3610,20 @@ button:focus-visible{
   }
   function nextQueueTarget(){
     if(!state.queue.length)return null;
-    let index=state.queueIndex+1;
-    if(state.shuffle&&state.queue.length>1){index=Math.floor(Math.random()*(state.queue.length-1));if(index>=state.queueIndex)index++}
-    if(index>=state.queue.length){if(state.repeat==="all")index=0;else return null}
-    return state.queue[index]?{track:state.queue[index],index:index}:null;
+    const currentIndex=state.current?state.queue.findIndex(function(item){return String(item.id)===String(state.current.id)}):-1;
+    if(state.current&&currentIndex>=0)state.queueIndex=currentIndex;
+    const activeIndex=state.current?state.queueIndex:-1;
+    let index=-1;
+    if(state.shuffle&&state.queue.length>(activeIndex>=0?1:0)){
+      const candidates=state.queue.map(function(_,queueIndex){return queueIndex}).filter(function(queueIndex){return queueIndex!==activeIndex});
+      if(candidates.length)index=candidates[Math.floor(Math.random()*candidates.length)];
+    }else{
+      index=activeIndex+1;
+      if(index>=state.queue.length){if(state.repeat==="all")index=0;else return null}
+    }
+    if(index<0||!state.queue[index])return null;
+    if(index===activeIndex&&state.queue.length>1)return null;
+    return {track:state.queue[index],index:index};
   }
   async function crossfadeToTrack(track,index,seconds){
     if(!track||crossfadeInProgress)return;
@@ -3592,21 +3697,77 @@ button:focus-visible{
       if(target)crossfadeToTrack(target.track,target.index,Math.min(audioSettings.crossfadeSeconds,remaining));
     }
   }
+  function syncQueueCurrentIndex(){
+    if(!state.current){state.queueIndex=-1;return -1}
+    state.queueIndex=state.queue.findIndex(function(item){return String(item.id)===String(state.current.id)});
+    return state.queueIndex;
+  }
+  function addTrackToQueue(track){
+    if(!track||!track.id)return false;
+    if(!Array.isArray(state.queue))state.queue=[];
+    if(state.current&&!state.queue.some(function(item){return String(item.id)===String(state.current.id)}))state.queue.unshift(state.current);
+    syncQueueCurrentIndex();
+    if(state.queue.some(function(item){return String(item.id)===String(track.id)})){
+      renderQueue();toast("This song is already in your queue");return false;
+    }
+    state.queue.push(track);
+    syncQueueCurrentIndex();renderQueue();toast("Added to queue");
+    return true;
+  }
+  function removeQueueTrack(index){
+    if(!Number.isInteger(index)||index<0||index>=state.queue.length)return;
+    if(index===syncQueueCurrentIndex()){toast("The currently playing song stays in the queue");return}
+    state.queue.splice(index,1);syncQueueCurrentIndex();renderQueue();toast("Removed from queue");
+  }
+  function moveQueueTrack(index,direction){
+    const currentIndex=syncQueueCurrentIndex();
+    const firstUpcoming=state.current?currentIndex+1:0;
+    const nextIndex=index+direction;
+    if(!Number.isInteger(index)||index<firstUpcoming||index>=state.queue.length||nextIndex<firstUpcoming||nextIndex>=state.queue.length)return;
+    const moved=state.queue.splice(index,1)[0];
+    state.queue.splice(nextIndex,0,moved);
+    syncQueueCurrentIndex();renderQueue();
+  }
+  function clearQueue(){
+    state.queue=state.current?[state.current]:[];
+    state.queueIndex=state.current?0:-1;
+    renderQueue();toast(state.current?"Up next cleared":"Queue cleared");
+  }
   function nextTrack(useCrossfade){
-    const target=nextQueueTarget();if(!target)return;
-    if(useCrossfade&&audioSettings.crossfadeSeconds>0){crossfadeToTrack(target.track,target.index,audioSettings.crossfadeSeconds);return}
-    state.queueIndex=target.index;playTrack(target.track);
+    const target=nextQueueTarget();
+    if(!target){updatePlayButtons();return false}
+    if(useCrossfade&&audioSettings.crossfadeSeconds>0){crossfadeToTrack(target.track,target.index,audioSettings.crossfadeSeconds);return true}
+    state.queueIndex=target.index;playTrack(target.track);return true;
   }
   function previousTrack(){
-    if(audio.currentTime>4){audio.currentTime=0;return}
-    if(state.queueIndex>0){state.queueIndex--;playTrack(state.queue[state.queueIndex])}else audio.currentTime=0;
+    if(audio.currentTime>4){audio.currentTime=0;return true}
+    const currentIndex=syncQueueCurrentIndex();
+    let previousIndex=currentIndex-1;
+    if(previousIndex<0&&state.repeat==="all"&&state.queue.length)previousIndex=state.queue.length-1;
+    if(previousIndex>=0&&state.queue[previousIndex]){state.queueIndex=previousIndex;playTrack(state.queue[previousIndex]);return true}
+    audio.currentTime=0;return false;
   }
   function renderQueue(){
     const list=$("#queueList");if(!list)return;
+    const currentIndex=syncQueueCurrentIndex();
     if(!state.queue.length){list.innerHTML='<div class="empty-state">Your queue is empty. Add a track to keep the music going.</div>';$("#queueCount").textContent="Nothing queued";return}
-    $("#queueCount").textContent=state.queue.length+" tracks";
+    const upcoming=Math.max(0,state.queue.length-(currentIndex>=0?1:0));
+    $("#queueCount").textContent=state.queue.length+" tracks · "+upcoming+" up next";
+    const firstUpcoming=state.current?currentIndex+1:0;
     list.innerHTML=state.queue.map(function(track,index){
-      return '<button class="queue-item '+(index===state.queueIndex?"current":"")+'" data-action="play-queue-index" data-index="'+index+'"><img src="'+esc(track.image)+'" alt=""><span style="min-width:0;flex:1"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist)+'</span></span>'+(index===state.queueIndex?'<i data-lucide="volume-2"></i>':'')+'</button>';
+      const current=index===currentIndex&&!!state.current;
+      return '<div class="queue-item '+(current?"current":"")+'" role="group">'+
+        '<button class="queue-track" data-action="play-queue-index" data-index="'+index+'" aria-label="Play '+esc(track.title)+'">'+
+          '<img src="'+esc(track.image||"")+'" alt="" loading="lazy">'+
+          '<span class="queue-copy"><strong>'+esc(track.title||"Unknown title")+'</strong><small>'+esc(track.artist||"Unknown artist")+'</small></span>'+
+        '</button>'+
+        (current?'<span class="queue-now-pill"><i data-lucide="volume-2"></i> NOW PLAYING</span>':
+          '<div class="queue-actions">'+
+            '<button class="queue-action" data-action="move-queue-item" data-index="'+index+'" data-direction="up" title="Move up" aria-label="Move '+esc(track.title)+' up" '+(index<=firstUpcoming?'disabled':'')+'><i data-lucide="chevron-up"></i></button>'+
+            '<button class="queue-action" data-action="move-queue-item" data-index="'+index+'" data-direction="down" title="Move down" aria-label="Move '+esc(track.title)+' down" '+(index>=state.queue.length-1?'disabled':'')+'><i data-lucide="chevron-down"></i></button>'+
+            '<button class="queue-action remove" data-action="remove-queue-track" data-index="'+index+'" title="Remove" aria-label="Remove '+esc(track.title)+' from queue"><i data-lucide="x"></i></button>'+
+          '</div>')+
+        '</div>';
     }).join("");
     icons();
   }
@@ -3651,11 +3812,10 @@ button:focus-visible{
     const activeDiscoverPlaylist=state.page==="discover"&&state.discoverCurrentId&&state.discoverPlaylists[state.discoverCurrentId];
     const activeCollection=state.page==="liked"?state.liked:state.page==="recent"?state.history:activePlaylist?activePlaylist.tracks:activeDiscoverPlaylist?activeDiscoverPlaylist.tracks:state.results;
     if(action==="play-track"&&track)playTrack(track,activeCollection.length?activeCollection:null);
-    else if(action==="add-to-queue"&&track){
-      if(!state.queue.some(function(t){return String(t.id)===String(track.id)}))state.queue.push(track);
-      if(state.queueIndex<0&&state.current)state.queueIndex=state.queue.findIndex(function(t){return String(t.id)===String(state.current.id)});
-      renderQueue();toast("Added to queue");
-    }else if(action==="add-to-playlist"&&track){
+    else if(action==="add-to-queue"&&track)addTrackToQueue(track);
+    else if(action==="remove-queue-track")removeQueueTrack(Number(node.dataset.index));
+    else if(action==="move-queue-item")moveQueueTrack(Number(node.dataset.index),node.dataset.direction==="up"?-1:1);
+    else if(action==="add-to-playlist"&&track){
       if(!state.playlists.length){toast("Create a playlist first.");return}
       const choice=prompt("Choose a playlist number:\n"+state.playlists.map(function(p,i){return (i+1)+". "+p.name}).join("\n"));
       if(choice===null)return;
@@ -3684,7 +3844,7 @@ button:focus-visible{
       renderDiscover();
     }else if(action==="open-queue")openQueue();
     else if(action==="close-queue")closeQueue();
-    else if(action==="clear-queue"){state.queue=[];state.queueIndex=-1;renderQueue();toast("Queue cleared")}
+    else if(action==="clear-queue")clearQueue();
     else if(action==="new-playlist"){$("#playlistModal").classList.add("open");$("#playlistModal").setAttribute("aria-hidden","false");}
     else if(action==="close-modal"){$("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");}
     else if(action==="save-playlist")makePlaylist();
@@ -3866,6 +4026,7 @@ button:focus-visible{
       $("#dockSeek").value=value;$("#npSeek").value=value;
       $("#dockElapsed").textContent=formatTime(audio.currentTime);$("#npElapsed").textContent=formatTime(audio.currentTime);
       updateTimelineWaves();
+      clearTimeout(streamStallTimer);streamStallTimer=0;
       if(!audio.paused&&audioContext&&audioContext.state!=="running")resumeAudioContext();
       maybeStartCrossfade();
     });
@@ -3878,15 +4039,22 @@ button:focus-visible{
       const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
       resumeAudioContext(true);
+      if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="playing"}catch(error){}}
+      clearTimeout(streamStallTimer);streamStallTimer=0;
       updatePlayButtons();
     });
-    player.addEventListener("pause",function(){if(player===audio)updatePlayButtons()});
+    player.addEventListener("playing",function(){if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0}});
+    player.addEventListener("pause",function(){
+      if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0;if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="paused"}catch(error){}}updatePlayButtons()}
+    });
+    player.addEventListener("waiting",function(){if(player===audio)scheduleStreamRecovery(player,"buffering")});
+    player.addEventListener("stalled",function(){if(player===audio)scheduleStreamRecovery(player,"stalled")});
     player.addEventListener("ended",function(){
       if(player!==audio||crossfadeInProgress)return;
-      if(state.repeat==="one"){audio.currentTime=0;audio.play();return}
+      if(state.repeat==="one"){audio.currentTime=0;audio.play().catch(function(){updatePlayButtons();toast("Playback could not restart.")});return}
       nextTrack(false);
     });
-    player.addEventListener("error",function(){if(player===audio&&state.current)toast("This stream could not be played. Try another quality or track.")});
+    player.addEventListener("error",function(){if(player===audio&&state.current)recoverFailedStream(player,"error")});
   });
   document.addEventListener("keydown",function(event){
     if(event.target.matches("input,textarea,select")){if(event.key==="Escape")event.target.blur();return}
