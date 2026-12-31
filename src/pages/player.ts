@@ -2969,7 +2969,7 @@ button:focus-visible{
         <div class="np-kicker">NOW IN YOUR SOUNDTRACK</div>
         <h1 class="np-title" id="npTitle">Choose a song</h1>
         <div class="np-artist" id="npArtist">Your next favourite is waiting.</div>
-        <div class="np-album" id="npAlbum"></div><button class="lyrics-open-button" data-action="open-lyrics" disabled aria-label="Open live lyrics"><i data-lucide="captions"></i><span>Live Lyrics</span><small>SYNCED TO YOUR SONG</small></button>
+        <div class="np-album" id="npAlbum"></div><button class="lyrics-open-button" data-action="open-lyrics" disabled aria-label="Open live lyrics"><i data-lucide="captions"></i><span data-i18n="liveLyrics">Live Lyrics</span><small data-i18n="lyricsSyncHint">SYNCED TO YOUR SONG</small></button>
         
         <div class="np-controls">
           <div class="np-timeline-card"><div class="np-timeline-head"><span data-i18n="trackTimeline">TRACK TIMELINE</span><span class="np-timeline-hint" data-i18n="seekHint">DRAG TO SEEK</span></div><div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div></div>
@@ -2986,7 +2986,7 @@ button:focus-visible{
         <div class="lyrics-track-heading">
           <img id="lyricsCover" src="" alt="" class="lyrics-cover">
           <div class="lyrics-track-copy">
-            <span class="lyrics-eyebrow"><i data-lucide="audio-lines"></i> SONIC BOOM · LIVE LYRICS</span>
+            <span class="lyrics-eyebrow"><i data-lucide="audio-lines"></i><span data-i18n="lyricsEyebrow">SONIC BOOM · LIVE LYRICS</span></span>
             <h2 id="lyricsTitle">Choose a song</h2>
             <p id="lyricsArtist">Lyrics will follow the music.</p>
           </div>
@@ -3001,7 +3001,7 @@ button:focus-visible{
       </div>
       <footer class="lyrics-modal-foot">
         <span id="lyricsSource">Lyrics provided by LRCLIB</span>
-        <div><button class="plain-btn lyrics-retry" id="lyricsRetry" data-action="retry-lyrics" hidden>Try again</button><button class="primary-btn" data-action="close-lyrics">Done</button></div>
+        <div><button class="plain-btn lyrics-retry" id="lyricsRetry" data-action="retry-lyrics" data-i18n="lyricsTryAgain" hidden>Try again</button><button class="primary-btn" data-action="close-lyrics" data-i18n="lyricsDone">Done</button></div>
       </footer>
     </section>
   </div>
@@ -3099,11 +3099,11 @@ button:focus-visible{
   const lyricsCache=new Map();
   let lyricsTrackKey="",lyricsTrack=null,lyricsMode="idle",lyricsRecord=null;
   let lyricsLines=[],lyricsPlainLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
-  let lyricsRetryAfterAt=0,lyricsLastRequestAt=0;
+  let lyricsRetryAfterAt=0,lyricsLastRequestAt=0,lyricsRequestQueue=Promise.resolve();
 
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again"},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।",liveLyrics:"लाइव लिरिक्स",lyricsSyncHint:"गाने के साथ सिंक",lyricsEyebrow:"SONIC BOOM · लाइव लिरिक्स",lyricsDone:"बंद करें",lyricsTryAgain:"फिर कोशिश करें"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -4560,31 +4560,36 @@ button:focus-visible{
       .replace(/[^\p{L}\p{N}]+/gu,"");
   }
   async function requestLrclib(url){
-    const cooldown=lyricsRetryAfterAt-Date.now();
-    if(cooldown>0)throw new Error("Lyrics service is busy. Try again in "+Math.ceil(cooldown/1000)+" seconds.");
-    const spacing=Math.max(0,1350-(Date.now()-lyricsLastRequestAt));
-    if(spacing)await new Promise(function(resolve){setTimeout(resolve,spacing)});
-    lyricsLastRequestAt=Date.now();
-    const response=await fetch(url,{
-      method:"GET",
-      headers:{
-        "Accept":"application/json",
-        "Lrclib-Client":"Sonic Boom/1.0 (https://github.com/shagun299/jiosaavn-api-)"
+    const perform=async function(){
+      const cooldown=lyricsRetryAfterAt-Date.now();
+      if(cooldown>0)throw new Error("Lyrics service is busy. Try again in "+Math.ceil(cooldown/1000)+" seconds.");
+      const spacing=Math.max(0,1350-(Date.now()-lyricsLastRequestAt));
+      if(spacing)await new Promise(function(resolve){setTimeout(resolve,spacing)});
+      lyricsLastRequestAt=Date.now();
+      const response=await fetch(url,{
+        method:"GET",
+        headers:{
+          "Accept":"application/json",
+          "Lrclib-Client":"Sonic Boom/1.0 (https://github.com/shagun299/jiosaavn-api-)"
+        }
+      });
+      if(response.status===404)return null;
+      if(response.status===429||response.status===503){
+        const retry=response.headers.get("Retry-After");
+        let waitMs=Number(retry)*1000;
+        if(!Number.isFinite(waitMs)||waitMs<=0){const retryDate=Date.parse(retry||"");waitMs=Number.isFinite(retryDate)?Math.max(0,retryDate-Date.now()):5000}
+        if(waitMs<=0)waitMs=5000;
+        lyricsRetryAfterAt=Math.max(lyricsRetryAfterAt,Date.now()+waitMs);
+        throw new Error("Lyrics service is busy. Try again in "+Math.ceil(waitMs/1000)+" seconds.");
       }
-    });
-    if(response.status===404)return null;
-    if(response.status===429||response.status===503){
-      const retry=response.headers.get("Retry-After");
-      let waitMs=Number(retry)*1000;
-      if(!Number.isFinite(waitMs)||waitMs<=0){const retryDate=Date.parse(retry||"");waitMs=Number.isFinite(retryDate)?Math.max(0,retryDate-Date.now()):5000}
-      if(waitMs<=0)waitMs=5000;
-      lyricsRetryAfterAt=Math.max(lyricsRetryAfterAt,Date.now()+waitMs);
-      throw new Error("Lyrics service is busy. Try again in "+Math.ceil(waitMs/1000)+" seconds.");
-    }
-    if(!response.ok)throw new Error("Lyrics service returned status "+response.status+".");
-    const type=response.headers.get("content-type")||"";
-    if(type.indexOf("json")===-1)throw new Error("Lyrics service returned an unexpected response.");
-    return response.json();
+      if(!response.ok)throw new Error("Lyrics service returned status "+response.status+".");
+      const type=response.headers.get("content-type")||"";
+      if(type.indexOf("json")===-1)throw new Error("Lyrics service returned an unexpected response.");
+      return response.json();
+    };
+    const pending=lyricsRequestQueue.then(perform,perform);
+    lyricsRequestQueue=pending.then(function(){return undefined},function(){return undefined});
+    return pending;
   }
   function chooseLrclibMatch(results,track){
     if(!Array.isArray(results)||!results.length)return null;
@@ -4651,6 +4656,7 @@ button:focus-visible{
     parsed.sort(function(a,b){return a.time-b.time});
     return parsed.filter(function(line,index,all){return index===0||line.time!==all[index-1].time||line.text!==all[index-1].text});
   }
+  function lyricsText(english,hindi){return state.language==="hi"?hindi:english}
   function renderLyricsPlaceholder(icon,title,message){
     return '<div class="lyrics-placeholder"><i data-lucide="'+esc(icon)+'"></i><strong>'+esc(title)+'</strong><span class="lyrics-message">'+esc(message)+'</span></div>';
   }
@@ -4677,28 +4683,28 @@ button:focus-visible{
     retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
     status.classList.toggle("is-synced",lyricsMode==="synced");
     if(lyricsMode==="loading"){
-      status.textContent="Loading";
-      content.innerHTML=renderLyricsPlaceholder("loader-circle","Finding your lyrics","Matching the song title, artist and duration.");
+      status.textContent=lyricsText("Loading","लोड हो रहे हैं");
+      content.innerHTML=renderLyricsPlaceholder("loader-circle",lyricsText("Finding your lyrics","आपके गाने के लिरिक्स खोज रहे हैं"),lyricsText("Matching the song title, artist and duration.","गाने का नाम, कलाकार और अवधि मिलाई जा रही है।"));
     }else if(lyricsMode==="synced"){
-      status.textContent="Live sync";
+      status.textContent=lyricsText("Live sync","लाइव सिंक");
       content.innerHTML='<div class="lyrics-lines">'+lyricsLines.map(function(line,index){
         return '<button class="lyric-line" type="button" data-action="seek-lyrics" data-seconds="'+line.time.toFixed(3)+'" data-lyrics-index="'+index+'"><span class="lyric-line-time">'+formatTime(line.time)+'</span>'+esc(line.text)+'</button>';
       }).join("")+'</div>';
     }else if(lyricsMode==="plain"){
-      status.textContent="Plain lyrics";
+      status.textContent=lyricsText("Plain lyrics","साधारण लिरिक्स");
       content.innerHTML='<div class="lyrics-plain">'+lyricsPlainLines.map(function(line){return '<p>'+esc(line)+'</p>'}).join("")+'</div>';
     }else if(lyricsMode==="instrumental"){
-      status.textContent="Instrumental";
-      content.innerHTML=renderLyricsPlaceholder("music-2","Instrumental track","This track is marked as instrumental, so there are no lyrics to display.");
+      status.textContent=lyricsText("Instrumental","इंस्ट्रूमेंटल");
+      content.innerHTML=renderLyricsPlaceholder("music-2",lyricsText("Instrumental track","इंस्ट्रूमेंटल ट्रैक"),lyricsText("This track is marked as instrumental, so there are no lyrics to display.","इस ट्रैक को इंस्ट्रूमेंटल के रूप में मार्क किया गया है, इसलिए लिरिक्स उपलब्ध नहीं हैं।"));
     }else if(lyricsMode==="not-found"){
-      status.textContent="Not found";
-      content.innerHTML=renderLyricsPlaceholder("captions","Lyrics not found","No matching lyrics are available for this track yet. You can try again later.");
+      status.textContent=lyricsText("Not found","नहीं मिले");
+      content.innerHTML=renderLyricsPlaceholder("captions",lyricsText("Lyrics not found","लिरिक्स नहीं मिले"),lyricsText("No matching lyrics are available for this track yet. You can try again later.","इस गाने के लिए अभी मैचिंग लिरिक्स उपलब्ध नहीं हैं। बाद में फिर कोशिश करें।"));
     }else if(lyricsMode==="error"){
-      status.textContent="Unavailable";
-      content.innerHTML=renderLyricsPlaceholder("wifi-off","Could not load lyrics",lyricsErrorMessage||"Check your connection and try again.");
+      status.textContent=lyricsText("Unavailable","उपलब्ध नहीं");
+      content.innerHTML=renderLyricsPlaceholder("wifi-off",lyricsText("Could not load lyrics","लिरिक्स लोड नहीं हो पाए"),lyricsErrorMessage||lyricsText("Check your connection and try again.","इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।"));
     }else{
-      status.textContent="Waiting";
-      content.innerHTML=renderLyricsPlaceholder("captions","Your song, your words","Start playing a track to load its lyrics.");
+      status.textContent=lyricsText("Waiting","इंतज़ार");
+      content.innerHTML=renderLyricsPlaceholder("captions",lyricsText("Your song, your words","आपका गाना, आपके लिरिक्स"),lyricsText("Start playing a track to load its lyrics.","लिरिक्स देखने के लिए कोई गाना चलाएँ।"));
     }
     lyricsActiveIndex=-1;
     if(lyricsMode==="synced")syncLyricsToTime(audio.currentTime||0,true);
@@ -4774,7 +4780,7 @@ button:focus-visible{
     renderLyricsPanel();
   }
   function openLyrics(){
-    if(!state.current){toast("Play a song first to open Live Lyrics.");return}
+    if(!state.current){toast(lyricsText("Play a song first to open Live Lyrics.","लाइव लिरिक्स देखने के लिए पहले कोई गाना चलाएँ।"));return}
     const modal=$("#lyricsModal");
     if(!modal)return;
     modal.classList.add("open");modal.setAttribute("aria-hidden","false");
