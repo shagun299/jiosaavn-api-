@@ -4624,6 +4624,35 @@ button:focus-visible{
     });
     return bestScore>=75?best:null;
   }
+  async function fetchNativeJioSaavnLyrics(track,requestId){
+    if(!track||!track.id)return null;
+    try{
+      const response=await fetch("/api/songs/"+encodeURIComponent(String(track.id))+"/lyrics",{
+        method:"GET",
+        headers:{accept:"application/json"}
+      });
+      if(!response.ok)return null;
+      const body=await response.json();
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      const data=body&&body.data;
+      const lyrics=String(data&&data.lyrics||"").trim();
+      if(!lyrics)return null;
+      const timed=parseSyncedLyrics(lyrics);
+      return {
+        trackName:track.title||"",
+        artistName:track.artist||"",
+        albumName:track.album||"",
+        duration:Number(track.duration)||0,
+        plainLyrics:lyrics,
+        syncedLyrics:timed.length?lyrics:"",
+        lyricsSource:"JioSaavn",
+        lyricsCopyright:data.copyright||null,
+        snippet:data.snippet||null
+      };
+    }catch(error){
+      return null;
+    }
+  }
   async function fetchLyricsRecord(track,requestId){
     const title=String(track.title||"").trim();
     const artist=String(track.artist||"").trim();
@@ -4633,14 +4662,27 @@ button:focus-visible{
     if(album)exactParams.set("album_name",album);
     const duration=Number(track.duration)||0;
     if(duration>0&&duration<=3600)exactParams.set("duration",String(Math.round(duration)));
-    const exact=await requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId);
+    let exact=null,match=null,lrclibError=null;
+    try{
+      exact=await requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId);
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      if(exact&&exact.syncedLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
+      const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
+      const results=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId);
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      match=chooseLrclibMatch(results,track);
+      if(match&&match.syncedLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
+    }catch(error){
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      lrclibError=error;
+    }
+    const native=await fetchNativeJioSaavnLyrics(track,requestId);
     if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-    if(exact&&(exact.syncedLyrics||exact.plainLyrics||exact.instrumental))return exact;
-    const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-    const results=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId);
-    if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-    const match=chooseLrclibMatch(results,track);
-    return match||null;
+    if(native)return native;
+    if(exact&&exact.plainLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
+    if(match&&match.plainLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
+    if(lrclibError)throw lrclibError;
+    return null;
   }
   function parseSyncedLyrics(raw){
     const parsed=[],timestampPattern=/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
@@ -4684,7 +4726,9 @@ button:focus-visible{
     }else{
       cover.removeAttribute("src");title.textContent="Choose a song";artist.textContent="Lyrics will follow the music.";
     }
-    retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
+const source=$("#lyricsSource");
+    if(source)source.textContent=lyricsRecord&&lyricsRecord.lyricsSource==="JioSaavn"?"Lyrics provided by JioSaavn":"Lyrics provided by LRCLIB";
+        retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
     status.classList.toggle("is-synced",lyricsMode==="synced");
     if(lyricsMode==="loading"){
       status.textContent=lyricsText("Loading","लोड हो रहे हैं");
@@ -4789,7 +4833,7 @@ button:focus-visible{
     if(!modal)return;
     modal.classList.add("open");modal.setAttribute("aria-hidden","false");
     updateLyricsButtonState();
-    if(lyricsTrackKey!==lyricsTrackKeyFor(state.current))loadLyricsForTrack(state.current,false);
+    if(lyricsTrackKey!==lyricsTrackKeyFor(state.current)||lyricsMode==="idle")loadLyricsForTrack(state.current,false);
     else renderLyricsPanel();
     const closeButton=$('[data-action="close-lyrics"]',modal);
     if(closeButton)closeButton.focus({preventScroll:true});
@@ -4813,7 +4857,16 @@ button:focus-visible{
     $("#npAlbum").textContent=track.album||"";
     document.title=track.title+" · Sonic Boom";
     updateLikeButtons();updatePlayButtons();renderQueue();
-    loadLyricsForTrack(track,false);updateLyricsButtonState();
+    const lyricsModal=$("#lyricsModal");
+    if(lyricsModal&&lyricsModal.classList.contains("open")){
+      loadLyricsForTrack(track,false);
+    }else if(lyricsTrackKey!==lyricsTrackKeyFor(track)){
+      lyricsRequestId++;
+      lyricsTrackKey=lyricsTrackKeyFor(track);
+      lyricsTrack=track;
+      lyricsMode="idle";lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsActiveIndex=-1;
+    }
+    updateLyricsButtonState();
   }
   function updatePlaybackControlUI(){
     $$('[data-action="shuffle"]').forEach(function(button){
