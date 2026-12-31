@@ -2884,6 +2884,208 @@ button:focus-visible{
 @media(prefers-reduced-motion:reduce){.lyrics-modal,.lyric-line{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="sonic-boom-profile-row-alignment">
+/* One shared track-row grid for every My Profile listening list. */
+.profile-section .song-list{
+  display:grid!important;
+  gap:6px!important;
+  margin-top:11px!important;
+}
+.profile-section .song-row{
+  display:grid!important;
+  grid-template-columns:24px 48px minmax(0,1fr) 194px!important;
+  grid-template-areas:"index cover meta actions"!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  gap:13px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:72px!important;
+  padding:9px 12px!important;
+  margin:0!important;
+  border:1px solid var(--line)!important;
+  border-radius:14px!important;
+  background:var(--panel)!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+}
+.profile-section .song-row:hover{
+  background:var(--panel2)!important;
+  border-color:var(--glass-border)!important;
+}
+.profile-section .song-index{
+  grid-area:index!important;
+  display:grid!important;
+  place-items:center!important;
+  width:24px!important;
+  min-width:0!important;
+  color:var(--muted)!important;
+  font-size:11px!important;
+  font-weight:750!important;
+  font-variant-numeric:tabular-nums!important;
+}
+.profile-section .song-row .song-cover{
+  grid-area:cover!important;
+  display:block!important;
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  flex:none!important;
+  margin:0!important;
+  object-fit:cover!important;
+  border-radius:9px!important;
+}
+.profile-section .song-row .song-meta{
+  grid-area:meta!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  align-items:flex-start!important;
+  gap:4px!important;
+  min-width:0!important;
+  width:100%!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-align:left!important;
+}
+.profile-section .song-row .song-meta strong,
+.profile-section .song-row .song-meta span{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  white-space:nowrap!important;
+  text-align:left!important;
+}
+.profile-section .song-row .song-meta strong{
+  color:var(--text)!important;
+  font-size:12px!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+}
+.profile-section .song-row .song-meta span{
+  color:var(--muted)!important;
+  font-size:10px!important;
+  line-height:1.3!important;
+}
+.profile-section .song-row .song-album,
+.profile-section .song-row .song-duration{
+  display:none!important;
+}
+.profile-section .song-row .row-actions{
+  grid-area:actions!important;
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  justify-self:end!important;
+  gap:5px!important;
+  width:194px!important;
+  min-width:194px!important;
+  max-width:194px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+.profile-section .song-row .row-actions .tiny-btn{
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:38px!important;
+  min-height:38px!important;
+  margin:0!important;
+  padding:0!important;
+  flex:none!important;
+  border-radius:10px!important;
+  box-sizing:border-box!important;
+}
+.profile-section .song-row .row-actions .tiny-btn svg{
+  width:16px!important;
+  height:16px!important;
+}
+
+/* Portrait phones: identity first, then a full-width evenly spaced action rail. */
+@media(max-width:640px) and (orientation:portrait){
+  .profile-section .song-list{gap:8px!important;margin-top:10px!important}
+  .profile-section .song-row{
+    grid-template-columns:20px 44px minmax(0,1fr)!important;
+    grid-template-areas:"index cover meta" "actions actions actions"!important;
+    column-gap:10px!important;
+    row-gap:9px!important;
+    min-height:0!important;
+    padding:10px!important;
+    border-radius:13px!important;
+  }
+  .profile-section .song-index{
+    width:20px!important;
+    font-size:10px!important;
+  }
+  .profile-section .song-row .song-cover{
+    width:44px!important;height:44px!important;
+    min-width:44px!important;min-height:44px!important;
+  }
+  .profile-section .song-row .song-meta{gap:4px!important}
+  .profile-section .song-row .song-meta strong{font-size:11px!important}
+  .profile-section .song-row .song-meta span{font-size:9px!important}
+  .profile-section .song-row .row-actions{
+    grid-column:1/-1!important;
+    grid-row:2!important;
+    justify-self:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    gap:8px!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn{
+    height:40px!important;
+    min-height:40px!important;
+    border-radius:10px!important;
+  }
+}
+@media(max-width:380px) and (orientation:portrait){
+  .profile-section .song-row{
+    grid-template-columns:18px 40px minmax(0,1fr)!important;
+    column-gap:8px!important;
+    padding:9px!important;
+  }
+  .profile-section .song-index{width:18px!important;font-size:9px!important}
+  .profile-section .song-row .song-cover{
+    width:40px!important;height:40px!important;
+    min-width:40px!important;min-height:40px!important;
+  }
+  .profile-section .song-row .row-actions{gap:6px!important}
+  .profile-section .song-row .row-actions .tiny-btn{height:38px!important;min-height:38px!important}
+}
+
+/* Landscape phones keep all identity fields and controls on one aligned baseline. */
+@media(orientation:landscape) and (max-width:1100px) and (max-height:600px){
+  .profile-section .song-row{
+    grid-template-columns:22px 46px minmax(0,1fr) 194px!important;
+    grid-template-areas:"index cover meta actions"!important;
+    gap:12px!important;
+    min-height:66px!important;
+    padding:8px 11px!important;
+  }
+  .profile-section .song-row .song-cover{
+    width:46px!important;height:46px!important;
+    min-width:46px!important;min-height:46px!important;
+  }
+  .profile-section .song-row .row-actions{
+    grid-column:4!important;
+    grid-row:1!important;
+    width:194px!important;min-width:194px!important;max-width:194px!important;
+    gap:5px!important;
+  }
+  .profile-section .song-row .row-actions .tiny-btn{height:38px!important;min-height:38px!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
