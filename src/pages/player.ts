@@ -2024,11 +2024,11 @@ button:focus-visible{
     .profile-banner{display:none!important}
     .profile-page{
       display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-      column-gap:30px;row-gap:0;max-width:1240px;margin:0 auto;padding:8px 0 42px;
+      column-gap:30px;row-gap:0;max-width:1240px;margin:0 auto;padding:30px 0 42px;
     }
     .profile-header{
       grid-column:1/-1;display:grid;grid-template-columns:72px minmax(0,1fr) auto;
-      align-items:center;gap:18px;padding:4px 0 22px;margin:0 0 4px;
+      align-items:center;gap:18px;padding:8px 0 22px;margin:0 0 4px!important;
       border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;
     }
     .profile-avatar{
@@ -2106,7 +2106,7 @@ button:focus-visible{
       border-top:1px solid var(--line);font-size:9px;color:var(--muted);
     }
     @media(max-width:900px){
-      .profile-page{grid-template-columns:minmax(0,1fr);column-gap:0;padding-top:3px}
+      .profile-page{grid-template-columns:minmax(0,1fr);column-gap:0;padding-top:22px}
       .profile-header{grid-column:1;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:3px 0 16px}
       .profile-avatar{width:58px;height:58px;flex-basis:58px;font-size:22px}
       .profile-identity h1{font-size:23px;letter-spacing:-.7px}
@@ -2700,7 +2700,7 @@ button:focus-visible{
     else if(page==="library")renderLibrary();
     else if(page==="liked")renderLiked();
     else if(page==="recent")renderRecent();
-    else if(page==="profile")renderProfile();
+    else if(page==="profile"){renderProfile();const profileContent=$("#content");if(profileContent)profileContent.scrollTop=0;}
     else if(page.indexOf("playlist:")===0)renderPlaylist(page.slice(9));
     icons();
   }
