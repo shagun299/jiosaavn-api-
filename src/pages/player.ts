@@ -3086,6 +3086,61 @@ button:focus-visible{
 }
 </style>
 
+
+<style id="sonic-boom-smooth-discover">
+.discover-playlist-grid{align-content:start;contain:layout style}
+.discover-playlist-card{
+  min-width:0;min-height:112px;will-change:transform;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,opacity .18s ease;
+}
+.discover-playlist-card:not(:disabled):hover{transform:translateY(-2px)}
+.discover-playlist-card.is-unavailable{
+  opacity:.7;cursor:default;filter:saturate(.65);
+}
+.discover-playlist-card.is-unavailable .discover-play-icon{
+  color:var(--muted);background:var(--fill-2);
+}
+.discover-playlist-copy{min-width:0}
+.discover-playlist-copy strong,.discover-playlist-copy small{
+  display:block;overflow:hidden;text-overflow:ellipsis;
+}
+.discover-playlist-copy small{line-height:1.45}
+.discover-notice{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:14px 0;padding:11px 13px;border:1px solid var(--line);
+  border-radius:13px;background:var(--glass-bg);color:var(--muted);
+  font-size:11px;line-height:1.45;
+}
+.discover-notice.is-subtle{background:transparent}
+.discover-notice .filter-chip{flex:0 0 auto;min-height:34px;padding:0 12px}
+.discover-local-note{
+  margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);
+  border-radius:11px;background:var(--glass-bg);color:var(--muted);
+  font-size:10px;line-height:1.45;
+}
+.discover-skeleton-card{pointer-events:none;border-color:var(--line);background:var(--panel)}
+.discover-skeleton-card .discover-cover-grid,
+.discover-skeleton-card .discover-playlist-copy strong,
+.discover-skeleton-card .discover-playlist-copy small,
+.discover-skeleton-card .discover-play-icon{
+  background:linear-gradient(100deg,var(--fill-2) 20%,var(--surface) 38%,var(--fill-2) 58%);
+  background-size:200% 100%;animation:discoverShimmer 1.25s linear infinite;
+}
+.discover-skeleton-card .discover-cover-grid{min-height:88px}
+.discover-skeleton-card .discover-playlist-copy strong{height:12px;width:72%;border-radius:8px}
+.discover-skeleton-card .discover-playlist-copy small{height:9px;width:92%;margin-top:10px;border-radius:8px}
+.discover-skeleton-card .discover-play-icon{width:34px;height:34px;border-radius:50%}
+@keyframes discoverShimmer{to{background-position:-200% 0}}
+@media(max-width:640px){
+  .discover-notice{align-items:flex-start;font-size:10px}
+  .discover-notice .filter-chip{min-height:32px}
+  .discover-playlist-card{min-height:104px}
+}
+@media(prefers-reduced-motion:reduce){
+  .discover-playlist-card,.discover-skeleton-card *{animation:none!important;transition:none!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -3955,12 +4010,34 @@ button:focus-visible{
   function sectionHeading(title,count){
     return '<div class="result-section-head"><h2>'+title+'</h2><span>'+(count||0)+' results</span></div>';
   }
+  const searchResponseCache=new Map();
+  const searchRequestsInFlight=new Map();
   async function searchSongs(query,type,limit,page){
-    const encoded=encodeURIComponent(String(query||"").trim());
-    if(type==="all")return api("/search?query="+encoded);
+    const clean=String(query||"").trim();
+    const encoded=encodeURIComponent(clean);
     const pageNumber=Math.max(1,Number(page)||1);
     const resultLimit=Math.max(1,Math.min(50,Number(limit)||30));
-    return api("/search/"+type+"?query="+encoded+"&page="+pageNumber+"&limit="+resultLimit);
+    const searchType=type||"all";
+    const key=[searchType,clean.toLowerCase(),pageNumber,resultLimit].join("|");
+    const cached=searchResponseCache.get(key);
+    if(cached&&cached.expiresAt>Date.now())return cached.data;
+    if(searchRequestsInFlight.has(key))return searchRequestsInFlight.get(key);
+    const request=searchType==="all"
+      ?api("/search?query="+encoded)
+      :api("/search/"+searchType+"?query="+encoded+"&page="+pageNumber+"&limit="+resultLimit);
+    const pending=request.then(function(data){
+      const rows=searchType==="all"
+        ?(data&&data.songs&&Array.isArray(data.songs.results)?data.songs.results:[])
+        :(data&&Array.isArray(data.results)?data.results:[]);
+      // Cache successful results longer; briefly cache empty results to avoid rapid retry loops.
+      searchResponseCache.set(key,{data:data,expiresAt:Date.now()+(rows.length?90000:12000)});
+      if(searchResponseCache.size>80)searchResponseCache.delete(searchResponseCache.keys().next().value);
+      return data;
+    }).finally(function(){
+      if(searchRequestsInFlight.get(key)===pending)searchRequestsInFlight.delete(key);
+    });
+    searchRequestsInFlight.set(key,pending);
+    return pending;
   }
   function quickPickSongs(){
     return [
@@ -4419,18 +4496,129 @@ button:focus-visible{
     });
     return selected;
   }
-  function discoverPlaylistCard(playlist){
-    const covers=discoverCoverTracks(playlist).map(function(track){
-      return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">';
+  const DISCOVER_CACHE_KEY="sonora-discover-cache-v1";
+  const DISCOVER_CACHE_TTL=15*60*1000;
+  const DISCOVER_CACHE_MAX_AGE=7*24*60*60*1000;
+  let discoverLoadPromise=null;
+  let discoverRequestToken=0;
+  function serializeDiscoverTrack(track){
+    const item=normalizeSong(track);
+    return {
+      id:item.id,title:item.title,artist:item.artist,album:item.album,image:item.image,
+      duration:item.duration,url:item.url,language:item.language,
+      downloadUrl:Array.isArray(item.downloadUrl)?item.downloadUrl:[]
+    };
+  }
+  function readDiscoverSnapshot(){
+    const snapshot=read(DISCOVER_CACHE_KEY,null);
+    if(!snapshot||!Number(snapshot.savedAt)||!Array.isArray(snapshot.playlists))return null;
+    if(Date.now()-Number(snapshot.savedAt)>DISCOVER_CACHE_MAX_AGE)return null;
+    const byId=new Map(snapshot.playlists.map(function(item){return [String(item.id),item]}));
+    return {
+      savedAt:Number(snapshot.savedAt),
+      playlists:DISCOVER_CATEGORIES.map(function(category){
+        const stored=byId.get(category.id);
+        return Object.assign({},category,{
+          tracks:stored&&Array.isArray(stored.tracks)?stored.tracks.map(normalizeSong).filter(function(track){return track.id}):[]
+        });
+      }),
+      popular:Array.isArray(snapshot.popular)?snapshot.popular.map(normalizeSong).filter(function(track){return track.id}):[]
+    };
+  }
+  function writeDiscoverSnapshot(playlists,popular){
+    const hasTracks=(playlists||[]).some(function(item){return item.tracks&&item.tracks.length})||(popular||[]).length;
+    if(!hasTracks)return;
+    const snapshot={
+      savedAt:Date.now(),
+      playlists:(playlists||[]).map(function(item){
+        return {id:item.id,tracks:(item.tracks||[]).slice(0,25).map(serializeDiscoverTrack)};
+      }),
+      popular:(popular||[]).slice(0,20).map(serializeDiscoverTrack)
+    };
+    save(DISCOVER_CACHE_KEY,snapshot);
+  }
+  function discoverSkeletonCards(){
+    return Array.from({length:8},function(){
+      return '<div class="discover-playlist-card discover-skeleton-card" aria-hidden="true"><span class="discover-cover-grid"></span><span class="discover-playlist-copy"><strong></strong><small></small></span><span class="discover-play-icon"></span></div>';
     }).join("");
-    return '<button class="discover-playlist-card" data-action="open-discover-playlist" data-id="'+esc(playlist.id)+'"><span class="discover-cover-grid">'+(covers||'<span class="discover-cover-empty">♫</span>')+'</span><span class="discover-playlist-copy"><strong>'+esc(playlist.title)+'</strong><small>'+playlist.tracks.length+' songs · '+esc(playlist.subtitle)+'</small></span><span class="discover-play-icon"><i data-lucide="play"></i></span></button>';
+  }
+  function discoverPlaylistCard(playlist){
+    const tracks=Array.isArray(playlist.tracks)?playlist.tracks:[];
+    const ready=tracks.length>0;
+    const covers=discoverCoverTracks(playlist).map(function(track){
+      return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.2">';
+    }).join("");
+    const opener=ready
+      ?'<button class="discover-playlist-card" data-action="open-discover-playlist" data-id="'+esc(playlist.id)+'">'
+      :'<div class="discover-playlist-card is-unavailable" aria-disabled="true">';
+    const closer=ready?"</button>":"</div>";
+    const count=ready?tracks.length+" songs":"Catalogue temporarily unavailable";
+    return opener+
+      '<span class="discover-cover-grid">'+(covers||'<span class="discover-cover-empty">♫</span>')+'</span>'+
+      '<span class="discover-playlist-copy"><strong>'+esc(playlist.title)+'</strong><small>'+esc(count)+' · '+esc(playlist.subtitle)+'</small></span>'+
+      '<span class="discover-play-icon">'+(ready?'<i data-lucide="play"></i>':'<i data-lucide="clock-3"></i>')+'</span>'+closer;
+  }
+  function renderDiscoverPopular(popular){
+    const target=$("#discoverResults"),title=$("#discoverPopularTitle"),description=$("#discoverPopularDescription");
+    if(!target)return;
+    const rows=(popular||[]).filter(function(track){return track&&track.id});
+    if(rows.length){
+      state.results=rows;
+      if(title)title.textContent="Popular right now";
+      if(description)description.textContent="Fresh tracks from the live catalogue.";
+      target.innerHTML=rows.map(trackRow).join("");
+      return;
+    }
+    const localTracks=[];
+    const seen=new Set();
+    state.history.concat(state.liked).forEach(function(track){
+      if(!track||!track.id||seen.has(String(track.id)))return;
+      seen.add(String(track.id));localTracks.push(track);
+    });
+    if(localTracks.length){
+      state.results=localTracks.slice(0,12);
+      if(title)title.textContent="Your recent listens";
+      if(description)description.textContent="Your saved listening stays available while the catalogue reconnects.";
+      target.innerHTML='<div class="discover-local-note">Showing your own listening history while fresh recommendations are unavailable.</div>'+state.results.map(trackRow).join("");
+    }else{
+      state.results=[];
+      if(title)title.textContent="Popular right now";
+      if(description)description.textContent="Fresh tracks from the catalogue.";
+      target.innerHTML='<div class="empty-state">Popular tracks are temporarily unavailable. Your songs and playlists remain safe in Library.</div>';
+    }
+  }
+  function renderDiscoverSnapshot(playlists,popular,notice){
+    const target=$("#discoverPlaylistGrid");
+    if(!target||state.page!=="discover"||state.discoverCurrentId)return;
+    state.discoverPlaylists={};
+    (playlists||[]).forEach(function(playlist){state.discoverPlaylists[playlist.id]=playlist});
+    target.innerHTML=(playlists||[]).map(discoverPlaylistCard).join("");
+    const noticeNode=$("#discoverNotice");
+    if(noticeNode){
+      const hasAny=(playlists||[]).some(function(item){return item.tracks&&item.tracks.length});
+      const allAvailable=(playlists||[]).length&& (playlists||[]).every(function(item){return item.tracks&&item.tracks.length});
+      if(notice&&notice.message){
+        noticeNode.innerHTML='<div class="discover-notice" role="status"><span>'+esc(notice.message)+'</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
+      }else if(!hasAny){
+        noticeNode.innerHTML='<div class="discover-notice" role="status"><span>The music catalogue is temporarily returning no tracks. Try again shortly.</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
+      }else if(!allAvailable){
+        noticeNode.innerHTML='<div class="discover-notice is-subtle" role="status"><span>Some mixes are unavailable right now. Available mixes are ready to play.</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
+      }else{
+        noticeNode.innerHTML="";
+      }
+    }
+    renderDiscoverPopular(popular||[]);
+    icons();
   }
   function renderDiscoverPlaylist(id){
     const playlist=state.discoverPlaylists[id];
-    if(!playlist)return renderDiscover();
+    if(!playlist||!Array.isArray(playlist.tracks)||!playlist.tracks.length){
+      toast("This mix is temporarily unavailable. Try refreshing New.");
+      return;
+    }
     state.discoverCurrentId=id;
     const content=$("#content");
-    const covers=discoverCoverTracks(playlist).map(function(track){return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.2">'}).join("");
+    const covers=discoverCoverTracks(playlist).map(function(track){return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.2">'}).join("");
     content.innerHTML=
       '<button class="text-button discover-back" data-action="back-to-discover">‹ All playlists</button>'+
       '<div class="discover-playlist-hero"><div class="discover-cover-grid discover-cover-large">'+covers+'</div><div><div class="eyebrow">SONIC BOOM MIX</div><h1 class="page-title">'+esc(playlist.title)+'</h1><p class="page-subtitle">'+esc(playlist.subtitle)+' · '+playlist.tracks.length+' songs</p><button class="primary-btn" data-action="play-discover-playlist" data-id="'+esc(id)+'"><i data-lucide="play"></i> Play all</button></div></div>'+
@@ -4438,61 +4626,61 @@ button:focus-visible{
       '<div class="song-list">'+playlist.tracks.map(trackRow).join("")+'</div>';
     icons();
   }
-  function renderDiscover(){
+  function refreshDiscoverData(force){
+    if(discoverLoadPromise&&!force)return discoverLoadPromise;
+    const request=++discoverRequestToken;
+    const jobs=DISCOVER_CATEGORIES.map(function(category){
+      return searchSongs(category.query,"songs",25,1).then(function(data){
+        const rows=data&&Array.isArray(data.results)?data.results:[];
+        return Object.assign({},category,{tracks:rows.map(normalizeSong).filter(function(track){return track.id}).slice(0,25)});
+      });
+    });
+    jobs.push(searchSongs("trending songs hindi","songs",20,1).then(function(data){
+      return (data&&Array.isArray(data.results)?data.results:[]).map(normalizeSong).filter(function(track){return track.id}).slice(0,20);
+    }));
+    const task=Promise.allSettled(jobs).then(function(outcomes){
+      if(request!==discoverRequestToken)return;
+      const playlists=outcomes.slice(0,DISCOVER_CATEGORIES.length).map(function(outcome,index){
+        if(outcome.status==="fulfilled")return outcome.value;
+        return Object.assign({},DISCOVER_CATEGORIES[index],{tracks:[]});
+      });
+      const popularOutcome=outcomes[outcomes.length-1];
+      const popular=popularOutcome.status==="fulfilled"?popularOutcome.value:[];
+      const loaded=playlists.some(function(item){return item.tracks.length})||popular.length>0;
+      if(loaded)writeDiscoverSnapshot(playlists,popular);
+      if(state.page==="discover"&&!state.discoverCurrentId){
+        renderDiscoverSnapshot(playlists,popular,loaded?null:{message:"The catalogue is temporarily unavailable. Your saved music is untouched."});
+      }
+      return {playlists:playlists,popular:popular,loaded:loaded};
+    }).catch(function(){
+      if(request===discoverRequestToken&&state.page==="discover"&&!state.discoverCurrentId){
+        renderDiscoverSnapshot(DISCOVER_CATEGORIES.map(function(category){return Object.assign({},category,{tracks:[]})}),[],{message:"The catalogue could not be reached. Please retry in a moment."});
+      }
+      return {loaded:false};
+    });
+    discoverLoadPromise=task;
+    task.then(function(){if(discoverLoadPromise===task)discoverLoadPromise=null},function(){if(discoverLoadPromise===task)discoverLoadPromise=null});
+    return task;
+  }
+  function renderDiscover(forceRefresh){
     const content=$("#content");
     state.discoverCurrentId="";
     content.innerHTML=
-      '<h1 class="page-title">Made for every mood</h1><p class="page-subtitle">Ready-made mixes with 20–25 tracks from the music catalogue.</p>'+
-      '<div id="discoverPlaylistGrid" class="discover-playlist-grid"><div class="loading">Loading your mixes…</div></div>'+
-      '<section class="section"><div class="section-head"><div><h2>Popular right now</h2><p>Fresh tracks from the catalogue.</p></div></div><div id="discoverResults" class="song-list"><div class="loading">Loading popular tracks…</div></div></section>';
+      '<h1 class="page-title">Made for every mood</h1><p class="page-subtitle">Ready-made mixes with up to 25 tracks from the music catalogue.</p>'+
+      '<div id="discoverNotice"></div>'+
+      '<div id="discoverPlaylistGrid" class="discover-playlist-grid">'+discoverSkeletonCards()+'</div>'+
+      '<section class="section"><div class="section-head"><div><h2 id="discoverPopularTitle">Popular right now</h2><p id="discoverPopularDescription">Fresh tracks from the catalogue.</p></div></div><div id="discoverResults" class="song-list"><div class="loading">Loading popular tracks…</div></div></section>';
     icons();
-    Promise.all(DISCOVER_CATEGORIES.map(async function(category){
-      let tracks=[];
-      try{
-        const first=await searchSongs(category.query,"songs",25,1);
-        tracks=(first&&first.results?first.results:[]).map(normalizeSong).filter(function(track){return track.id});
-      }catch(error){}
-      if(tracks.length<20){
-        try{
-          const second=await searchSongs(category.query,"songs",25,2);
-          const seen=new Set(tracks.map(function(track){return String(track.id)}));
-          (second&&second.results?second.results:[]).map(normalizeSong).forEach(function(track){
-            if(track.id&&!seen.has(String(track.id))){seen.add(String(track.id));tracks.push(track)}
-          });
-        }catch(error){}
-      }
-      const fallbackQueries=category.fallbacks||[];
-      for(let fallbackIndex=0;tracks.length<20&&fallbackIndex<fallbackQueries.length;fallbackIndex++){
-        try{
-          const extra=await searchSongs(fallbackQueries[fallbackIndex],"songs",25,1);
-          const seen=new Set(tracks.map(function(track){return String(track.id)}));
-          (extra&&extra.results?extra.results:[]).map(normalizeSong).forEach(function(track){
-            if(track.id&&!seen.has(String(track.id))){seen.add(String(track.id));tracks.push(track)}
-          });
-        }catch(error){}
-      }
-      return Object.assign({},category,{tracks:tracks.slice(0,25)});
-    })).then(function(playlists){
-      const target=$("#discoverPlaylistGrid");if(!target)return;
-      state.discoverPlaylists={};
-      playlists.forEach(function(playlist){state.discoverPlaylists[playlist.id]=playlist});
-      target.innerHTML=playlists.map(discoverPlaylistCard).join("");
-      icons();
-    }).catch(function(){
-      const target=$("#discoverPlaylistGrid");
-      if(target)target.innerHTML='<div class="empty-state">Could not load playlists right now. Try again in a moment.</div>';
-    });
-    searchSongs("trending songs hindi","songs",20,1).then(function(data){
-      const rows=(data&&data.results?data.results:[]).map(normalizeSong).filter(function(track){return track.id});
-      state.results=rows;
-      const target=$("#discoverResults");
-      if(target){target.innerHTML=rows.length?rows.map(trackRow).join(""):'<div class="empty-state">No tracks available at the moment.</div>';icons()}
-    }).catch(function(){
-      const target=$("#discoverResults");
-      if(target)target.innerHTML='<div class="empty-state">Could not load recommendations right now.</div>';
-    });
+    const cached=readDiscoverSnapshot();
+    if(cached){
+      renderDiscoverSnapshot(cached.playlists,cached.popular,{
+        message:Date.now()-cached.savedAt>DISCOVER_CACHE_TTL?"Showing your saved mixes while fresh recommendations update.":""
+      });
+      if(!forceRefresh&&Date.now()-cached.savedAt<=DISCOVER_CACHE_TTL)return;
+    }
+    refreshDiscoverData(!!forceRefresh);
   }
-  function renderLibrary(){
+    function renderLibrary(){
     const content=$("#content");
     const filter=state.libraryFilter||"playlists";
     const allTracks=state.liked.concat(state.history).filter(function(track,index,all){
@@ -5529,6 +5717,8 @@ const source=$("#lyricsSource");
       const playlist=state.discoverPlaylists[id];if(playlist&&playlist.tracks.length)playTrack(playlist.tracks[0],playlist.tracks);
     }else if(action==="back-to-discover"){
       renderDiscover();
+    }else if(action==="retry-discover"){
+      refreshDiscoverData(true);
     }else if(action==="open-queue")openQueue();
     else if(action==="close-queue")closeQueue();
     else if(action==="clear-queue")clearQueue();
