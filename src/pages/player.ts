@@ -2837,7 +2837,7 @@ button:focus-visible{
     const cover=type==="artists"?usableArtistArtwork(item.image):imageOf(item.image);
     if(type==="artists"){
       const initials=title.split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
-      return '<button class="entity-card" data-action="open-entity" data-type="'+type+'" data-id="'+esc(item.id)+'" aria-label="Open '+esc(title)+'"><div class="entity-art artist-profile-art"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+Number(index)||0+'" data-fallback-src="'+esc(cover)+'" '+(cover?'src="'+esc(cover)+'"':'')+' alt="'+esc(title)+' portrait" loading="lazy"></div><strong>'+esc(title)+'</strong><span>'+esc(artist)+'</span></button>';
+      return '<button class="entity-card" data-action="open-entity" data-type="'+type+'" data-id="'+esc(item.id)+'" aria-label="Open '+esc(title)+'"><div class="entity-art artist-profile-art"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+(Number(index)||0)+'" data-fallback-src="'+esc(cover)+'" '+(cover?'src="'+esc(cover)+'"':'')+' alt="'+esc(title)+' portrait" loading="lazy"></div><strong>'+esc(title)+'</strong><span>'+esc(artist)+'</span></button>';
     }
     return '<button class="entity-card" data-action="open-entity" data-type="'+type+'" data-id="'+esc(item.id)+'" aria-label="Open '+esc(title)+'"><img class="entity-art" src="'+esc(cover||"")+'" alt="" loading="lazy" onerror="this.style.opacity=.25"><strong>'+esc(title)+'</strong><span>'+esc(artist)+'</span></button>';
   }
