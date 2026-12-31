@@ -1993,6 +1993,17 @@ button:focus-visible{
     .queue-action:disabled{opacity:.2;cursor:not-allowed}
     .queue-action.remove:hover:not(:disabled){color:#ff8c9b}
     .queue-action svg{width:15px;height:15px}
+    .song-row .row-actions{gap:2px}
+    .song-row .row-actions .tiny-btn{width:26px;flex:0 0 26px}
+    .song-row{grid-template-columns:34px 44px minmax(0,1fr) minmax(70px,130px) 52px 138px}
+    @media(max-width:1050px){
+      .song-row{grid-template-columns:25px 42px minmax(0,1fr) 45px 138px}
+    }
+    @media(max-width:760px){
+      .song-row{grid-template-columns:18px 40px minmax(0,1fr) 130px;gap:7px}
+      .song-row .row-actions{gap:0}
+      .song-row .row-actions .tiny-btn{width:26px;flex-basis:26px}
+    }
     @media(max-width:420px){
       .queue-drawer{padding:20px 14px calc(18px + env(safe-area-inset-bottom))}
       .queue-actions{gap:0}
@@ -2809,7 +2820,7 @@ button:focus-visible{
     trackMap.set(String(track.id),track);
     scheduleTrackStreamMetadata(track);
     queueOriginalArtwork(track);
-    return '<div class="song-row" data-track-row="'+esc(track.id)+'" role="group" tabindex="0" aria-label="Song '+esc(track.title)+' by '+esc(track.artist||"Unknown artist")+'. Press Enter or Space to play."><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
+    return '<div class="song-row" data-track-row="'+esc(track.id)+'" role="group" tabindex="0" aria-label="Song '+esc(track.title)+' by '+esc(track.artist||"Unknown artist")+'. Press Enter or Space to play."><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue-next" data-id="'+esc(track.id)+'" title="Play next" aria-label="Play '+esc(track.title)+' next"><i data-lucide="skip-forward"></i></button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
   }
   function entityCard(item,type){
     const title=item.title||item.name||"Untitled";
@@ -3711,16 +3722,27 @@ button:focus-visible{
     state.queueIndex=index;
     return index;
   }
-  function addTrackToQueue(track){
+  function addTrackToQueue(track,position){
     if(!track||!track.id)return false;
     if(!Array.isArray(state.queue))state.queue=[];
     if(state.current&&!state.queue.some(function(item){return String(item.id)===String(state.current.id)}))state.queue.unshift(state.current);
     syncQueueCurrentIndex();
-    if(state.queue.some(function(item){return String(item.id)===String(track.id)})){
-      renderQueue();toast("This song is already in your queue");return false;
+    const existingIndex=state.queue.findIndex(function(item){return String(item.id)===String(track.id)});
+    if(existingIndex>=0){
+      if(position==="next"&&existingIndex!==state.queueIndex){
+        const moved=state.queue.splice(existingIndex,1)[0];
+        const currentIndex=syncQueueCurrentIndex();
+        const insertion=state.current?currentIndex+1:0;
+        state.queue.splice(insertion,0,moved);
+        syncQueueCurrentIndex();renderQueue();toast("Moved to play next");return true;
+      }
+      renderQueue();toast(existingIndex===state.queueIndex?"This song is already playing":"This song is already in your queue");return false;
     }
-    state.queue.push(track);
-    syncQueueCurrentIndex();renderQueue();toast("Added to queue");
+    if(position==="next"){
+      const insertion=state.current?state.queueIndex+1:0;
+      state.queue.splice(Math.max(0,insertion),0,track);
+    }else state.queue.push(track);
+    syncQueueCurrentIndex();renderQueue();toast(position==="next"?"Added to play next":"Added to queue");
     return true;
   }
   function removeQueueTrack(index){
@@ -3821,7 +3843,8 @@ button:focus-visible{
     const activeDiscoverPlaylist=state.page==="discover"&&state.discoverCurrentId&&state.discoverPlaylists[state.discoverCurrentId];
     const activeCollection=state.page==="liked"?state.liked:state.page==="recent"?state.history:activePlaylist?activePlaylist.tracks:activeDiscoverPlaylist?activeDiscoverPlaylist.tracks:state.results;
     if(action==="play-track"&&track)playTrack(track,activeCollection.length?activeCollection:null);
-    else if(action==="add-to-queue"&&track)addTrackToQueue(track);
+    else if(action==="add-to-queue"&&track)addTrackToQueue(track,"end");
+    else if(action==="add-to-queue-next"&&track)addTrackToQueue(track,"next");
     else if(action==="remove-queue-track")removeQueueTrack(Number(node.dataset.index));
     else if(action==="move-queue-item")moveQueueTrack(Number(node.dataset.index),node.dataset.direction==="up"?-1:1);
     else if(action==="add-to-playlist"&&track){
