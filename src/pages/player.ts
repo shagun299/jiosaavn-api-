@@ -4656,7 +4656,7 @@ button:focus-visible{
   }
   function updateLyricsButtonState(){
     const available=!!state.current;
-    $('[data-action="open-lyrics"]').forEach(function(button){
+    $$('[data-action="open-lyrics"]').forEach(function(button){
       button.disabled=!available;
       button.setAttribute("aria-disabled",String(!available));
       button.classList.toggle("is-active",!!($("#lyricsModal")&&$("#lyricsModal").classList.contains("open")));
