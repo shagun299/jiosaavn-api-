@@ -2834,7 +2834,9 @@ button:focus-visible{
     icons();
   }
   function showHomeTracks(rows){
-    const tracks=(rows||[]).map(normalizeSong).filter(function(t){return t.id});
+    // Keep the instant Aashiqui 2 pick at the top when live recommendations arrive.
+    // This prevents the initial poster from flashing away during the home-page upgrade.
+    const tracks=mergeSearchSongItems(quickPickSongs(),rows||[]).map(normalizeSong).filter(function(t){return t.id});
     state.results=tracks;
     const target=$("#freshFinds");
     if(!target)return;
@@ -2908,13 +2910,22 @@ button:focus-visible{
       ];
       const target=$("#homeMadeFor");
       if(target){
-        target.innerHTML=mixes.map(function(mix,index){
-          const track=tracks[index]||tracks[0];
+        // Keep the Aashiqui 2 artwork as a permanent featured pick instead of
+        // replacing every initial card when the live recommendation request resolves.
+        const featured=quickPickSongs()[0];
+        const featuredCard=featured?
+          '<button class="made-card" data-action="play-track" data-id="'+esc(featured.id)+'" aria-label="Play '+esc(featured.title)+'">'+
+            '<img src="'+esc(featured.image)+'" alt="" loading="lazy">'+
+            '<span class="made-card-shade"></span><span class="made-play"><i data-lucide="play"></i></span>'+
+            '<span class="made-copy"><strong>'+esc(featured.album||"Aashiqui 2")+'</strong><small>'+esc(featured.title)+' · '+esc(featured.artist)+'</small></span></button>':'';
+        const mixCards=mixes.slice(1).map(function(mix,mixIndex){
+          const track=tracks[mixIndex+1]||tracks[0];
           const art=track&&track.image?'<img src="'+esc(track.image)+'" alt="" loading="lazy">':'<div class="made-card-fallback"><i data-lucide="disc-3"></i></div>';
           return '<button class="made-card" data-query="'+esc(mix.query)+'" aria-label="Explore '+esc(mix.title)+'">'+
             art+'<span class="made-card-shade"></span><span class="made-play"><i data-lucide="play"></i></span>'+
             '<span class="made-copy"><strong>'+esc(mix.title)+'</strong><small>'+esc(mix.subtitle)+'</small></span></button>';
         }).join("");
+        target.innerHTML=featuredCard+mixCards;
         icons();
       }
     }).catch(function(error){
