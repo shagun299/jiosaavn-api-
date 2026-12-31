@@ -3015,7 +3015,8 @@ button:focus-visible{
     }
     artists=Array.from(new Set(artists)).sort();
     const duration=Math.round(Number(track.duration)||0);
-    return title+"|"+artists.join(",")+"|"+(duration>0?duration:"unknown");
+    const language=artworkText(item.language||item.lang||track.language||"");
+    return title+"|"+artists.join(",")+"|"+(duration>0?duration:"unknown")+"|"+language;
   }
   function songSourceScore(item){
     const album=String((item&&item.album&&item.album.name)||item&&item.album||"");
@@ -3252,7 +3253,7 @@ button:focus-visible{
     state.searchLoadingMore=true;updateSearchMoreControl();
     try{
       const addedItems=[],known=new Set(state.results.map(function(track){return songIdentityKey(track&&track.raw||track)}).filter(Boolean));
-      let scanned=0;
+      let scanned=0,reachedEnd=false;
       while(scanned<5&&addedItems.length<10){
         page++;
         const response=source==="artist"&&state.searchArtistId?
@@ -3261,7 +3262,7 @@ button:focus-visible{
         if(request!==state.searchRequest||query!==state.query)return;
         const rawRows=source==="artist"?(Array.isArray(response&&response.songs)?response.songs:Array.isArray(response&&response.results)?response.results:[]):(Array.isArray(response&&response.results)?response.results:[]);
         if(Number(response&&response.total)>0)total=Math.max(total,Number(response.total));
-        if(!rawRows.length)break;
+        if(!rawRows.length){reachedEnd=true;break}
         mergeSearchSongItems(rawRows).forEach(function(item){
           const key=songIdentityKey(item);
           if(!key||known.has(key))return;
@@ -3276,10 +3277,10 @@ button:focus-visible{
         const rows=$("#searchSongRows");
         if(rows)rows.insertAdjacentHTML("beforeend",added.map(trackRow).join(""));
         icons();
-        state.searchHasMore=state.results.length<state.searchTotal;
+        state.searchHasMore=!reachedEnd&&(state.searchTotal===0||state.results.length<state.searchTotal);
       }else{
-        state.searchHasMore=false;
-        toast("No more unique songs were found. Try a more specific search.");
+        state.searchHasMore=!reachedEnd&&(state.searchTotal===0||state.results.length<state.searchTotal);
+        toast(reachedEnd?"No more unique songs were found. Try a more specific search.":"These pages only had duplicates. Tap Load more to scan further.");
       }
     }catch(error){
       toast("More songs could not load. Please tap Load more to retry.");
