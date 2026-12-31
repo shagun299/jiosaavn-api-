@@ -3493,7 +3493,7 @@ button:focus-visible{
     }
   }
   function bindRecentArtistImages(root){
-    $("[data-artist-artwork-index]",root).forEach(function(node){
+    $$("[data-artist-artwork-index]",root).forEach(function(node){
       node.addEventListener("error",function(){
         const fallback=usableArtistArtwork(node.dataset.fallbackSrc||"");
         if(fallback&&node.getAttribute("src")!==fallback){
