@@ -3099,6 +3099,7 @@ button:focus-visible{
   const lyricsCache=new Map();
   let lyricsTrackKey="",lyricsTrack=null,lyricsMode="idle",lyricsRecord=null;
   let lyricsLines=[],lyricsPlainLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
+  let lyricsRetryAfterAt=0,lyricsLastRequestAt=0;
 
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
@@ -4559,6 +4560,11 @@ button:focus-visible{
       .replace(/[^\p{L}\p{N}]+/gu,"");
   }
   async function requestLrclib(url){
+    const cooldown=lyricsRetryAfterAt-Date.now();
+    if(cooldown>0)throw new Error("Lyrics service is busy. Try again in "+Math.ceil(cooldown/1000)+" seconds.");
+    const spacing=Math.max(0,1350-(Date.now()-lyricsLastRequestAt));
+    if(spacing)await new Promise(function(resolve){setTimeout(resolve,spacing)});
+    lyricsLastRequestAt=Date.now();
     const response=await fetch(url,{
       method:"GET",
       headers:{
@@ -4569,7 +4575,11 @@ button:focus-visible{
     if(response.status===404)return null;
     if(response.status===429||response.status===503){
       const retry=response.headers.get("Retry-After");
-      throw new Error("Lyrics service is busy. "+(retry?"Try again in "+retry+" seconds.":"Please try again shortly."));
+      let waitMs=Number(retry)*1000;
+      if(!Number.isFinite(waitMs)||waitMs<=0){const retryDate=Date.parse(retry||"");waitMs=Number.isFinite(retryDate)?Math.max(0,retryDate-Date.now()):5000}
+      if(waitMs<=0)waitMs=5000;
+      lyricsRetryAfterAt=Math.max(lyricsRetryAfterAt,Date.now()+waitMs);
+      throw new Error("Lyrics service is busy. Try again in "+Math.ceil(waitMs/1000)+" seconds.");
     }
     if(!response.ok)throw new Error("Lyrics service returned status "+response.status+".");
     const type=response.headers.get("content-type")||"";
