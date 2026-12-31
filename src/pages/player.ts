@@ -2016,6 +2016,7 @@ button:focus-visible{
     .artist-profile-initial{position:relative;z-index:0;display:grid;place-items:center;width:100%;height:100%;font:800 clamp(25px,4vw,38px)/1 'Manrope',sans-serif;letter-spacing:-1px;color:rgba(255,255,255,.94);text-shadow:0 4px 18px rgba(0,0,0,.2);background:radial-gradient(circle at 28% 22%,rgba(255,255,255,.22),transparent 38%),linear-gradient(145deg,#50436f,#9279c7 58%,#c184ae)}
     .artist-profile-image{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--surface);transition:opacity .2s}
     .artist-profile-image.is-broken{display:none}
+    .artist-profile-image:not([src]){display:none}
   </style>
 </head>
 <body data-theme="light">
