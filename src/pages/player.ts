@@ -1757,7 +1757,7 @@ button:focus-visible{
   }
   function formatTime(seconds){const n=Math.floor(Number(seconds)||0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
   function buildTimelineWaves(){
-    $(".wave-seek").forEach(function(input){
+    $$(".wave-seek").forEach(function(input){
       const control=input.closest(".timeline-control");
       if(!control)return;
       let wave=control.querySelector(".timeline-wave");
@@ -1804,7 +1804,7 @@ button:focus-visible{
   function updateTimelineWaves(){
     const duration=Number(audio.duration)||0;
     const progress=duration>0?Math.max(0,Math.min(100,(audio.currentTime/duration)*100)):0;
-    $(".wave-seek").forEach(function(input){
+    $$(".wave-seek").forEach(function(input){
       input.style.setProperty("--seek-progress",progress.toFixed(3)+"%");
       input.setAttribute("aria-valuetext",Math.round(progress)+" percent played");
       const wave=input.closest(".timeline-control")&&input.closest(".timeline-control").querySelector(".timeline-wave");
