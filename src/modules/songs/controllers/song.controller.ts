@@ -132,6 +132,77 @@ export class SongController implements Routes {
       }
     )
 
+
+    this.controller.openapi(
+      createRoute({
+        method: 'get',
+        path: '/songs/{id}/lyrics',
+        tags: ['Songs'],
+        summary: 'Retrieve lyrics for a song',
+        description: 'Resolve the JioSaavn lyrics ID for the song and return its available lyrics.',
+        operationId: 'getSongLyrics',
+        request: {
+          params: z.object({
+            id: z.string().openapi({
+              title: 'Song ID',
+              description: 'ID of the song to retrieve lyrics for',
+              type: 'string',
+              example: '3IoDK8qI'
+            })
+          })
+        },
+        responses: {
+          200: {
+            description: 'Lyrics lookup completed. Lyrics may be unavailable for some tracks.',
+            content: {
+              'application/json': {
+                schema: z.object({
+                  success: z.boolean(),
+                  data: z.object({
+                    hasLyrics: z.boolean(),
+                    lyrics: z.string(),
+                    copyright: z.string().nullable(),
+                    snippet: z.string().nullable()
+                  })
+                })
+              }
+            }
+          },
+          404: { description: 'Song not found for the given ID' },
+          502: { description: 'JioSaavn lyrics service is unavailable' }
+        }
+      }),
+      async (ctx) => {
+        const songId = ctx.req.param('id')
+        const [song] = await this.songService.getSongByIds({ songIds: songId })
+
+        if (!song?.lyricsId) {
+          return ctx.json({
+            success: true,
+            data: {
+              hasLyrics: false,
+              lyrics: '',
+              copyright: song?.copyright || null,
+              snippet: null
+            }
+          })
+        }
+
+        const response = await this.songService.getSongLyrics(song.lyricsId)
+        const lyrics = response.lyrics.trim()
+
+        return ctx.json({
+          success: true,
+          data: {
+            hasLyrics: Boolean(lyrics),
+            lyrics,
+            copyright: response.copyright || song.copyright || null,
+            snippet: response.snippet || null
+          }
+        })
+      }
+    )
+
     this.controller.openapi(
       createRoute({
         method: 'get',
