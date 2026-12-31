@@ -1243,6 +1243,23 @@ button{ -webkit-tap-highlight-color:transparent }
   .profile-banner-image,.profile-avatar,.profile-section .entity-card{transition:none!important}
 }
 
+
+/* Profile mobile information hierarchy */
+@media(max-width:640px){
+  .profile-header{display:grid!important;grid-template-columns:82px minmax(0,1fr)!important;align-items:start!important}
+  .profile-identity{display:contents!important}
+  .profile-header>.profile-avatar{grid-column:1!important;grid-row:1 / span 3!important;align-self:start!important}
+  .profile-identity .eyebrow{grid-column:2!important;grid-row:1!important;align-self:end!important}
+  .profile-identity h1{grid-column:2!important;grid-row:2!important;align-self:center!important}
+  .profile-identity .profile-handle{grid-column:2!important;grid-row:3!important;align-self:start!important}
+  .profile-identity .profile-bio{grid-column:1 / -1!important;grid-row:4!important}
+  .profile-identity .profile-stats{grid-column:1 / -1!important;grid-row:5!important}
+  .profile-header>.profile-controls{grid-column:1 / -1!important;grid-row:6!important}
+}
+@media(max-width:380px){
+  .profile-header{grid-template-columns:70px minmax(0,1fr)!important}
+}
+
 </style>
 <style id="sonora-apple-inspired">
 :root{color-scheme:light;--bg:#fff;--bg2:#f5f5f7;--panel:#fff;--panel2:#f4f4f6;--surface:#e8e8ed;--line:rgba(0,0,0,.085);--text:#1d1d1f;--muted:#6e6e73;--soft:#8e8e93;--accent:#fa233b;--accent2:#d91430;--accent3:#ff9cab;--green:#248a52;--shadow:0 18px 46px rgba(0,0,0,.09);--sidebar:248px;--radius:18px}
