@@ -1415,7 +1415,7 @@ button:focus-visible{
   let activeDeckIndex=0;
   let audio=audioDecks[activeDeckIndex];
   let spareAudio=audioDecks[1-activeDeckIndex];
-  audioDecks.forEach(function(player){player.removeAttribute("crossorigin");player.preload="auto";player.volume=1;});
+  audioDecks.forEach(function(player){player.crossOrigin="anonymous";player.preload="auto";player.volume=1;});
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
@@ -1580,12 +1580,12 @@ button:focus-visible{
     if(audioGraphFailed)return false;
     const activeSource=audio.currentSrc||audio.src;
     if(!activeSource){toast("Start a song before enabling audio effects.");return false}
-    try{
-      if(new URL(activeSource,location.href).origin!==location.origin){
-        toast("This stream supports normal playback; browser audio effects need a CORS-enabled source.");
-        return false;
-      }
-    }catch(error){return false}
+    // Music streams are cross-origin. The audio elements are configured with
+    // crossOrigin="anonymous" before any stream is loaded, so Web Audio may process them.
+    if(audio.crossOrigin!=="anonymous"){
+      toast("Reload the song before using audio effects.");
+      return false;
+    }
     const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextConstructor){audioGraphFailed=true;toast("Audio effects are unavailable; music playback will continue normally.");return false}
     let safeBypass=null,deckMixer=null;
@@ -1676,19 +1676,19 @@ button:focus-visible{
   function setEqualizerPreset(name){
     const presets={
       "Flat":[0,0,0,0,0,0,0,0,0,0],
-      "Bass Boost":[5,5,4,2,0,0,-1,-1,0,1],
-      "Vocal":[-2,-1,0,3,4,3,1,0,-1,-1],
-      "Treble Boost":[-2,-1,0,0,1,2,3,4,5,5],
-      "Pop":[-1,1,3,3,1,0,1,2,2,1],
-      "Rock":[3,2,1,-1,-1,1,2,3,3,2],
-      "Jazz":[2,2,1,1,-1,-1,0,2,3,3],
-      "Classical":[3,2,1,0,-1,-1,0,2,3,4],
-      "Dance":[4,3,1,0,1,2,2,1,3,3],
-      "Hip-Hop":[4,4,2,1,-1,0,1,2,1,1],
-      "Acoustic":[2,2,1,0,1,2,3,3,2,1],
-      "Podcast":[-2,-1,0,2,3,4,3,1,-1,-2],
-      "R&B":[3,2,1,0,-1,1,2,2,1,2],
-      "Electronic":[3,3,1,0,-1,1,2,3,2,3]
+      "Bass Boost":[7,6,5,3,0,-1,-2,-2,-1,0],
+      "Vocal":[-4,-2,0,4,6,5,2,0,-1,-2],
+      "Treble Boost":[-4,-3,-1,0,1,2,4,6,7,7],
+      "Pop":[-2,1,4,5,2,0,2,4,3,1],
+      "Rock":[5,4,2,-1,-2,2,4,5,4,3],
+      "Jazz":[3,4,2,1,-2,-2,1,3,5,4],
+      "Classical":[4,3,2,0,-2,-2,1,3,5,6],
+      "Dance":[6,5,2,0,2,4,3,1,4,5],
+      "Hip-Hop":[7,7,4,2,-2,0,2,4,2,1],
+      "Acoustic":[3,4,2,0,2,4,5,4,2,1],
+      "Podcast":[-4,-2,0,4,6,6,3,0,-2,-4],
+      "R&B":[5,4,2,0,-2,1,4,4,2,3],
+      "Electronic":[5,5,2,-1,-2,2,4,5,4,5]
     };
     if(!presets[name])return;
     audioSettings.bands=presets[name].slice();audioSettings.preset=name;
