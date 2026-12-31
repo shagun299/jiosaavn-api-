@@ -1390,7 +1390,16 @@ button:focus-visible{
     shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null,discoverPlaylists:{},discoverCurrentId:""
   };
   const EQ_FREQUENCIES=[31,62,125,250,500,1000,2000,4000,8000,16000];
-  const storedAudioSettings=read("sonora-audio-settings",{});
+  const savedAudioSettings=read("sonora-audio-settings",{});
+  const supportedAudioPresets=["Flat","Bass Boost","Vocal","Treble Boost","Pop","Rock","Jazz","Classical","Dance","Hip-Hop","Acoustic","Podcast","R&B","Electronic","Custom"];
+  const storedAudioSettings={
+    bands:savedAudioSettings&&Array.isArray(savedAudioSettings.bands)?savedAudioSettings.bands:[],
+    dolbyAtmos:!!(savedAudioSettings&&savedAudioSettings.dolbyAtmos),
+    preset:savedAudioSettings&&supportedAudioPresets.includes(savedAudioSettings.preset)?savedAudioSettings.preset:"Flat",
+    crossfadeSeconds:savedAudioSettings&&savedAudioSettings.crossfadeSeconds
+  };
+  // Rewrite only supported settings so removed audio effects cannot survive in old browser storage.
+  try{localStorage.setItem("sonora-audio-settings",JSON.stringify(storedAudioSettings))}catch(e){}
   const audioSettings={
     bands:EQ_FREQUENCIES.map(function(_,index){const value=storedAudioSettings&&storedAudioSettings.bands&&storedAudioSettings.bands[index];return Math.max(-12,Math.min(12,Math.round(Number(value)||0)))}),
     dolbyAtmos:!!(storedAudioSettings&&storedAudioSettings.dolbyAtmos),
