@@ -2210,7 +2210,7 @@ button:focus-visible{
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
-    page:"home",query:"",searchType:"all",libraryFilter:"playlists",results:[],searchPage:1,searchTotal:0,searchLimit:30,searchLoadingMore:false,searchHasMore:false,current:null,queue:[],queueIndex:-1,streamIndex:-1,streamSwitching:false,
+    page:"home",query:"",searchType:"all",libraryFilter:"playlists",results:[],searchPage:1,searchTotal:0,searchLimit:30,searchLoadingMore:false,searchHasMore:false,searchSource:"songs",searchArtistId:"",searchArtistName:"",current:null,queue:[],queueIndex:-1,streamIndex:-1,streamSwitching:false,
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
     theme:read("sonora-theme","light"),language:read("sonora-language","en"),
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
@@ -2508,7 +2508,7 @@ button:focus-visible{
   }
   function normalizeSong(raw){
     const s=raw||{},artists=s.artists||{};
-    return {id:String(s.id||s.songId||""),title:s.name||s.title||"Unknown title",artist:artistOf(s.primaryArtists||s.singers||artists),album:(s.album&&s.album.name)||s.album||"",image:imageOf(s.image)||imageOf(s.thumbnail)||imageOf(s.album&&s.album.image)||imageOf(s.album&&s.album.thumbnail)||imageOf(s.more_info&&s.more_info.image)||"",duration:Number(s.duration||0),url:s.url||"",language:s.language||"",downloadUrl:s.downloadUrl||[],raw:s};
+    return {id:String(s.id||s.songId||""),title:s.name||s.title||"Unknown title",artist:artistOf(s.primaryArtists||s.singers||artists)||s.artist||"",album:(s.album&&s.album.name)||s.album||"",image:imageOf(s.image)||imageOf(s.thumbnail)||imageOf(s.album&&s.album.image)||imageOf(s.album&&s.album.thumbnail)||imageOf(s.more_info&&s.more_info.image)||"",duration:Number(s.duration||0),url:s.url||"",language:s.language||"",downloadUrl:s.downloadUrl||[],raw:s.raw||s};
   }
   function toast(message){
     const node=$("#toast");if(!node)return;
@@ -3000,26 +3000,94 @@ button:focus-visible{
     icons();
     if(state.query)performSearch(state.query,state.searchType);
   }
+  function songIdentityKey(item){
+    if(!item)return "";
+    const track=normalizeSong(item);
+    const title=artworkText(track.title);
+    if(!title)return "";
+    const primary=item.artists&&Array.isArray(item.artists.primary)?item.artists.primary:[];
+    let artists=primary.map(function(artist){return artist&&String(artist.id||artworkText(artist.name)||"")}).filter(Boolean);
+    if(!artists.length){
+      const source=item.primaryArtists||item.singers||item.artist||track.artist||"";
+      if(Array.isArray(source))artists=source.map(function(artist){return String(artist&&(artist.id||artist.name||artist.title)||"")});
+      else artists=String(source).split(",");
+      artists=artists.map(artworkText).filter(Boolean);
+    }
+    artists=Array.from(new Set(artists)).sort();
+    const duration=Math.round(Number(track.duration)||0);
+    return title+"|"+artists.join(",")+"|"+(duration>0?duration:"unknown");
+  }
+  function songSourceScore(item){
+    const album=String((item&&item.album&&item.album.name)||item&&item.album||"");
+    let score=album?8:0;
+    if(isCompilationArtwork(album))score-=55;
+    if(/\b(original motion picture soundtrack|original soundtrack|motion picture soundtrack|soundtrack)\b/i.test(album))score+=32;
+    if(/\b(hits|mix|playlist|collection|chartbusters|top|best of|revisited|essentials|vibes|romantic|love|chill|repeat|workout|party|wedding|viral|trending|road trip|mood|weekend|daily|season)\b/i.test(album))score-=24;
+    const year=Number(item&&item.year||0);
+    if(year>1900&&year<2025)score+=2;
+    const plays=Number(item&&item.playCount||0);
+    if(plays>0)score+=Math.min(4,Math.log10(plays+1)/3);
+    return score;
+  }
   function mergeSearchSongItems(){
-    const merged=[],seen=new Set();
+    const merged=[],byId=new Map(),byIdentity=new Map();
     for(let listIndex=0;listIndex<arguments.length;listIndex++){
       const list=arguments[listIndex];
       (Array.isArray(list)?list:[]).forEach(function(item){
         if(!item)return;
         const normalized=normalizeSong(item);
-        if(!normalized.id||seen.has(normalized.id))return;
-        seen.add(normalized.id);merged.push(item);
+        if(!normalized.id)return;
+        const id=String(normalized.id),identity=songIdentityKey(item);
+        if(byId.has(id)){
+          const oldIndex=byId.get(id);
+          if(songSourceScore(item)>songSourceScore(merged[oldIndex]))merged[oldIndex]=item;
+          return;
+        }
+        if(identity&&byIdentity.has(identity)){
+          const oldIndex=byIdentity.get(identity);
+          if(songSourceScore(item)>songSourceScore(merged[oldIndex])){
+            const oldId=String(normalizeSong(merged[oldIndex]).id);
+            byId.delete(oldId);merged[oldIndex]=item;byId.set(id,oldIndex);
+          }
+          return;
+        }
+        const index=merged.length;
+        merged.push(item);byId.set(id,index);
+        if(identity)byIdentity.set(identity,index);
       });
     }
     return merged;
   }
+  async function findExactArtist(query){
+    const key=artworkText(query);
+    if(!key)return null;
+    const data=await api("/search/artists?query="+encodeURIComponent(query)+"&page=1&limit=10");
+    const results=Array.isArray(data&&data.results)?data.results:[];
+    return results.find(function(item){return artworkText(item&&(item.name||item.title))===key&&item.id})||null;
+  }
+  async function fetchArtistSongPages(artistId,startPage,pageCount,request){
+    const pages=Array.from({length:pageCount},function(_,index){return startPage+index});
+    const outcomes=await Promise.allSettled(pages.map(function(page){
+      return api("/artists/"+encodeURIComponent(artistId)+"/songs?page="+page+"&sortBy=popularity&sortOrder=desc");
+    }));
+    if(request!=null&&request!==state.searchRequest)return null;
+    const songLists=[],totals=[];
+    let lastPage=startPage-1;
+    outcomes.forEach(function(outcome,index){
+      if(outcome.status!=="fulfilled")return;
+      const data=outcome.value||{};
+      const songs=Array.isArray(data.songs)?data.songs:Array.isArray(data.results)?data.results:[];
+      if(songs.length){songLists.push(songs);lastPage=pages[index]}
+      if(Number(data.total)>0)totals.push(Number(data.total));
+    });
+    return {items:mergeSearchSongItems.apply(null,songLists),total:totals.length?Math.max.apply(null,totals):0,lastPage:lastPage};
+  }
   function searchMoreMarkup(){
-    const total=Number(state.searchTotal)||state.results.length;
     const count=state.results.length;
     if(!count)return "";
     return '<div class="search-more-wrap" id="searchMore">'+
       (state.searchHasMore?'<button class="filter-chip" data-action="load-more-songs" '+(state.searchLoadingMore?'disabled':'')+'>'+ (state.searchLoadingMore?'Loading more…':'Load more songs')+'</button>':'')+
-      '<small>Showing '+count+(total?' of '+total:'')+' songs</small></div>';
+      '<small>Showing '+count+' unique songs</small></div>';
   }
   function updateSearchMoreControl(){
     const wrap=$("#searchMore");if(!wrap)return;
@@ -3028,7 +3096,7 @@ button:focus-visible{
   function renderResults(data,type){
     const target=$("#searchResults");if(!target)return;
     if(type==="all"){
-      const songItems=(data&&data.songs&&Array.isArray(data.songs.results))?data.songs.results:[];
+      const songItems=mergeSearchSongItems((data&&data.songs&&Array.isArray(data.songs.results))?data.songs.results:[]);
       const groups=[
         {title:"Songs",type:"songs",items:songItems.filter(function(item){return normalizeSong(item).id})},
         {title:"Albums",type:"albums",items:((data&&data.albums&&data.albums.results)||[]).filter(function(item){return item&&item.id})},
@@ -3050,7 +3118,7 @@ button:focus-visible{
         return '<section class="result-section"><div class="result-section-head"><h2>'+group.title+'</h2><span>'+group.items.length+' results</span></div>'+content+'</section>';
       }).join("");
     }else if(type==="songs"){
-      const rows=(data&&Array.isArray(data.results))?data.results:[];
+      const rows=mergeSearchSongItems((data&&Array.isArray(data.results))?data.results:[]);
       state.results=rows.map(normalizeSong).filter(function(track){return track.id});
       if(!state.results.length){
         target.innerHTML='<div class="empty-state"><i data-lucide="search"></i><div>No songs matched this query in the current catalogue.</div><p>Try adding the artist name or removing extra words.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
@@ -3076,10 +3144,11 @@ button:focus-visible{
   }
   async function performSearch(query,type){
     const clean=String(query||"").trim();
-    if(!clean){state.query="";state.results=[];state.searchHasMore=false;return}
+    if(!clean){state.query="";state.results=[];state.searchHasMore=false;state.searchArtistId="";state.searchSource="songs";return}
     state.query=clean;state.searchType=type||state.searchType;
     const request=++state.searchRequest;
-    state.searchPage=1;state.searchTotal=0;state.searchHasMore=false;state.searchLoadingMore=false;state.results=[];
+    state.searchPage=1;state.searchTotal=0;state.searchHasMore=false;state.searchLoadingMore=false;
+    state.searchSource="songs";state.searchArtistId="";state.searchArtistName="";state.results=[];
     const target=$("#searchResults");
     if(target)target.innerHTML='<div class="search-loading"><span></span><span></span><span></span><small>Searching the full catalogue…</small></div>';
     try{
@@ -3092,18 +3161,30 @@ button:focus-visible{
         if(request!==state.searchRequest)return;
         const globalData=outcomes[0].status==="fulfilled"?(outcomes[0].value||{}):{};
         let songsData=outcomes[1].status==="fulfilled"?(outcomes[1].value||{}):{results:[]};
-        let directItems=Array.isArray(songsData.results)?songsData.results:[];
-        const globalItems=globalData.songs&&Array.isArray(globalData.songs.results)?globalData.songs.results:[];
-        const topItems=globalData.topQuery&&Array.isArray(globalData.topQuery.results)?globalData.topQuery.results.filter(function(item){return item&&item.type==="song"}):[];
-        let merged=mergeSearchSongItems(directItems,globalItems,topItems);
+        let merged=mergeSearchSongItems(
+          Array.isArray(songsData.results)?songsData.results:[],
+          globalData.songs&&Array.isArray(globalData.songs.results)?globalData.songs.results:[],
+          globalData.topQuery&&Array.isArray(globalData.topQuery.results)?globalData.topQuery.results.filter(function(item){return item&&item.type==="song"}):[]
+        );
+        const topArtist=(globalData.topQuery&&Array.isArray(globalData.topQuery.results)?globalData.topQuery.results:[]).find(function(item){
+          return item&&item.type==="artist"&&artworkText(item.title||item.name)===artworkText(clean)&&item.id;
+        });
+        if(topArtist){
+          const catalogue=await fetchArtistSongPages(topArtist.id,0,4,request);
+          if(request!==state.searchRequest)return;
+          if(catalogue&&catalogue.items.length){
+            merged=catalogue.items;
+            state.searchSource="artist";state.searchArtistId=String(topArtist.id);state.searchArtistName=topArtist.title||topArtist.name||clean;
+            state.searchPage=Math.max(0,catalogue.lastPage);state.searchTotal=catalogue.total||merged.length;
+          }
+        }
         if(!merged.length){
           const relaxed=clean.replace(/[-_]+/g," ").replace(/\s+/g," ").trim();
           if(relaxed&&relaxed!==clean){
             try{
               songsData=await searchSongs(relaxed,"songs",state.searchLimit,1);
               if(request!==state.searchRequest)return;
-              directItems=Array.isArray(songsData.results)?songsData.results:[];
-              merged=mergeSearchSongItems(directItems,globalItems,topItems);
+              merged=mergeSearchSongItems(Array.isArray(songsData.results)?songsData.results:[]);
             }catch(error){}
           }
         }
@@ -3112,22 +3193,46 @@ button:focus-visible{
         }
         data=globalData;
         data.songs=Object.assign({},data.songs||{},{results:merged});
-        state.searchTotal=Number(songsData.total)||merged.length;
+        if(state.searchSource!=="artist"){
+          state.searchSource="songs";state.searchPage=1;state.searchTotal=Number(songsData.total)||merged.length;
+        }
         state.searchHasMore=state.searchTotal>merged.length;
       }else if(state.searchType==="songs"){
-        data=await searchSongs(clean,"songs",state.searchLimit,1);
+        const outcomes=await Promise.allSettled([
+          searchSongs(clean,"songs",state.searchLimit,1),
+          findExactArtist(clean)
+        ]);
         if(request!==state.searchRequest)return;
-        const rows=Array.isArray(data&&data.results)?data.results:[];
-        if(!rows.length){
-          const relaxed=clean.replace(/[-_]+/g," ").replace(/\s+/g," ").trim();
-          if(relaxed&&relaxed!==clean){
-            const retry=await searchSongs(relaxed,"songs",state.searchLimit,1);
-            if(request!==state.searchRequest)return;
-            if(Array.isArray(retry.results)&&retry.results.length)data=retry;
+        let songsData=outcomes[0].status==="fulfilled"?(outcomes[0].value||{}):{results:[]};
+        const exactArtist=outcomes[1].status==="fulfilled"?outcomes[1].value:null;
+        let rows=Array.isArray(songsData.results)?songsData.results:[];
+        if(exactArtist){
+          const catalogue=await fetchArtistSongPages(exactArtist.id,0,4,request);
+          if(request!==state.searchRequest)return;
+          if(catalogue&&catalogue.items.length){
+            rows=catalogue.items;
+            state.searchSource="artist";state.searchArtistId=String(exactArtist.id);state.searchArtistName=exactArtist.name||clean;
+            state.searchPage=Math.max(0,catalogue.lastPage);state.searchTotal=catalogue.total||rows.length;
           }
         }
-        state.searchTotal=Number(data.total)||((data.results&&data.results.length)||0);
-        state.searchHasMore=state.searchTotal>(data.results||[]).length;
+        if(state.searchSource!=="artist"){
+          if(outcomes[0].status==="rejected"&&!rows.length)throw outcomes[0].reason||new Error("Search is temporarily unavailable.");
+          if(!rows.length){
+            const relaxed=clean.replace(/[-_]+/g," ").replace(/\s+/g," ").trim();
+            if(relaxed&&relaxed!==clean){
+              try{
+                const retry=await searchSongs(relaxed,"songs",state.searchLimit,1);
+                if(request!==state.searchRequest)return;
+                if(Array.isArray(retry.results)&&retry.results.length)songsData=retry;
+              }catch(error){}
+            }
+            rows=Array.isArray(songsData.results)?songsData.results:[];
+          }
+          rows=mergeSearchSongItems(rows);
+          state.searchSource="songs";state.searchPage=1;state.searchTotal=Number(songsData.total)||rows.length;
+        }
+        data={results:rows,total:state.searchTotal};
+        state.searchHasMore=state.searchTotal>rows.length;
       }else{
         data=await searchSongs(clean,state.searchType,30,1);
         if(request!==state.searchRequest)return;
@@ -3142,26 +3247,42 @@ button:focus-visible{
   }
   async function loadMoreSearchSongs(){
     if(state.searchLoadingMore||!state.searchHasMore||!state.query)return;
-    const request=state.searchRequest,query=state.query,nextPage=state.searchPage+1;
+    const request=state.searchRequest,query=state.query,source=state.searchSource||"songs";
+    let page=Number(state.searchPage)||1,total=Number(state.searchTotal)||0;
     state.searchLoadingMore=true;updateSearchMoreControl();
     try{
-      const data=await searchSongs(query,"songs",state.searchLimit,nextPage);
-      if(request!==state.searchRequest||query!==state.query)return;
-      const known=new Set(state.results.map(function(track){return String(track.id)}));
-      const added=(Array.isArray(data.results)?data.results:[]).map(normalizeSong).filter(function(track){return track.id&&!known.has(String(track.id))});
-      state.searchPage=nextPage;
-      if(added.length){
+      const addedItems=[],known=new Set(state.results.map(function(track){return songIdentityKey(track&&track.raw||track)}).filter(Boolean));
+      let scanned=0;
+      while(scanned<5&&addedItems.length<10){
+        page++;
+        const response=source==="artist"&&state.searchArtistId?
+          await api("/artists/"+encodeURIComponent(state.searchArtistId)+"/songs?page="+page+"&sortBy=popularity&sortOrder=desc"):
+          await searchSongs(query,"songs",state.searchLimit,page);
+        if(request!==state.searchRequest||query!==state.query)return;
+        const rawRows=source==="artist"?(Array.isArray(response&&response.songs)?response.songs:Array.isArray(response&&response.results)?response.results:[]):(Array.isArray(response&&response.results)?response.results:[]);
+        if(Number(response&&response.total)>0)total=Math.max(total,Number(response.total));
+        if(!rawRows.length)break;
+        mergeSearchSongItems(rawRows).forEach(function(item){
+          const key=songIdentityKey(item);
+          if(!key||known.has(key))return;
+          known.add(key);addedItems.push(item);
+        });
+        scanned++;
+      }
+      state.searchPage=page;state.searchTotal=Math.max(total,state.searchTotal,state.results.length+addedItems.length);
+      if(addedItems.length){
+        const added=addedItems.map(normalizeSong).filter(function(track){return track.id});
         state.results=state.results.concat(added);
         const rows=$("#searchSongRows");
         if(rows)rows.insertAdjacentHTML("beforeend",added.map(trackRow).join(""));
         icons();
+        state.searchHasMore=state.results.length<state.searchTotal;
+      }else{
+        state.searchHasMore=false;
+        toast("No more unique songs were found. Try a more specific search.");
       }
-      state.searchTotal=Math.max(Number(data.total)||0,state.searchTotal,state.results.length);
-      state.searchHasMore=state.results.length<state.searchTotal&&added.length>0;
-      if(!added.length)toast("No new tracks in that page. The catalogue may have ended.");
     }catch(error){
       toast("More songs could not load. Please tap Load more to retry.");
-      state.searchPage=Math.max(1,nextPage-1);
     }finally{
       if(request===state.searchRequest){state.searchLoadingMore=false;updateSearchMoreControl()}
     }
