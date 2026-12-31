@@ -2018,6 +2018,118 @@ button:focus-visible{
     .artist-profile-image.is-broken{display:none}
     .artist-profile-image:not([src]){display:none}
   </style>
+
+  <style id="sonic-boom-minimal-profile">
+    /* Quiet, compact profile layout inspired by Navidrome's section-first music UI. */
+    .profile-banner{display:none!important}
+    .profile-page{
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      column-gap:30px;row-gap:0;max-width:1240px;margin:0 auto;padding:8px 0 42px;
+    }
+    .profile-header{
+      grid-column:1/-1;display:grid;grid-template-columns:72px minmax(0,1fr) auto;
+      align-items:center;gap:18px;padding:4px 0 22px;margin:0 0 4px;
+      border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;
+    }
+    .profile-avatar{
+      width:72px;height:72px;flex:0 0 72px;margin:0;border:1px solid var(--line);
+      border-radius:50%;background:var(--panel2);color:var(--text);font-size:27px;
+      font-weight:750;box-shadow:none;
+    }
+    .profile-avatar:hover{border-color:var(--muted);box-shadow:none;transform:none}
+    .profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+    .profile-identity{min-width:0}
+    .profile-identity .eyebrow{font-size:9px;line-height:1.2;letter-spacing:1.7px;color:var(--muted);font-weight:750}
+    .profile-identity h1{font-size:clamp(24px,2.5vw,31px);line-height:1.12;margin:5px 0 3px;letter-spacing:-1.05px;font-weight:760}
+    .profile-handle{font-size:11px;margin:0 0 5px;color:var(--muted)}
+    .profile-bio{font-size:12px;line-height:1.45;margin:0;color:var(--soft);max-width:540px}
+    .profile-stats{display:flex;align-items:center;gap:0;margin-top:13px;font-size:10px;color:var(--muted)}
+    .profile-stats span{display:flex;align-items:baseline;gap:5px;padding:0 13px;border-right:1px solid var(--line);white-space:nowrap}
+    .profile-stats span:first-child{padding-left:0}
+    .profile-stats span:last-child{border-right:0}
+    .profile-stats strong{font-size:14px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums}
+    .profile-controls{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+    .profile-controls .filter-chip{
+      min-height:34px;padding:0 12px;border-radius:9px;background:transparent;
+      border:1px solid var(--line);color:var(--muted);font-size:10px;font-weight:700;
+    }
+    .profile-controls .filter-chip:hover{background:var(--fill-2);border-color:var(--muted);color:var(--text)}
+    .profile-controls .filter-chip svg{width:13px;height:13px;margin-right:4px}
+    .profile-edit-panel{
+      grid-column:1/-1;margin:2px 0 12px;padding:15px;border-radius:12px;
+      background:var(--panel2);border:1px solid var(--line);box-shadow:none;
+    }
+    .profile-section{min-width:0;margin:21px 0 0}
+    .profile-section:nth-of-type(1){grid-column:1/-1;margin-top:17px}
+    .profile-section:nth-of-type(2){grid-column:1}
+    .profile-section:nth-of-type(3){grid-column:2}
+    .profile-section:nth-of-type(4){grid-column:1}
+    .profile-section:nth-of-type(5){grid-column:2}
+    .profile-section>h2,.profile-section .section-head h2{
+      margin:0;font-size:15px;line-height:1.3;font-weight:750;letter-spacing:-.25px;color:var(--text)
+    }
+    .profile-section .section-head{align-items:center;margin-bottom:5px}
+    .profile-section .section-note,.profile-section .section-head p{
+      margin:4px 0 10px;font-size:10px;line-height:1.45;color:var(--muted)
+    }
+    .profile-now-card{
+      display:flex;align-items:center;gap:11px;max-width:none;min-height:64px;padding:8px 0;
+      border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      border-radius:0;background:transparent;
+    }
+    .profile-now-card img{width:46px;height:46px;flex:0 0 46px;border-radius:7px;object-fit:cover}
+    .profile-now-card strong{font-size:11px;font-weight:700}
+    .profile-now-card span{font-size:10px;color:var(--muted);margin-top:3px}
+    .profile-section>.empty-state{
+      padding:16px 8px;border:1px dashed var(--line);border-radius:10px;
+      color:var(--muted);font-size:10px;background:transparent;
+    }
+    .profile-section>.empty-state svg{width:18px;height:18px;margin-bottom:5px}
+    .profile-section .search-results-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:5px;
+      margin:7px 0 0;
+    }
+    .profile-section .entity-card{padding:7px;border:1px solid transparent;border-radius:11px;background:transparent}
+    .profile-section .entity-card:hover{background:var(--fill-2);border-color:var(--line)}
+    .profile-section .entity-art,.profile-section .artist-profile-art{
+      width:100%;aspect-ratio:1;border-radius:8px;box-shadow:none;
+    }
+    .profile-section .entity-card strong{margin-top:7px;font-size:10px;font-weight:700}
+    .profile-section .entity-card>span{margin-top:3px;font-size:9px;color:var(--muted)}
+    .profile-section .song-list{margin-top:6px;gap:0}
+    .profile-section .song-row{min-height:55px;padding:6px 2px;border-bottom:1px solid var(--line)}
+    .profile-section .song-cover{width:38px;height:38px;flex-basis:38px;border-radius:7px}
+    .profile-section .song-meta strong{font-size:10px}
+    .profile-section .song-meta span{font-size:9px}
+    .profile-footnote{
+      grid-column:1/-1;margin:24px 0 0;padding-top:12px;
+      border-top:1px solid var(--line);font-size:9px;color:var(--muted);
+    }
+    @media(max-width:900px){
+      .profile-page{grid-template-columns:minmax(0,1fr);column-gap:0;padding-top:3px}
+      .profile-header{grid-column:1;grid-template-columns:58px minmax(0,1fr);gap:12px;padding:3px 0 16px}
+      .profile-avatar{width:58px;height:58px;flex-basis:58px;font-size:22px}
+      .profile-identity h1{font-size:23px;letter-spacing:-.7px}
+      .profile-controls{grid-column:1/-1;justify-content:flex-start;margin-top:2px}
+      .profile-section:nth-of-type(n){grid-column:1;margin-top:20px}
+      .profile-section:nth-of-type(1){margin-top:14px}
+      .profile-section .search-results-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+      .profile-edit-panel,.profile-footnote{grid-column:1}
+    }
+    @media(max-width:480px){
+      .profile-page{padding-bottom:24px}
+      .profile-header{grid-template-columns:52px minmax(0,1fr);gap:10px}
+      .profile-avatar{width:52px;height:52px;flex-basis:52px;font-size:20px}
+      .profile-identity h1{font-size:21px}
+      .profile-bio{font-size:10px}
+      .profile-stats{gap:0;margin-top:10px;flex-wrap:wrap}
+      .profile-stats span{padding:0 8px;font-size:9px}
+      .profile-stats span:first-child{padding-left:0}
+      .profile-stats strong{font-size:12px}
+      .profile-controls .filter-chip{min-height:32px;padding:0 10px}
+      .profile-section .search-results-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
