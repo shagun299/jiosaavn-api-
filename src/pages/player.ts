@@ -4684,14 +4684,14 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
   }
   const DISCOVER_CATEGORIES=[
-    {id:"haryanvi",title:"Haryanvi Hits",subtitle:"Desi beats and regional favourites",query:"Haryanvi hit songs",fallbacks:["Haryanvi DJ songs","Haryanvi songs 2025"]},
-    {id:"bollywood",title:"Bollywood Hits",subtitle:"Big-screen favourites and chartbusters",query:"Bollywood songs",fallbacks:["Bollywood hit songs","Hindi film hit songs","Bollywood chartbusters"]},
-    {id:"90s",title:"90s Bollywood",subtitle:"Golden-era Hindi melodies",query:"90s Hindi Bollywood songs",fallbacks:["90s Hindi songs","90s Bollywood hits"]},
-    {id:"2000s",title:"2000s Bollywood",subtitle:"The soundtrack of the 2000s",query:"2000s Hindi songs",fallbacks:["2000s Bollywood Hindi songs","Hindi songs 2000s"]},
-    {id:"items",title:"Item Songs",subtitle:"Dance-floor Bollywood anthems",query:"Bollywood item songs",fallbacks:["Hindi dance hit songs","Bollywood dance songs"]},
-    {id:"punjabi",title:"Punjabi Hits",subtitle:"Bhangra, pop and modern Punjabi",query:"Punjabi songs 2025",fallbacks:["Punjabi hit songs","Punjabi pop songs"]},
-    {id:"romantic",title:"Romantic Hindi",subtitle:"Love songs for every mood",query:"Bollywood romantic hits 2025",fallbacks:["Hindi romantic melody songs","Bollywood love songs","90s Hindi songs"]},
-    {id:"party",title:"Party Mix",subtitle:"Dance and celebration favourites",query:"Bollywood dance songs",fallbacks:["Hindi Bollywood party dance songs","Hindi party hits"]}
+    {id:"haryanvi",title:"Haryanvi Hits",subtitle:"Desi beats and regional favourites",query:"Haryanvi hit songs",fallbacks:["Haryanvi DJ songs","Haryanvi songs"],language:"haryanvi",matchTerms:["haryanvi"],playlistIds:["945460735","171187849","1134770917"]},
+    {id:"bollywood",title:"Bollywood Hits",subtitle:"Big-screen favourites and chartbusters",query:"Hindi hit songs",fallbacks:["Bollywood chartbusters","Bollywood songs"],language:"hindi",matchTerms:["hit"],playlistIds:["1080335349","49","6689255"]},
+    {id:"90s",title:"90s Bollywood",subtitle:"Golden-era Hindi melodies",query:"90s Hindi hits",fallbacks:["90s Bollywood songs","Hindi 1990s"],language:"hindi",matchTerms:["1990","90s"],playlistIds:["1167751266","154546827","1208889803"]},
+    {id:"2000s",title:"2000s Bollywood",subtitle:"The soundtrack of the 2000s",query:"2000s Hindi songs",fallbacks:["Hindi 2000s","Best of 2000s Hindi"],language:"hindi",matchTerms:["2000"],playlistIds:["1167751270","810634923"]},
+    {id:"items",title:"Item Songs",subtitle:"Dance-floor Bollywood anthems",query:"Bollywood dance hits",fallbacks:["Best of dance Hindi","Hindi dance songs"],language:"hindi",matchTerms:["dance"],playlistIds:["932189657","154546827"]},
+    {id:"punjabi",title:"Punjabi Hits",subtitle:"Bhangra, pop and modern Punjabi",query:"Punjabi hit songs",fallbacks:["Punjabi pop songs","Punjabi songs"],language:"punjabi",matchTerms:["punjabi"],playlistIds:["4144832"]},
+    {id:"romantic",title:"Romantic Hindi",subtitle:"Love songs for every mood",query:"Bollywood love songs",fallbacks:["Hindi romantic songs","Most loved romantic songs"],language:"hindi",matchTerms:["love","romantic"],playlistIds:["1208889749","773510276","10301457"]},
+    {id:"party",title:"Party Mix",subtitle:"Dance and celebration favourites",query:"Bollywood party hits",fallbacks:["Hindi party hits","House party hits"],language:"hindi",matchTerms:["party"],playlistIds:["1191147489","79653434"]}
   ];
   function discoverCoverTracks(playlist){
     const selected=[],seen=new Set();
@@ -4833,35 +4833,95 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       '<div class="song-list">'+playlist.tracks.map(trackRow).join("")+'</div>';
     icons();
   }
+  function discoverPlaylistLanguageMatches(item,category){
+    const language=String(item&&item.language||"").toLowerCase();
+    return !category.language||!language||language===category.language||language.indexOf(category.language)>=0;
+  }
+  function chooseDiscoverPlaylist(results,category){
+    const rows=(results||[]).filter(function(item){return item&&item.id});
+    const languageRows=rows.filter(function(item){return discoverPlaylistLanguageMatches(item,category)});
+    const candidates=languageRows.length?languageRows:rows;
+    const terms=category.matchTerms||[];
+    if(terms.length){
+      const match=candidates.find(function(item){
+        const name=String(item.name||item.title||"").toLowerCase();
+        return terms.some(function(term){return name.indexOf(term)>=0});
+      });
+      if(match)return match;
+    }
+    return candidates[0]||null;
+  }
+  async function fetchDiscoverPlaylistTracks(playlistId){
+    const data=await api("/playlists?id="+encodeURIComponent(playlistId)+"&page=0&limit=25");
+    const rows=data&&Array.isArray(data.songs)?data.songs:[];
+    return {data:data,tracks:rows.map(normalizeSong).filter(function(track){return track.id}).slice(0,25)};
+  }
+  async function loadDiscoverCategory(category){
+    const tried=new Set();
+    const ids=Array.isArray(category.playlistIds)?category.playlistIds:[];
+    for(const playlistId of ids){
+      if(!playlistId||tried.has(String(playlistId)))continue;
+      tried.add(String(playlistId));
+      try{
+        const result=await fetchDiscoverPlaylistTracks(playlistId);
+        if(result.tracks.length){
+          return Object.assign({},category,{
+            tracks:result.tracks,
+            sourcePlaylistId:String(playlistId),
+            sourcePlaylistName:String(result.data.name||"")
+          });
+        }
+      }catch(error){
+        console.warn("Discover playlist "+playlistId+" could not load.",error);
+      }
+    }
+    const queries=[category.query].concat(category.fallbacks||[]).filter(Boolean);
+    for(const query of queries){
+      try{
+        const search=await api("/search/playlists?query="+encodeURIComponent(query)+"&page=0&limit=20");
+        const candidate=chooseDiscoverPlaylist(search&&search.results,category);
+        if(!candidate||tried.has(String(candidate.id)))continue;
+        tried.add(String(candidate.id));
+        const result=await fetchDiscoverPlaylistTracks(candidate.id);
+        if(result.tracks.length){
+          return Object.assign({},category,{
+            tracks:result.tracks,
+            sourcePlaylistId:String(candidate.id),
+            sourcePlaylistName:String(result.data.name||candidate.name||"")
+          });
+        }
+      }catch(error){
+        console.warn("Discover fallback search failed for "+category.title+".",error);
+      }
+    }
+    return Object.assign({},category,{tracks:[],sourcePlaylistId:"",sourcePlaylistName:""});
+  }
   function refreshDiscoverData(force){
     if(discoverLoadPromise&&!force)return discoverLoadPromise;
     const request=++discoverRequestToken;
     const jobs=DISCOVER_CATEGORIES.map(function(category){
-      return searchSongs(category.query,"songs",25,1).then(function(data){
-        const rows=data&&Array.isArray(data.results)?data.results:[];
-        return Object.assign({},category,{tracks:rows.map(normalizeSong).filter(function(track){return track.id}).slice(0,25)});
-      });
+      return loadDiscoverCategory(category);
     });
-    jobs.push(searchSongs("trending songs hindi","songs",20,1).then(function(data){
-      return (data&&Array.isArray(data.results)?data.results:[]).map(normalizeSong).filter(function(track){return track.id}).slice(0,20);
-    }));
     const task=Promise.allSettled(jobs).then(function(outcomes){
       if(request!==discoverRequestToken)return;
-      const playlists=outcomes.slice(0,DISCOVER_CATEGORIES.length).map(function(outcome,index){
+      const playlists=outcomes.map(function(outcome,index){
         if(outcome.status==="fulfilled")return outcome.value;
-        return Object.assign({},DISCOVER_CATEGORIES[index],{tracks:[]});
+        console.warn("Discover category failed:",DISCOVER_CATEGORIES[index].title,outcome.reason);
+        return Object.assign({},DISCOVER_CATEGORIES[index],{tracks:[],sourcePlaylistId:"",sourcePlaylistName:""});
       });
-      const popularOutcome=outcomes[outcomes.length-1];
-      const popular=popularOutcome.status==="fulfilled"?popularOutcome.value:[];
-      const loaded=playlists.some(function(item){return item.tracks.length})||popular.length>0;
+      const popularSource=playlists.find(function(item){return item.id==="bollywood"&&item.tracks.length})||
+        playlists.find(function(item){return item.tracks.length});
+      const popular=popularSource?popularSource.tracks.slice(0,15):[];
+      const loaded=playlists.some(function(item){return item.tracks.length>0});
       if(loaded)writeDiscoverSnapshot(playlists,popular);
       if(state.page==="discover"&&!state.discoverCurrentId){
-        renderDiscoverSnapshot(playlists,popular,loaded?null:{message:"The catalogue is temporarily unavailable. Your saved music is untouched."});
+        renderDiscoverSnapshot(playlists,popular,loaded?null:{message:"JioSaavn playlists could not be loaded. Your saved music is untouched."});
       }
       return {playlists:playlists,popular:popular,loaded:loaded};
-    }).catch(function(){
+    }).catch(function(error){
+      console.warn("Discover refresh failed.",error);
       if(request===discoverRequestToken&&state.page==="discover"&&!state.discoverCurrentId){
-        renderDiscoverSnapshot(DISCOVER_CATEGORIES.map(function(category){return Object.assign({},category,{tracks:[]})}),[],{message:"The catalogue could not be reached. Please retry in a moment."});
+        renderDiscoverSnapshot(DISCOVER_CATEGORIES.map(function(category){return Object.assign({},category,{tracks:[]})}),[],{message:"JioSaavn playlists could not be reached. Please retry in a moment."});
       }
       return {loaded:false};
     });
