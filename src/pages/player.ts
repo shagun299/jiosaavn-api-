@@ -1190,6 +1190,41 @@ button:focus-visible{
   #equalizerModal .eq-presets{gap:6px}
   #equalizerModal .eq-preset{padding:7px 9px;font-size:9px}
 }
+
+/* Compact, premium now-playing layout for portrait phones */
+@media(max-width:760px) and (orientation:portrait){
+  .now-playing{overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(12px + env(safe-area-inset-bottom));}
+  .np-top{height:58px;padding:9px 16px;}
+  .np-layout{display:block;width:100%;max-width:480px;margin:0 auto 18px;padding:0 20px;}
+  .np-art-wrap{width:min(54vw,218px);max-width:218px;margin:4px auto 16px;}
+  .np-art{border-radius:20px;box-shadow:0 18px 46px rgba(0,0,0,.28);}
+  .np-info{width:100%;text-align:left;}
+  .np-kicker{font-size:9px;letter-spacing:2px;}
+  .np-title{font-size:clamp(25px,7vw,31px);line-height:1.08;letter-spacing:-.8px;margin:7px 0 5px;}
+  .np-artist{font-size:13px;}
+  .np-album{font-size:11px;margin-top:4px;}
+  .np-controls{margin-top:15px;}
+  .np-timeline-card{padding:12px 13px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));}
+  .np-timeline-head{margin-bottom:8px;font-size:9px;letter-spacing:1.5px;}
+  .np-progress{gap:8px;}
+  .np-progress span{font-size:9px;}
+  .np-progress .timeline-control{height:30px;}
+  .np-control-row{justify-content:space-between;gap:12px;margin:13px 8px 15px;}
+  .np-control-row .control-btn svg{width:19px;height:19px;}
+  .np-control-row .control-btn.play{width:49px;height:49px;}
+  .np-control-row .control-btn.play svg{width:20px;height:20px;}
+  .np-bottom-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px;}
+  .np-bottom-tools .tiny-btn,.np-bottom-tools .quality-select{width:100%;min-width:0;max-width:none;height:42px;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:10px;padding:0 7px;}
+  .np-bottom-tools .tiny-btn{gap:6px;}
+  .np-bottom-tools .quality-select{color:var(--text);text-align:center;}
+}
+@media(max-width:380px) and (orientation:portrait){
+  .np-layout{padding-left:16px;padding-right:16px;}
+  .np-art-wrap{width:min(51vw,196px);max-width:196px;margin-bottom:13px;}
+  .np-title{font-size:25px;}
+  .np-bottom-tools{gap:6px;}
+  .np-bottom-tools .tiny-btn,.np-bottom-tools .quality-select{height:39px;font-size:9px;}
+}
 </style>
 </head>
 <body data-theme="light">
@@ -1375,7 +1410,7 @@ button:focus-visible{
   let activeDeckIndex=0;
   let audio=audioDecks[activeDeckIndex];
   let spareAudio=audioDecks[1-activeDeckIndex];
-  audioDecks.forEach(function(player){player.crossOrigin="anonymous";player.preload="auto";player.volume=1;});
+  audioDecks.forEach(function(player){player.removeAttribute("crossorigin");player.preload="auto";player.volume=1;});
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"Music Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect."},
@@ -1538,6 +1573,14 @@ button:focus-visible{
   function ensureAudioGraph(){
     if(audioGraph){resumeAudioContext();return true}
     if(audioGraphFailed)return false;
+    const activeSource=audio.currentSrc||audio.src;
+    if(!activeSource){toast("Start a song before enabling audio effects.");return false}
+    try{
+      if(new URL(activeSource,location.href).origin!==location.origin){
+        toast("This stream supports normal playback; browser audio effects need a CORS-enabled source.");
+        return false;
+      }
+    }catch(error){return false}
     const AudioContextConstructor=window.AudioContext||window.webkitAudioContext;
     if(!AudioContextConstructor){audioGraphFailed=true;toast("Audio effects are unavailable; music playback will continue normally.");return false}
     let safeBypass=null,deckMixer=null;
@@ -2599,36 +2642,48 @@ button:focus-visible{
     state.current=track;state.streams=[];state.streamIndex=-1;state.streamSwitching=true;updatePlayerUI();
     try{
       toast("Loading "+track.title+"…");
+      let streams=(track.downloadUrl||[]).filter(function(item){return item&&item.url}).slice();
+      streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
       let detail=null;
-      try{
+      // Search results already contain playable URLs. Start one immediately, while the
+      // original tap is still a valid browser user gesture (important on mobile Chrome).
+      if(streams.length){
+        state.streams=streams;
+        const select=$("#qualitySelect");
+        select.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
+        let started=false,lastError=null;
+        for(let index=0;index<streams.length;index++){
+          if(request!==playRequestId)return;
+          state.streamIndex=index;
+          audio.pause();audio.src=streamUrl(streams[index]);audio.load();
+          try{await audio.play();started=true;break}catch(playError){lastError=playError}
+        }
+        if(!started)throw lastError||new Error("This track could not start on any available quality.");
+      }else{
         const data=await api("/songs/"+encodeURIComponent(track.id));
         detail=Array.isArray(data)?data[0]:data;
-      }catch(detailError){
-        if(!(Array.isArray(track.downloadUrl)&&track.downloadUrl.length))throw detailError;
-        toast("Using the available song stream…");
+        if(request!==playRequestId)return;
+        streams=(detail&&detail.downloadUrl||[]).filter(function(item){return item&&item.url}).slice();
+        streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
+        if(!streams.length)throw new Error("No playable stream is available for this result.");
+        state.streams=streams;
+        const select=$("#qualitySelect");
+        select.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
+        let started=false,lastError=null;
+        for(let index=0;index<streams.length;index++){
+          if(request!==playRequestId)return;
+          state.streamIndex=index;
+          audio.pause();audio.src=streamUrl(streams[index]);audio.load();
+          try{await audio.play();started=true;break}catch(playError){lastError=playError}
+        }
+        if(!started)throw lastError||new Error("This track could not start on any available quality.");
       }
       if(request!==playRequestId)return;
+      state.streamSwitching=false;
       if(detail){
         const exactCover=imageOf(detail.image)||imageOf(detail.thumbnail)||imageOf(detail.more_info&&detail.more_info.image);
         if(exactCover)applyOriginalArtwork(track,exactCover);
       }
-      let streams=(detail&&detail.downloadUrl)||track.downloadUrl||[];
-      streams=streams.filter(function(item){return item&&item.url}).slice();
-      streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
-      if(!streams.length)throw new Error("No playable stream is available for this result.");
-      state.streams=streams;
-      const select=$("#qualitySelect");
-      select.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
-      let started=false,lastError=null;
-      for(let index=0;index<streams.length;index++){
-        if(request!==playRequestId)return;
-        state.streamIndex=index;
-        audio.pause();audio.src=streamUrl(streams[index]);audio.load();
-        try{await audio.play();started=true;break}catch(playError){lastError=playError}
-      }
-      state.streamSwitching=false;
-      if(request!==playRequestId)return;
-      if(!started)throw lastError||new Error("This track could not start on any available quality.");
       addHistory(track);updateMediaSession();toast("Now playing");
     }catch(error){
       if(request!==playRequestId)return;
