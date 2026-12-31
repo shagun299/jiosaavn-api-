@@ -1225,6 +1225,11 @@ button:focus-visible{
   .np-bottom-tools{gap:6px;}
   .np-bottom-tools .tiny-btn,.np-bottom-tools .quality-select{height:39px;font-size:9px;}
 }
+
+/* Keep the pre-boot fallback hero readable while the app initializes. */
+.hero:not(.hero-home) h1,.hero:not(.hero-home) h1 em{color:#fff!important}
+.hero:not(.hero-home) p{color:rgba(255,255,255,.84)!important}
+.hero:not(.hero-home) .eyebrow{color:#e7d9ff!important}
 </style>
 </head>
 <body data-theme="light">
@@ -2053,7 +2058,9 @@ button:focus-visible{
   function showHomeTracks(rows){
     const tracks=(rows||[]).map(normalizeSong).filter(function(t){return t.id});
     state.results=tracks;
-    $("#freshFinds").innerHTML=tracks.length?tracks.slice(0,10).map(trackRow).join(""):'<div class="empty-state">No tracks came back from the service. Try Search.</div>';
+    const target=$("#freshFinds");
+    if(!target)return;
+    target.innerHTML=tracks.length?tracks.slice(0,10).map(trackRow).join(""):'<div class="empty-state">No tracks came back from the service. Try Search.</div>';
     icons();
   }
   function renderHome(){
@@ -2096,10 +2103,18 @@ button:focus-visible{
         '</section>'+
       '</div>';
     icons();
+    // Render useful playable picks immediately; live catalogue results upgrade them when ready.
+    const quickPicks=quickPickSongs();
+    showHomeTracks(quickPicks);
+    state.featured=quickPicks[0]||null;
+    const initialPlayButton=$("#playFeatured");
+    if(initialPlayButton&&state.featured)initialPlayButton.dataset.id=state.featured.id;
+    renderQuickPickCards(quickPicks);
     searchSongs("trending hindi songs","all",20).then(function(data){
       const rows=(data&&data.songs&&data.songs.results)||(data&&data.topQuery&&data.topQuery.results)||[];
-      showHomeTracks(rows);
       const tracks=rows.map(normalizeSong).filter(function(track){return track.id});
+      if(!tracks.length)return;
+      showHomeTracks(rows);
       const first=tracks[0];
       if(first){
         state.featured=first;
