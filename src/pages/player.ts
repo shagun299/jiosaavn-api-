@@ -4727,7 +4727,7 @@ button:focus-visible{
       cover.removeAttribute("src");title.textContent="Choose a song";artist.textContent="Lyrics will follow the music.";
     }
 const source=$("#lyricsSource");
-    if(source)source.textContent=lyricsRecord&&lyricsRecord.lyricsSource==="JioSaavn"?"Lyrics provided by JioSaavn":"Lyrics provided by LRCLIB";
+    if(source)source.textContent=lyricsRecord&&lyricsRecord.lyricsSource==="JioSaavn"?lyricsText("JioSaavn lyrics","JioSaavn लिरिक्स"):lyricsText("Lyrics provided by LRCLIB","LRCLIB से लिरिक्स");
         retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
     status.classList.toggle("is-synced",lyricsMode==="synced");
     if(lyricsMode==="loading"){
@@ -4818,7 +4818,14 @@ const source=$("#lyricsSource");
       lyricsMode="instrumental";
     }else if(record&&record.syncedLyrics){
       lyricsLines=parseSyncedLyrics(record.syncedLyrics);
-      lyricsMode=lyricsLines.length?"synced":"not-found";
+      if(lyricsLines.length){
+        lyricsMode="synced";
+      }else if(record.plainLyrics){
+        lyricsPlainLines=String(record.plainLyrics).split(/\r?\n/).map(function(line){return line.trim()}).filter(Boolean);
+        lyricsMode=lyricsPlainLines.length?"plain":"not-found";
+      }else{
+        lyricsMode="not-found";
+      }
     }else if(record&&record.plainLyrics){
       lyricsPlainLines=String(record.plainLyrics).split(/\r?\n/).map(function(line){return line.trim()}).filter(Boolean);
       lyricsMode=lyricsPlainLines.length?"plain":"not-found";
