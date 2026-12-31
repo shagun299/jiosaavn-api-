@@ -2130,6 +2130,67 @@ button:focus-visible{
       .profile-section .search-results-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
     }
   </style>
+
+<style id="sonic-boom-mobile-song-row-spacing">
+/* Mobile: keep song identity separate from its action controls. */
+@media(max-width:640px){
+  .song-list{gap:9px!important}
+  .song-row{
+    display:grid!important;
+    grid-template-columns:44px minmax(0,1fr)!important;
+    grid-template-areas:"cover meta" "actions actions";
+    align-items:center!important;
+    column-gap:11px!important;
+    row-gap:10px!important;
+    min-height:0!important;
+    padding:10px!important;
+    margin:0!important;
+    border:1px solid var(--line)!important;
+    border-radius:14px!important;
+    background:var(--panel)!important;
+  }
+  .song-index{display:none!important}
+  .song-row .song-cover{
+    grid-area:cover;
+    display:block!important;
+    width:44px!important;height:44px!important;flex:0 0 44px!important;
+    border-radius:9px!important;
+  }
+  .song-row .song-meta{
+    grid-area:meta;
+    min-width:0!important;
+    align-self:center!important;
+  }
+  .song-row .row-actions{
+    grid-area:actions;
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    align-items:center!important;
+    justify-content:stretch!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    flex:none!important;gap:8px!important;
+    overflow:visible!important;
+  }
+  .song-row .row-actions .tiny-btn{
+    display:grid!important;place-items:center!important;
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:40px!important;min-height:40px!important;flex:none!important;
+    margin:0!important;padding:0!important;
+    border-radius:10px!important;
+  }
+  .song-row .row-actions .tiny-btn svg{width:17px!important;height:17px!important}
+  .song-row .row-actions .tiny-btn[data-action="play-track"]{border-radius:11px!important}
+  .song-meta strong{font-size:clamp(.78rem,3.4vw,.9rem)!important;line-height:1.25}
+  .song-meta span{font-size:clamp(.68rem,2.9vw,.76rem)!important;margin-top:4px!important}
+}
+@media(max-width:380px){
+  .song-row{grid-template-columns:40px minmax(0,1fr)!important;padding:9px!important;row-gap:8px!important}
+  .song-row .song-cover{width:40px!important;height:40px!important;flex-basis:40px!important}
+  .song-row .row-actions{gap:6px!important}
+  .song-row .row-actions .tiny-btn{height:38px!important;min-height:38px!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
