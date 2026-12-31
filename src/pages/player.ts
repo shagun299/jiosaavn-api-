@@ -3347,6 +3347,20 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
 }
 </style>
 
+
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" id="sonic-boom-satoshi-font" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&display=swap">
+  <style id="sonic-boom-satoshi-typography">
+    /* One consistent type family across every page and dynamically rendered surface. */
+    html,body,body *{
+      font-family:"Satoshi",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+    }
+    html,body{
+      font-synthesis:weight;
+      text-rendering:optimizeLegibility;
+    }
+  </style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
