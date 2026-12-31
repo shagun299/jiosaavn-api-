@@ -2005,8 +2005,40 @@ button:focus-visible{
     artworkQueue.push(track);
     pumpArtworkQueue();
   }
+  const streamMetadataQueue=[];
+  const streamMetadataScheduled=new Set();
+  let streamMetadataActive=0;
+  function scheduleTrackStreamMetadata(track){
+    if(!track||!track.id||(Array.isArray(track.downloadUrl)&&track.downloadUrl.some(function(item){return item&&item.url})))return;
+    const id=String(track.id);
+    if(streamMetadataScheduled.has(id)||streamMetadataScheduled.size>=40)return;
+    streamMetadataScheduled.add(id);
+    streamMetadataQueue.push(track);
+    pumpTrackStreamMetadata();
+  }
+  function pumpTrackStreamMetadata(){
+    while(streamMetadataActive<3&&streamMetadataQueue.length){
+      const track=streamMetadataQueue.shift();
+      streamMetadataActive++;
+      api("/songs/"+encodeURIComponent(track.id)).then(function(data){
+        const detail=Array.isArray(data)?data[0]:data;
+        const streams=(detail&&detail.downloadUrl||[]).filter(function(item){return item&&item.url});
+        if(streams.length){
+          const cached=trackMap.get(String(track.id))||track;
+          cached.downloadUrl=streams;
+          trackMap.set(String(track.id),cached);
+        }
+      }).catch(function(error){
+        console.warn("Could not pre-load stream metadata for "+track.id,error);
+      }).finally(function(){
+        streamMetadataActive--;
+        pumpTrackStreamMetadata();
+      });
+    }
+  }
   function trackRow(track,index){
     trackMap.set(String(track.id),track);
+    scheduleTrackStreamMetadata(track);
     queueOriginalArtwork(track);
     return '<div class="song-row" data-track-row="'+esc(track.id)+'" role="group" tabindex="0" aria-label="Song '+esc(track.title)+' by '+esc(track.artist||"Unknown artist")+'. Press Enter or Space to play."><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span></div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button></div></div>';
   }
@@ -2047,6 +2079,7 @@ button:focus-visible{
   }
   function renderQuickPickCards(tracks){
     const target=$("#homeMadeFor");if(!target)return;
+    tracks.forEach(function(track){trackMap.set(String(track.id),track);scheduleTrackStreamMetadata(track)});
     target.innerHTML=tracks.map(function(track){
       return '<button class="made-card" data-action="play-track" data-id="'+esc(track.id)+'" aria-label="Play '+esc(track.title)+'">'+
         '<img src="'+esc(track.image)+'" alt="" loading="lazy">'+
@@ -2110,8 +2143,10 @@ button:focus-visible{
     const initialPlayButton=$("#playFeatured");
     if(initialPlayButton&&state.featured)initialPlayButton.dataset.id=state.featured.id;
     renderQuickPickCards(quickPicks);
-    searchSongs("trending hindi songs","all",20).then(function(data){
-      const rows=(data&&data.songs&&data.songs.results)||(data&&data.topQuery&&data.topQuery.results)||[];
+    searchSongs("trending hindi songs","songs",20,1).then(function(data){
+      // The songs endpoint includes stream URLs. Keep those URLs attached to every row
+      // so the first tap can call audio.play() without waiting for another network round-trip.
+      const rows=(data&&Array.isArray(data.results))?data.results:[];
       const tracks=rows.map(normalizeSong).filter(function(track){return track.id});
       if(!tracks.length)return;
       showHomeTracks(rows);
@@ -2703,6 +2738,10 @@ button:focus-visible{
     }catch(error){
       if(request!==playRequestId)return;
       state.streamSwitching=false;updatePlayButtons();
+      if(error&&error.name==="NotAllowedError"&&(audio.currentSrc||audio.src)){
+        toast("Track is loaded. Tap Play once to start audio.");
+        return;
+      }
       toast(error.message||"Could not play this song. Try another track.");
     }
   }
