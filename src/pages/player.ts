@@ -3390,6 +3390,86 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
   </style>
 
+
+  <style id="sonic-boom-intelligent-search">
+    .search-suggestions{
+      position:absolute;left:0;right:0;top:calc(100% + 9px);z-index:40;
+      max-height:min(68vh,560px);overflow:auto;padding:9px;
+      border:1px solid var(--line);border-radius:17px;
+      background:color-mix(in srgb,var(--panel) 96%,transparent);
+      -webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+      box-shadow:0 22px 65px rgba(0,0,0,.28);
+      animation:sonicSearchDrop .16s ease both;
+    }
+    .search-suggestions[hidden]{display:none}
+    .search-suggestion-heading{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:7px 9px 9px;color:var(--soft);font-size:9px;
+      font-weight:800;letter-spacing:1.5px;text-transform:uppercase;
+    }
+    .search-suggestion-heading button{
+      padding:4px 6px;background:transparent;color:var(--accent);
+      font-size:10px;font-weight:700;
+    }
+    .search-suggestion-item{
+      width:100%;display:flex;align-items:center;gap:11px;
+      padding:8px;border-radius:11px;background:transparent;
+      color:var(--text);text-align:left;transition:background .16s,transform .16s;
+    }
+    .search-suggestion-item:hover,.search-suggestion-item:focus-visible,
+    .search-suggestion-item.is-active{background:var(--panel2);outline:none}
+    .search-suggestion-item:active{transform:scale(.99)}
+    .search-suggestion-art{
+      width:39px;height:39px;flex:0 0 39px;border-radius:9px;
+      object-fit:cover;background:var(--surface);display:grid;place-items:center;
+      color:var(--muted);font-size:15px;
+    }
+    .search-suggestion-copy{min-width:0;flex:1}
+    .search-suggestion-copy strong{
+      display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      font-size:12px;font-weight:700;
+    }
+    .search-suggestion-copy small{
+      display:block;margin-top:3px;color:var(--soft);font-size:10px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .search-suggestion-kind{
+      flex:0 0 auto;color:var(--soft);font-size:9px;text-transform:uppercase;
+      letter-spacing:.8px;font-weight:700;
+    }
+    .search-landing{margin-top:24px;display:grid;gap:23px}
+    .search-landing-section{min-width:0}
+    .search-landing-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+    .search-landing-head strong{font:700 12px "Satoshi",sans-serif;color:var(--text)}
+    .search-landing-head button{background:transparent;color:var(--accent);font-size:10px;font-weight:700}
+    .search-chip-list{display:flex;flex-wrap:wrap;gap:8px}
+    .search-history-chip{
+      display:inline-flex;align-items:center;gap:7px;max-width:100%;
+      padding:9px 12px;border:1px solid var(--line);border-radius:999px;
+      background:var(--panel);color:var(--muted);font-size:11px;
+      transition:border-color .18s,background .18s,color .18s,transform .18s;
+    }
+    .search-history-chip:hover{background:var(--panel2);border-color:rgba(177,149,255,.38);color:var(--text);transform:translateY(-1px)}
+    .search-correction{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:12px 14px;margin:0 0 18px;border:1px solid rgba(177,149,255,.22);
+      border-radius:13px;background:linear-gradient(100deg,rgba(177,149,255,.10),rgba(177,149,255,.035));
+      color:var(--muted);font-size:11px;
+    }
+    .search-correction strong{color:var(--text);font-weight:800}
+    .search-correction button{background:transparent;color:var(--accent);font-size:11px;font-weight:800;white-space:nowrap}
+    .search-suggestion-loading{padding:17px 12px;color:var(--soft);font-size:11px}
+    @keyframes sonicSearchDrop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+    @media(max-width:760px){
+      .search-suggestions{top:calc(100% + 7px);max-height:60vh;border-radius:14px;padding:7px}
+      .search-suggestion-item{gap:9px;padding:7px}
+      .search-suggestion-art{width:36px;height:36px;flex-basis:36px}
+      .search-correction{align-items:flex-start;flex-direction:column;gap:7px}
+      .search-history-chip{font-size:10px;padding:8px 10px}
+    }
+    @media(prefers-reduced-motion:reduce){.search-suggestions{animation:none}.search-history-chip,.search-suggestion-item{transition:none}}
+  </style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -3427,7 +3507,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       <header class="topbar">
         <div class="crumb" id="crumb">YOUR SOUNDTRACK</div>
         <div class="search-wrap">
-          <label class="searchbox"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search songs, artists, albums, playlists..." autocomplete="off" aria-label="Search the music catalogue"><span class="shortcut">Ctrl K</span></label>
+          <label class="searchbox"><i data-lucide="search"></i><input id="globalSearch" type="search" placeholder="Search songs, artists, albums, playlists..." autocomplete="off" aria-label="Search the music catalogue" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false"><span class="shortcut">Ctrl K</span></label>
+          <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Search suggestions" hidden></div>
         </div>
         <div class="top-actions">
           <button class="profile-trigger" id="profileTrigger" data-page="profile" title="Music Profile" aria-label="Open Music Profile"><i data-lucide="user"></i></button>
@@ -3610,8 +3691,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   let lyricsScrollFrame=0,lyricsScrollTarget=null,lyricsScrollLastFrame=0,lyricsScrollVelocity=0;
 
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again"},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।",liveLyrics:"लाइव लिरिक्स",lyricsSyncHint:"गाने के साथ सिंक",lyricsEyebrow:"SONIC BOOM · लाइव लिरिक्स",lyricsDone:"बंद करें",lyricsTryAgain:"फिर कोशिश करें"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",searchTitle:"Find your next favourite",searchSubtitle:"Search songs, artists, albums and playlists. We will help you get the spelling right.",recentSearches:"Recent searches",clearSearchHistory:"Clear",popularSearches:"Popular searches",searchSuggestions:"Suggestions",didYouMean:"Did you mean",searchFor:"Search for",searchNoSuggestions:"No quick matches yet. Search the full catalogue.",searchHint:"Try a song, artist, album or mood",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again"},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",searchTitle:"अपना अगला पसंदीदा गाना खोजें",searchSubtitle:"गाने, कलाकार, एल्बम और प्लेलिस्ट खोजें। स्पेलिंग में मदद भी मिलेगी।",recentSearches:"हाल की खोज",clearSearchHistory:"हटाएँ",popularSearches:"लोकप्रिय खोज",searchSuggestions:"सुझाव",didYouMean:"क्या आपका मतलब था",searchFor:"खोजें",searchNoSuggestions:"अभी कोई त्वरित सुझाव नहीं मिला। पूरी लाइब्रेरी में खोजें।",searchHint:"गाना, कलाकार, एल्बम या मूड खोजें",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।",liveLyrics:"लाइव लिरिक्स",lyricsSyncHint:"गाने के साथ सिंक",lyricsEyebrow:"SONIC BOOM · लाइव लिरिक्स",lyricsDone:"बंद करें",lyricsTryAgain:"फिर कोशिश करें"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -3621,6 +3702,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
     shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null,discoverPlaylists:{},discoverCurrentId:""
   };
+  let recentSearches=read("sonora-search-history",[]);
+  if(!Array.isArray(recentSearches))recentSearches=[];
+  let searchSuggestTimer=0,searchSuggestRequest=0;
   const EQ_FREQUENCIES=[31,62,125,250,500,1000,2000,4000,8000,16000];
   const savedAudioSettings=read("sonora-audio-settings",{});
   const supportedAudioPresets=["Flat","Bass Boost","Vocal","Treble Boost","Pop","Rock","Jazz","Classical","Dance","Hip-Hop","Acoustic","Podcast","R&B","Electronic","Custom"];
@@ -3645,7 +3729,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   const artworkJobs=new Map();
   const artworkQueue=[];
   let artworkActive=0;
-  let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0,streamStallTimer=0;
+  let searchTimer=0,searchSuggestTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0,streamStallTimer=0;
   let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],audioGraph=null,audioGraphFailed=false;
   let crossfadeInProgress=false,crossfadeRequest=0,crossfadeTickTimer=0;
   let audioResumePromise=null,audioResumeRetryAfter=0;
@@ -4260,6 +4344,171 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   function sectionHeading(title,count){
     return '<div class="result-section-head"><h2>'+title+'</h2><span>'+(count||0)+' results</span></div>';
   }
+
+  const globalSearchResponseCache=new Map();
+  const globalSearchRequestsInFlight=new Map();
+  async function getGlobalSearchData(query){
+    const clean=String(query||"").trim();
+    const key=clean.toLowerCase();
+    const cached=globalSearchResponseCache.get(key);
+    if(cached&&cached.expiresAt>Date.now())return cached.data;
+    if(globalSearchRequestsInFlight.has(key))return globalSearchRequestsInFlight.get(key);
+    const pending=api("/search?query="+encodeURIComponent(clean)).then(function(data){
+      globalSearchResponseCache.set(key,{data:data,expiresAt:Date.now()+60000});
+      if(globalSearchResponseCache.size>60)globalSearchResponseCache.delete(globalSearchResponseCache.keys().next().value);
+      return data;
+    }).finally(function(){
+      if(globalSearchRequestsInFlight.get(key)===pending)globalSearchRequestsInFlight.delete(key);
+    });
+    globalSearchRequestsInFlight.set(key,pending);
+    return pending;
+  }
+  function searchText(key){
+    return strings[state.language]&&strings[state.language][key]||strings.en[key]||key;
+  }
+  function normalizedSearchText(value){
+    return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  }
+  function searchSimilarity(left,right){
+    const a=normalizedSearchText(left),b=normalizedSearchText(right);
+    if(!a||!b)return 0;
+    if(a===b)return 1;
+    if(Math.abs(a.length-b.length)>Math.max(4,Math.ceil(Math.max(a.length,b.length)*.45)))return 0;
+    let previous=Array.from({length:b.length+1},function(_,i){return i});
+    for(let i=1;i<=a.length;i++){
+      const current=[i];
+      for(let j=1;j<=b.length;j++){
+        current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+      }
+      previous=current;
+    }
+    return Math.max(0,1-previous[b.length]/Math.max(a.length,b.length));
+  }
+  function searchTopMatch(data,query,kind){
+    const items=data&&data.topQuery&&Array.isArray(data.topQuery.results)?data.topQuery.results:[];
+    return items.find(function(item){
+      const itemKind=String(item&&item.type||"").toLowerCase();
+      const title=item&&(item.title||item.name)||"";
+      return item&&item.id&&(!kind||itemKind===kind)&&searchSimilarity(query,title)>=.72;
+    })||null;
+  }
+  function searchCorrectionMarkup(data){
+    const items=data&&data.topQuery&&Array.isArray(data.topQuery.results)?data.topQuery.results:[];
+    const query=state.query;
+    if(!query||!items.length)return "";
+    const match=items.find(function(item){
+      const title=item&&(item.title||item.name)||"";
+      return title&&normalizedSearchText(title)!==normalizedSearchText(query)&&searchSimilarity(query,title)>=.72;
+    });
+    if(!match)return "";
+    const title=match.title||match.name;
+    return '<div class="search-correction"><span>'+esc(searchText("didYouMean"))+' <strong>'+esc(title)+'</strong>?</span><button type="button" data-action="run-search-query" data-query="'+esc(title)+'">'+esc(searchText("searchFor"))+' '+esc(title)+' →</button></div>';
+  }
+  function recordSearchQuery(query){
+    const clean=String(query||"").trim().replace(/\s+/g," ");
+    if(clean.length<2)return;
+    recentSearches=[clean].concat(recentSearches.filter(function(item){return normalizedSearchText(item)!==normalizedSearchText(clean)})).slice(0,8);
+    save("sonora-search-history",recentSearches);
+    renderRecentSearchChips();
+  }
+  function renderRecentSearchChips(){
+    const target=$("#searchRecentChips");
+    if(!target)return;
+    target.innerHTML=recentSearches.length?recentSearches.map(function(query){
+      return '<button class="search-history-chip" type="button" data-action="run-search-query" data-query="'+esc(query)+'"><i data-lucide="clock-3"></i><span>'+esc(query)+'</span></button>';
+    }).join(""):'<span class="search-hint">'+esc(searchText("searchHint"))+'</span>';
+    icons();
+  }
+  function searchLandingMarkup(){
+    const popular=["Arijit Singh","Tum Hi Ho","Haryanvi Hits","Punjabi Hits","Workout Hindi"];
+    return '<div class="search-landing">'+
+      '<section class="search-landing-section"><div class="search-landing-head"><strong>'+esc(searchText("recentSearches"))+'</strong>'+(recentSearches.length?'<button type="button" data-action="clear-search-history">'+esc(searchText("clearSearchHistory"))+'</button>':'')+'</div><div class="search-chip-list" id="searchRecentChips">'+(recentSearches.length?recentSearches.map(function(query){return '<button class="search-history-chip" type="button" data-action="run-search-query" data-query="'+esc(query)+'"><i data-lucide="clock-3"></i><span>'+esc(query)+'</span></button>'}).join(""):'<span class="search-hint">'+esc(searchText("searchHint"))+'</span>')+'</div></section>'+
+      '<section class="search-landing-section"><div class="search-landing-head"><strong>'+esc(searchText("popularSearches"))+'</strong></div><div class="search-chip-list">'+popular.map(function(query){return '<button class="search-history-chip" type="button" data-action="run-search-query" data-query="'+esc(query)+'"><i data-lucide="trending-up"></i><span>'+esc(query)+'</span></button>'}).join("")+'</div></section>'+
+    '</div>';
+  }
+  function hideSearchSuggestions(){
+    const panel=$("#searchSuggestions"),input=$("#globalSearch");
+    if(panel)panel.hidden=true;
+    if(input)input.setAttribute("aria-expanded","false");
+  }
+  function renderSearchSuggestionItems(data,query){
+    const panel=$("#searchSuggestions");
+    if(!panel)return;
+    const items=[],seen=new Set();
+    function add(item,kind,titleOverride){
+      if(!item)return;
+      const title=String(titleOverride||item.title||item.name||"").trim();
+      if(!title)return;
+      const key=kind+"|"+normalizedSearchText(title);
+      if(seen.has(key))return;
+      seen.add(key);
+      const subtitle=kind==="song"?(item.primaryArtists||item.singers||item.description||"Song"):
+        kind==="artist"?(item.description||"Artist"):
+        kind==="album"?(item.artist||item.description||"Album"):
+        kind==="playlist"?(item.description||"Playlist"):kind;
+      items.push({title:title,kind:kind,subtitle:String(subtitle||kind),image:imageOf(item.image)});
+    }
+    const top=data&&data.topQuery&&Array.isArray(data.topQuery.results)?data.topQuery.results:[];
+    top.slice(0,2).forEach(function(item){add(item,String(item.type||"").toLowerCase())});
+    const groups=[
+      ["song",data&&data.songs&&data.songs.results],
+      ["artist",data&&data.artists&&data.artists.results],
+      ["album",data&&data.albums&&data.albums.results],
+      ["playlist",data&&data.playlists&&data.playlists.results]
+    ];
+    groups.forEach(function(group){
+      (Array.isArray(group[1])?group[1]:[]).slice(0,group[0]==="song"?4:2).forEach(function(item){add(item,group[0])});
+    });
+    const buttons=items.slice(0,7).map(function(item){
+      const queryValue=item.title;
+      const art=item.image?'<img class="search-suggestion-art" src="'+esc(item.image)+'" alt="" loading="lazy">':'<span class="search-suggestion-art"><i data-lucide="'+(item.kind==="artist"?"user-round":item.kind==="album"?"disc-3":item.kind==="playlist"?"list-music":"music-2")+'"></i></span>';
+      return '<button type="button" class="search-suggestion-item" role="option" data-action="select-search-suggestion" data-query="'+esc(queryValue)+'" data-kind="'+esc(item.kind)+'">'+art+'<span class="search-suggestion-copy"><strong>'+esc(item.title)+'</strong><small>'+esc(item.subtitle)+'</small></span><span class="search-suggestion-kind">'+esc(item.kind)+'</span></button>';
+    }).join("");
+    panel.innerHTML='<div class="search-suggestion-heading">'+esc(searchText("searchSuggestions"))+'</div>'+
+      (buttons||'<div class="search-suggestion-loading">'+esc(searchText("searchNoSuggestions"))+'</div>')+
+      '<button type="button" class="search-suggestion-item" role="option" data-action="run-search-query" data-query="'+esc(query)+'"><span class="search-suggestion-art"><i data-lucide="search"></i></span><span class="search-suggestion-copy"><strong>'+esc(searchText("searchFor"))+' “'+esc(query)+'”</strong><small>'+esc(searchText("searchHint"))+'</small></span><span class="search-suggestion-kind">↵</span></button>';
+    panel.hidden=false;
+    $("#globalSearch").setAttribute("aria-expanded","true");
+    icons();
+  }
+  async function loadSearchSuggestions(query){
+    const clean=String(query||"").trim(),request=++searchSuggestRequest;
+    const panel=$("#searchSuggestions");
+    if(clean.length<2){showRecentSearchSuggestions();return}
+    if(panel){panel.innerHTML='<div class="search-suggestion-loading">'+esc(searchText("searchSuggestions"))+'…</div>';panel.hidden=false}
+    $("#globalSearch").setAttribute("aria-expanded","true");
+    try{
+      const data=await getGlobalSearchData(clean);
+      if(request!==searchSuggestRequest||$("#globalSearch").value.trim()!==clean)return;
+      renderSearchSuggestionItems(data,clean);
+    }catch(error){
+      if(request!==searchSuggestRequest)return;
+      renderSearchSuggestionItems({},clean);
+    }
+  }
+  function showRecentSearchSuggestions(){
+    const panel=$("#searchSuggestions");
+    if(!panel)return;
+    const rows=recentSearches.slice(0,6);
+    const content=rows.length?rows.map(function(query){
+      return '<button type="button" class="search-suggestion-item" role="option" data-action="run-search-query" data-query="'+esc(query)+'"><span class="search-suggestion-art"><i data-lucide="clock-3"></i></span><span class="search-suggestion-copy"><strong>'+esc(query)+'</strong><small>'+esc(searchText("recentSearches"))+'</small></span><span class="search-suggestion-kind">↵</span></button>';
+    }).join(""):'<div class="search-suggestion-loading">'+esc(searchText("searchHint"))+'</div>';
+    panel.innerHTML='<div class="search-suggestion-heading"><span>'+esc(searchText("recentSearches"))+'</span>'+(rows.length?'<button type="button" data-action="clear-search-history">'+esc(searchText("clearSearchHistory"))+'</button>':'')+'</div>'+content;
+    panel.hidden=false;
+    $("#globalSearch").setAttribute("aria-expanded","true");
+    icons();
+  }
+  function chooseSearchQuery(query,kind){
+    const clean=String(query||"").trim();
+    if(!clean)return;
+    clearTimeout(searchTimer);clearTimeout(searchSuggestTimer);
+    $("#globalSearch").value=clean;
+    hideSearchSuggestions();
+    state.searchType=kind==="artist"?"songs":kind==="album"?"albums":kind==="playlist"?"playlists":kind==="song"?"songs":"all";
+    navIfNeeded();
+    performSearch(clean,state.searchType);
+  }
+
   const searchResponseCache=new Map();
   const searchRequestsInFlight=new Map();
   async function searchSongs(query,type,limit,page){
@@ -4273,7 +4522,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(cached&&cached.expiresAt>Date.now())return cached.data;
     if(searchRequestsInFlight.has(key))return searchRequestsInFlight.get(key);
     const request=searchType==="all"
-      ?api("/search?query="+encoded)
+      ?getGlobalSearchData(clean)
       :api("/search/"+searchType+"?query="+encoded+"&page="+pageNumber+"&limit="+resultLimit);
     const pending=request.then(function(data){
       const rows=searchType==="all"
@@ -4432,9 +4681,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const content=$("#content");
     const filters=["all","songs","albums","artists","playlists"];
     content.innerHTML=
-      '<h1 class="page-title">Search your soundtrack</h1><p class="page-subtitle">One search across songs, albums, artists and playlists.</p>'+
+      '<h1 class="page-title" data-i18n="searchTitle">'+esc(searchText("searchTitle"))+'</h1><p class="page-subtitle" data-i18n="searchSubtitle">'+esc(searchText("searchSubtitle"))+'</p>'+
       '<div class="filter-row" role="group" aria-label="Search categories">'+filters.map(function(t){return '<button class="filter-chip '+(state.searchType===t?"active":"")+'" data-search-type="'+t+'" aria-pressed="'+(state.searchType===t)+'">'+(t==="all"?"All":t.charAt(0).toUpperCase()+t.slice(1))+'</button>'}).join("")+'</div>'+
-      '<div id="searchResults" aria-live="polite">'+(state.query?'<div class="loading">Searching…</div>':'<div class="empty-state"><i data-lucide="search"></i><div>Search once. Explore the whole catalogue.</div><p>Try an artist, a song title, an album, or a playlist.</p></div>')+'</div>';
+      '<div id="searchResults" aria-live="polite">'+(state.query?'<div class="loading">Searching…</div>':searchLandingMarkup())+'</div>';
     icons();
     if(state.query)performSearch(state.query,state.searchType);
   }
@@ -4534,6 +4783,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function renderResults(data,type){
     const target=$("#searchResults");if(!target)return;
+    const correction=searchCorrectionMarkup(data);
     if(type==="all"){
       const songItems=mergeSearchSongItems((data&&data.songs&&Array.isArray(data.songs.results))?data.songs.results:[]);
       const groups=[
@@ -4544,10 +4794,10 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       ].filter(function(group){return group.items.length});
       state.results=groups.filter(function(group){return group.type==="songs"}).flatMap(function(group){return group.items.map(normalizeSong)});
       if(!groups.length){
-        target.innerHTML='<div class="empty-state"><i data-lucide="search"></i><div>No matches came back for this search.</div><p>Try the song title with its artist name, or check the spelling.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
+        target.innerHTML=correction+'<div class="empty-state"><i data-lucide="search"></i><div>No matches came back for this search.</div><p>Try the song title with its artist name, or check the spelling.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
         icons();return;
       }
-      target.innerHTML=groups.map(function(group){
+      target.innerHTML=correction+groups.map(function(group){
         let content;
         if(group.type==="songs"){
           content='<div class="song-list" id="searchSongRows">'+group.items.map(function(item,index){return trackRow(normalizeSong(item),index)}).join("")+'</div>'+searchMoreMarkup();
@@ -4560,17 +4810,17 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       const rows=mergeSearchSongItems((data&&Array.isArray(data.results))?data.results:[]);
       state.results=rows.map(normalizeSong).filter(function(track){return track.id});
       if(!state.results.length){
-        target.innerHTML='<div class="empty-state"><i data-lucide="search"></i><div>No songs matched this query in the current catalogue.</div><p>Try adding the artist name or removing extra words.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
+        target.innerHTML=correction+'<div class="empty-state"><i data-lucide="search"></i><div>No songs matched this query in the current catalogue.</div><p>Try adding the artist name or removing extra words.</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
       }else{
-        target.innerHTML='<div class="song-list" id="searchSongRows">'+state.results.map(trackRow).join("")+'</div>'+searchMoreMarkup();
+        target.innerHTML=correction+'<div class="song-list" id="searchSongRows">'+state.results.map(trackRow).join("")+'</div>'+searchMoreMarkup();
       }
     }else{
       const rows=(data&&Array.isArray(data.results))?data.results:[];
       if(!rows.length){
-        target.innerHTML='<div class="empty-state">No matches found. Try another spelling or a broader search.</div>';
+        target.innerHTML=correction+'<div class="empty-state">No matches found. Try another spelling or a broader search.</div>';
       }else{
         const filteredRows=rows.filter(function(item){return item&&item.id});
-        target.innerHTML='<div class="search-results-grid">'+filteredRows.map(function(item,index){return entityCard(item,type,index)}).join("")+'</div>';
+        target.innerHTML=correction+'<div class="search-results-grid">'+filteredRows.map(function(item,index){return entityCard(item,type,index)}).join("")+'</div>';
       }
     }
     icons();
@@ -4594,7 +4844,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       let data={};
       if(state.searchType==="all"){
         const outcomes=await Promise.allSettled([
-          api("/search?query="+encodeURIComponent(clean)),
+          getGlobalSearchData(clean),
           searchSongs(clean,"songs",state.searchLimit,1)
         ]);
         if(request!==state.searchRequest)return;
@@ -4605,9 +4855,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           globalData.songs&&Array.isArray(globalData.songs.results)?globalData.songs.results:[],
           globalData.topQuery&&Array.isArray(globalData.topQuery.results)?globalData.topQuery.results.filter(function(item){return item&&item.type==="song"}):[]
         );
-        const topArtist=(globalData.topQuery&&Array.isArray(globalData.topQuery.results)?globalData.topQuery.results:[]).find(function(item){
-          return item&&item.type==="artist"&&artworkText(item.title||item.name)===artworkText(clean)&&item.id;
-        });
+        const topArtist=searchTopMatch(globalData,clean,"artist");
         if(topArtist){
           const catalogue=await fetchArtistSongPages(topArtist.id,0,4,request);
           if(request!==state.searchRequest)return;
@@ -4639,18 +4887,21 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }else if(state.searchType==="songs"){
         const outcomes=await Promise.allSettled([
           searchSongs(clean,"songs",state.searchLimit,1),
-          findExactArtist(clean)
+          findExactArtist(clean),
+          getGlobalSearchData(clean)
         ]);
         if(request!==state.searchRequest)return;
         let songsData=outcomes[0].status==="fulfilled"?(outcomes[0].value||{}):{results:[]};
         const exactArtist=outcomes[1].status==="fulfilled"?outcomes[1].value:null;
-        let rows=Array.isArray(songsData.results)?songsData.results:[];
-        if(exactArtist){
-          const catalogue=await fetchArtistSongPages(exactArtist.id,0,4,request);
+        const globalData=outcomes[2].status==="fulfilled"?(outcomes[2].value||{}):{};
+        let rows=mergeSearchSongItems(Array.isArray(songsData.results)?songsData.results:[],globalData.songs&&Array.isArray(globalData.songs.results)?globalData.songs.results:[]);
+        const matchedArtist=exactArtist||searchTopMatch(globalData,clean,"artist");
+        if(matchedArtist){
+          const catalogue=await fetchArtistSongPages(matchedArtist.id,0,4,request);
           if(request!==state.searchRequest)return;
           if(catalogue&&catalogue.items.length){
             rows=catalogue.items;
-            state.searchSource="artist";state.searchArtistId=String(exactArtist.id);state.searchArtistName=exactArtist.name||clean;
+            state.searchSource="artist";state.searchArtistId=String(matchedArtist.id);state.searchArtistName=matchedArtist.name||matchedArtist.title||clean;
             state.searchPage=Math.max(0,catalogue.lastPage);state.searchTotal=catalogue.total||rows.length;
           }
         }
@@ -4670,7 +4921,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           rows=mergeSearchSongItems(rows);
           state.searchSource="songs";state.searchPage=1;state.searchTotal=Number(songsData.total)||rows.length;
         }
-        data={results:rows,total:state.searchTotal};
+        data={results:rows,total:state.searchTotal,topQuery:globalData.topQuery};
         state.searchHasMore=state.searchTotal>rows.length;
       }else{
         data=await searchSongs(clean,state.searchType,30,1);
@@ -4678,6 +4929,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }
       if(request!==state.searchRequest)return;
       renderResults(data,state.searchType);
+      const hasMatches=state.searchType==="all"?["songs","albums","artists","playlists"].some(function(key){return data&&data[key]&&Array.isArray(data[key].results)&&data[key].results.length>0}):!!(data&&Array.isArray(data.results)&&data.results.length);
+      if(hasMatches)recordSearchQuery(clean);
+      hideSearchSuggestions();
     }catch(error){
       if(request!==state.searchRequest)return;
       if(target)target.innerHTML='<div class="empty-state"><i data-lucide="wifi-off"></i><div>Search could not reach the music catalogue.</div><p>'+esc(error.message||"Please try again.")+'</p><button class="filter-chip" data-action="retry-search">Try again</button></div>';
@@ -6113,6 +6367,13 @@ const source=$("#lyricsSource");
       if(confirm("Delete this playlist?")){state.playlists=state.playlists.filter(function(p){return String(p.id)!==String(id)});save("sonora-playlists",state.playlists);refreshSidebar();nav("library")}
     }else if(action==="search-prompt"){
       nav("search");$("#globalSearch").focus();
+    }else if(action==="select-search-suggestion"){
+      chooseSearchQuery(node&&node.dataset?node.dataset.query:"",node&&node.dataset?node.dataset.kind:"");
+    }else if(action==="run-search-query"){
+      chooseSearchQuery(node&&node.dataset?node.dataset.query:"","all");
+    }else if(action==="clear-search-history"){
+      recentSearches=[];save("sonora-search-history",recentSearches);renderRecentSearchChips();showRecentSearchSuggestions();
+      if(state.page==="search"&&!state.query){const target=$("#searchResults");if(target)target.innerHTML=searchLandingMarkup();icons();}
     }else if(action==="open-entity")openEntity(node.dataset.type,id);
     else if(action==="choose-avatar"){$("#profileAvatarInput").click();}
     else if(action==="edit-profile"){$("#profileEditPanel").hidden=false;$("#profileName").focus();}
@@ -6220,15 +6481,39 @@ const source=$("#lyricsSource");
     if(event.target===$("#settingsModal")){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     if(event.target===$("#equalizerModal")){$("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");}
   });
+  $("#globalSearch").addEventListener("focus",function(){
+    if(this.value.trim())loadSearchSuggestions(this.value.trim());else showRecentSearchSuggestions();
+  });
   $("#globalSearch").addEventListener("input",function(){
-    const query=this.value.trim();clearTimeout(searchTimer);
-    if(!query){state.query="";state.searchRequest++;if(state.page==="search")renderSearchPage();return}
+    const query=this.value.trim();
+    clearTimeout(searchTimer);clearTimeout(searchSuggestTimer);
+    if(!query){
+      state.query="";state.searchRequest++;searchSuggestRequest++;
+      if(state.page==="search"){$("#searchResults").innerHTML=searchLandingMarkup();icons()}
+      showRecentSearchSuggestions();
+      return;
+    }
     if(state.page!=="search")nav("search");
-    searchTimer=setTimeout(function(){performSearch(query,state.searchType)},360);
+    searchSuggestTimer=setTimeout(function(){loadSearchSuggestions(query)},170);
+    searchTimer=setTimeout(function(){performSearch(query,state.searchType)},420);
   });
   $("#globalSearch").addEventListener("keydown",function(event){
-    if(event.key==="Enter"){event.preventDefault();navIfNeeded();performSearch(this.value.trim(),state.searchType)}
+    if(event.key==="ArrowDown"){
+      const panel=$("#searchSuggestions"),first=panel&&!panel.hidden?panel.querySelector(".search-suggestion-item"):null;
+      if(first){event.preventDefault();first.focus()}
+    }else if(event.key==="Escape"){
+      hideSearchSuggestions();
+    }else if(event.key==="Enter"){
+      event.preventDefault();
+      clearTimeout(searchTimer);clearTimeout(searchSuggestTimer);
+      const query=this.value.trim();
+      if(query){navIfNeeded();performSearch(query,state.searchType)}
+      hideSearchSuggestions();
+    }
   });
+  document.addEventListener("pointerdown",function(event){
+    if(!(event.target.closest&&event.target.closest(".search-wrap")))hideSearchSuggestions();
+  },{passive:true});
   function navIfNeeded(){if(state.page!=="search")nav("search")}
   $("#profileAvatarInput").addEventListener("change",function(){handleProfileAvatar(this.files&&this.files[0]);this.value=""});
   $("#languageToggle").addEventListener("click",function(){routeAction("toggle-language",this)});
