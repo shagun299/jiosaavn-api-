@@ -3722,7 +3722,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       var(--bg)}
     #nowPlaying .np-bg::before{content:"";position:absolute;inset:-5%;z-index:-1;
       background-image:var(--np-artwork,none);background-position:center;background-size:cover;
-      opacity:.22;filter:blur(48px) saturate(1.35);transform:scale(1.08);
+      z-index:0;opacity:.22;filter:blur(48px) saturate(1.35);transform:scale(1.08);
       transition:opacity .55s ease,filter .55s ease}
     #nowPlaying .np-bg::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
       background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 28%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 58%,var(--bg)),
@@ -3736,7 +3736,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     #nowPlaying .np-layout.np-cinematic-layout{position:relative;z-index:2;display:grid;
       grid-template-columns:minmax(270px,.88fr) minmax(360px,1fr);align-items:center;
       width:min(1160px,100%);max-width:1160px;gap:clamp(34px,6vw,78px);
-      margin:clamp(22px,4vh,48px) auto 58px;padding:0 clamp(20px,3vw,34px)}
+      margin:clamp(22px,4vh,48px) auto 58px;padding:0 clamp(20px,3vw,34px);
+      border:0;border-radius:0;background:transparent;box-shadow:none}
     #nowPlaying .np-art-wrap{width:100%;max-width:470px;margin:auto;isolation:isolate}
     #nowPlaying .np-art-wrap::before{inset:9% -8%;z-index:-1;
       background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 34%,transparent),color-mix(in srgb,var(--accent3) 15%,transparent) 46%,transparent 72%);
@@ -3854,7 +3855,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       #nowPlaying .np-setting-tile{font-size:9px}
     }
     @media(max-width:900px) and (orientation:landscape) and (max-height:600px){
-      #nowPlaying .np-layout.np-cinematic-layout{grid-template-columns:175px minmax(0,1fr);gap:24px;max-width:900px;margin:0 auto 18px;padding:0 24px}
+      #nowPlaying .np-layout.np-cinematic-layout{display:grid;flex-direction:initial;align-items:center;grid-template-columns:175px minmax(0,1fr);gap:24px;max-width:900px;margin:0 auto 18px;padding:0 24px}
       #nowPlaying .np-art-wrap{max-width:175px}
       #nowPlaying .np-title{font-size:clamp(25px,4vw,34px)}
       #nowPlaying .np-controls{margin-top:13px}
