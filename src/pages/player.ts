@@ -3552,6 +3552,168 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
 @media(prefers-reduced-motion:reduce){.profile-banner-image,.profile-section,.profile-now-wave i{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="sonic-boom-profile-landscape-alignment-v2">
+/* Fix tablet / phone landscape: later profile styling must not restore a two-column grid. */
+@media (orientation:landscape) and (max-width:1100px) and (max-height:600px){
+  .profile-page{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-auto-flow:row!important;
+    align-content:start!important;
+    row-gap:10px!important;
+    column-gap:0!important;
+    width:100%!important;
+    max-width:none!important;
+    padding:8px 0 18px!important;
+    margin:0!important;
+  }
+  .profile-banner,
+  .profile-header,
+  .profile-edit-panel,
+  .profile-section,
+  .profile-footnote{
+    grid-column:1/-1!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  .profile-banner{
+    height:132px!important;
+    min-height:132px!important;
+    border-radius:16px!important;
+  }
+  .profile-banner-copy{
+    left:20px!important;
+    width:min(64%,620px)!important;
+    gap:5px!important;
+  }
+  .profile-banner-copy strong{font-size:clamp(20px,3vw,29px)!important}
+  .profile-banner-label{left:20px!important;bottom:10px!important}
+  .profile-banner-orbit{right:8%!important;width:124px!important}
+  .profile-header{
+    display:grid!important;
+    grid-template-columns:64px minmax(0,1fr) auto!important;
+    grid-template-rows:auto!important;
+    align-items:center!important;
+    justify-items:stretch!important;
+    gap:12px!important;
+    padding:12px 14px!important;
+    border-radius:15px!important;
+  }
+  .profile-avatar{
+    grid-column:1!important;grid-row:1!important;
+    width:64px!important;height:64px!important;
+    min-width:64px!important;flex:0 0 64px!important;
+    margin:0!important;
+  }
+  .profile-identity{
+    display:block!important;
+    grid-column:2!important;grid-row:1!important;
+    width:100%!important;min-width:0!important;
+    align-self:center!important;
+    text-align:left!important;
+  }
+  .profile-identity .eyebrow,
+  .profile-identity h1,
+  .profile-identity .profile-handle,
+  .profile-identity .profile-bio{
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    text-align:left!important;
+    overflow-wrap:normal!important;
+    word-break:normal!important;
+  }
+  .profile-identity h1{
+    margin:3px 0!important;
+    font-size:clamp(20px,2.4vw,27px)!important;
+    line-height:1.08!important;
+    white-space:nowrap!important;
+  }
+  .profile-handle{margin:0 0 4px!important;font-size:10px!important;line-height:1.2!important}
+  .profile-bio{
+    margin:0!important;
+    font-size:10px!important;
+    line-height:1.35!important;
+    white-space:normal!important;
+  }
+  .profile-stats{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:flex-start!important;
+    flex-wrap:wrap!important;
+    gap:5px!important;
+    width:100%!important;
+    margin:7px 0 0!important;
+  }
+  .profile-stats span{
+    display:inline-flex!important;
+    align-items:center!important;
+    gap:5px!important;
+    min-width:0!important;
+    min-height:25px!important;
+    padding:4px 7px!important;
+    white-space:nowrap!important;
+    font-size:9px!important;
+  }
+  .profile-stats strong{font-size:11px!important}
+  .profile-controls{
+    display:flex!important;
+    grid-column:3!important;grid-row:1!important;
+    align-self:center!important;
+    justify-content:flex-end!important;
+    align-items:center!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    gap:6px!important;
+    width:auto!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .profile-controls .filter-chip{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:34px!important;
+    padding:0 9px!important;
+    margin:0!important;
+    white-space:nowrap!important;
+    font-size:9px!important;
+  }
+  .profile-section:nth-of-type(n){
+    grid-column:1/-1!important;
+    width:100%!important;
+    margin:0!important;
+    padding:12px 14px!important;
+    min-width:0!important;
+  }
+  .profile-section>h2,
+  .profile-section .section-head h2{
+    margin:0!important;
+    line-height:1.25!important;
+  }
+  .profile-section .section-note,
+  .profile-section .section-head p{margin:3px 0 7px!important}
+  .profile-section .search-results-grid{
+    grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;
+    gap:8px!important;
+    margin:7px 0 0!important;
+  }
+  .profile-section .entity-card{min-width:0!important;padding:5px!important}
+  .profile-section .entity-art,
+  .profile-section .artist-profile-art{
+    width:100%!important;height:auto!important;
+    aspect-ratio:1!important;
+  }
+  .profile-now-card{margin-top:7px!important;min-height:72px!important}
+  .profile-now-cover{width:52px!important;height:52px!important;flex-basis:52px!important}
+  .profile-edit-panel{margin:0!important}
+  .profile-footnote{padding:8px 2px 0!important}
+}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
