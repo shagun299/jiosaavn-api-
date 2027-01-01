@@ -3729,7 +3729,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   const artworkJobs=new Map();
   const artworkQueue=[];
   let artworkActive=0;
-  let searchTimer=0,searchSuggestTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0,streamStallTimer=0;
+  let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0,streamStallTimer=0;
   let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],audioGraph=null,audioGraphFailed=false;
   let crossfadeInProgress=false,crossfadeRequest=0,crossfadeTickTimer=0;
   let audioResumePromise=null,audioResumeRetryAfter=0;
