@@ -3470,6 +3470,88 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     @media(prefers-reduced-motion:reduce){.search-suggestions{animation:none}.search-history-chip,.search-suggestion-item{transition:none}}
   </style>
 
+
+<style id="sonic-boom-immersive-profile">
+.profile-page{position:relative!important;isolation:isolate;max-width:1320px!important;margin:0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:18px!important;padding:18px 0 34px!important}
+.profile-page:before{content:"";position:absolute;z-index:-1;pointer-events:none;width:70vw;height:480px;max-width:900px;left:50%;top:-85px;transform:translateX(-50%);background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 12%,transparent),transparent 68%);filter:blur(22px)}
+.profile-banner{display:block!important;grid-column:1/-1!important;position:relative!important;isolation:isolate;overflow:hidden!important;height:clamp(190px,24vw,285px)!important;margin:0!important;border:1px solid var(--glass-border)!important;border-radius:26px!important;background:radial-gradient(circle at 75% 27%,color-mix(in srgb,var(--accent) 48%,transparent),transparent 28%),linear-gradient(125deg,#181421,#45345f 55%,#171721)!important;box-shadow:0 25px 75px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.11)!important}
+.profile-banner-image{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;filter:saturate(1.08) contrast(1.04)!important;opacity:.62!important;transform:scale(1.06);animation:sonicProfileDrift 24s ease-in-out infinite alternate}
+.profile-banner-shade{position:absolute!important;inset:0!important;background:linear-gradient(90deg,rgba(10,8,18,.88),rgba(12,10,21,.53) 48%,rgba(12,10,21,.12)),linear-gradient(0deg,rgba(10,8,18,.65),transparent 72%)!important}
+.profile-banner-orbit{position:absolute;right:9%;top:50%;width:clamp(145px,19vw,220px);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;border:1px solid rgba(255,255,255,.22);box-shadow:0 0 0 20px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025),inset 0 0 55px rgba(255,255,255,.1);pointer-events:none}
+.profile-banner-orbit:before,.profile-banner-orbit:after{content:"";position:absolute;inset:13%;border-radius:50%;border:1px solid rgba(255,255,255,.23);transform:rotate(-28deg) scaleX(1.3)}
+.profile-banner-orbit:after{inset:27%;border-color:rgba(255,255,255,.16);transform:rotate(34deg) scaleX(1.2)}
+.profile-banner-copy{position:absolute;z-index:2;left:clamp(18px,3vw,34px);top:50%;width:min(58%,580px);transform:translateY(-50%);display:grid;gap:9px;color:#fff}
+.profile-banner-copy>span{font-size:9px;font-weight:900;letter-spacing:2.6px;color:rgba(255,255,255,.76)}
+.profile-banner-copy strong{font-size:clamp(22px,3.1vw,38px);font-weight:900;line-height:1.02;letter-spacing:-1.15px;text-wrap:balance;text-shadow:0 4px 25px rgba(0,0,0,.25)}
+.profile-banner-copy small{color:rgba(255,255,255,.72);font-size:11px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-banner-label{position:absolute!important;left:clamp(18px,3vw,34px)!important;bottom:17px!important;z-index:3!important;display:inline-flex;align-items:center;gap:7px;padding:7px 10px!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:999px!important;background:rgba(13,10,20,.36)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:rgba(255,255,255,.82)!important;font-size:8px!important;letter-spacing:1.6px!important}
+.profile-banner-label span{opacity:.55}
+.profile-header{grid-column:1/-1!important;display:grid!important;grid-template-columns:82px minmax(0,1fr) auto!important;gap:17px!important;align-items:center!important;margin:-38px 15px 0!important;padding:17px 19px!important;border:1px solid var(--glass-border)!important;border-radius:21px!important;background:color-mix(in srgb,var(--panel) 88%,transparent)!important;-webkit-backdrop-filter:blur(23px) saturate(155%);backdrop-filter:blur(23px) saturate(155%);box-shadow:0 18px 48px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.07)!important;z-index:4!important}
+.profile-avatar{width:82px!important;height:82px!important;flex:0 0 82px!important;border:3px solid color-mix(in srgb,var(--accent) 38%,var(--glass-border))!important;box-shadow:0 9px 30px rgba(0,0,0,.26),0 0 0 6px color-mix(in srgb,var(--accent) 9%,transparent)!important}
+.profile-identity h1{font-size:clamp(24px,3vw,33px)!important;letter-spacing:-1.2px!important}
+.profile-stats{gap:7px!important;margin-top:12px!important}
+.profile-stats span{min-height:34px;padding:7px 10px!important;border:1px solid var(--glass-border)!important;border-radius:11px!important;background:var(--fill-2)!important}
+.profile-section{min-width:0!important;position:relative!important;overflow:hidden;margin:0!important;padding:17px!important;border:1px solid var(--glass-border)!important;border-radius:19px!important;background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 96%,var(--accent) 4%),var(--glass-bg))!important;box-shadow:0 12px 33px rgba(0,0,0,.075),inset 0 1px 0 rgba(255,255,255,.045)!important;animation:sonicProfileRise .55s cubic-bezier(.2,.7,.2,1) both}
+.profile-section:nth-of-type(1){grid-column:1/-1!important}.profile-section:nth-of-type(2){grid-column:1!important}.profile-section:nth-of-type(3){grid-column:2!important}.profile-section:nth-of-type(4){grid-column:1!important}.profile-section:nth-of-type(5){grid-column:2!important}
+.profile-section:nth-of-type(1){animation-delay:.04s}.profile-section:nth-of-type(2){animation-delay:.09s}.profile-section:nth-of-type(3){animation-delay:.14s}.profile-section:nth-of-type(4){animation-delay:.19s}.profile-section:nth-of-type(5){animation-delay:.24s}
+.profile-section>h2,.profile-section .section-head h2{font-size:15px!important;font-weight:850!important}
+.profile-section .section-note,.profile-section .section-head p{font-size:10px!important}
+.profile-now-card{position:relative!important;isolation:isolate;overflow:hidden!important;display:flex!important;align-items:center!important;gap:13px!important;min-height:96px!important;margin-top:13px!important;padding:12px 14px!important;border:1px solid var(--glass-border)!important;border-radius:16px!important;background:linear-gradient(110deg,var(--panel2),var(--panel))!important;box-shadow:0 9px 26px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.07)!important}
+.profile-now-backdrop{position:absolute;z-index:-2;inset:-35%;pointer-events:none;background-image:linear-gradient(100deg,rgba(12,10,18,.82),rgba(12,10,18,.56)),var(--profile-now-art);background-size:cover;background-position:center;filter:blur(28px) saturate(1.25);opacity:.55;transform:scale(1.1)}
+.profile-now-card:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,.035),transparent 65%)}
+.profile-now-cover{width:70px!important;height:70px!important;flex:0 0 70px!important;border-radius:13px!important;object-fit:cover!important;box-shadow:0 9px 23px rgba(0,0,0,.3)!important}
+.profile-now-copy{flex:1;min-width:0;position:relative;z-index:1}
+.profile-now-copy strong{display:block!important;color:#fff!important;font-size:13px!important;font-weight:850!important;line-height:1.25;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-now-copy span:last-child{display:block!important;color:rgba(255,255,255,.72)!important;font-size:10px!important;margin-top:4px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-now-copy .profile-now-kicker{color:rgba(255,255,255,.78)!important;font-size:8px!important;font-weight:900!important;letter-spacing:1.55px!important;margin:0!important}
+.profile-now-wave{display:flex;align-items:center;gap:3px;height:28px;margin-left:auto;flex:0 0 auto}
+.profile-now-wave i{display:block;width:3px;height:var(--profile-wave-height,10px);border-radius:9px;background:linear-gradient(180deg,#f7d36b,#b28aff,#6edbe8);opacity:.9;transform-origin:center;animation:sonicProfileWave .78s ease-in-out infinite alternate;animation-delay:var(--profile-wave-delay,0ms)}
+.profile-now-wave i:nth-child(1){--profile-wave-height:9px;--profile-wave-delay:-.12s}.profile-now-wave i:nth-child(2){--profile-wave-height:20px;--profile-wave-delay:-.48s}.profile-now-wave i:nth-child(3){--profile-wave-height:13px;--profile-wave-delay:-.28s}.profile-now-wave i:nth-child(4){--profile-wave-height:24px;--profile-wave-delay:-.62s}.profile-now-wave i:nth-child(5){--profile-wave-height:11px;--profile-wave-delay:-.36s}
+.profile-now-open{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:transform .2s,background .2s}
+.profile-now-open:hover{transform:translate(2px,-2px);background:rgba(255,255,255,.22)}.profile-now-open svg{width:16px;height:16px}
+.profile-section .search-results-grid{gap:9px!important}.profile-section .entity-card{border-radius:14px!important;padding:7px!important;transition:transform .22s ease,background .22s ease,border-color .22s ease!important}.profile-section .entity-card:hover{transform:translateY(-3px)!important}.profile-section .entity-art{border-radius:12px!important}.profile-section .artist-profile-art{border-radius:50%!important;overflow:hidden!important}
+@keyframes sonicProfileDrift{from{transform:scale(1.04) translate3d(-.5%,0,0)}to{transform:scale(1.13) translate3d(.7%,-.4%,0)}}
+@keyframes sonicProfileRise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sonicProfileWave{from{transform:scaleY(.48);opacity:.56}to{transform:scaleY(1);opacity:1}}
+@media(max-width:900px){
+  .profile-page{grid-template-columns:minmax(0,1fr)!important;row-gap:13px!important;padding:12px 0 28px!important}
+  .profile-banner{grid-column:1!important;height:198px!important;border-radius:22px!important}
+  .profile-header{grid-column:1!important;grid-template-columns:70px minmax(0,1fr)!important;gap:12px!important;margin:-48px 9px 0!important;padding:14px!important;border-radius:18px!important}
+  .profile-avatar{width:70px!important;height:70px!important;flex-basis:70px!important}
+  .profile-identity h1{font-size:clamp(22px,5vw,29px)!important}
+  .profile-identity .eyebrow{font-size:8px!important;letter-spacing:1.45px!important}.profile-bio{font-size:10px!important;line-height:1.4!important}
+  .profile-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  .profile-stats span{min-width:0!important;display:grid!important;gap:2px!important;justify-items:start!important;padding:7px 8px!important;white-space:normal!important;font-size:8px!important}.profile-stats strong{font-size:14px!important}
+  .profile-controls{grid-column:1/-1!important;justify-content:flex-start!important;flex-direction:row!important;margin:0!important}
+  .profile-section{grid-column:1!important;padding:15px!important;border-radius:17px!important}.profile-section:nth-of-type(n){grid-column:1!important}.profile-section:nth-of-type(1){margin:0!important}
+  .profile-section:nth-of-type(2),.profile-section:nth-of-type(3){padding:14px!important}
+  .profile-section:nth-of-type(2) .search-results-grid,.profile-section:nth-of-type(3) .search-results-grid{display:flex!important;gap:10px!important;overflow-x:auto!important;padding:2px 2px 8px!important;margin:10px -2px 0!important;scrollbar-width:none!important;scroll-snap-type:x mandatory!important}
+  .profile-section:nth-of-type(2) .search-results-grid::-webkit-scrollbar,.profile-section:nth-of-type(3) .search-results-grid::-webkit-scrollbar{display:none}
+  .profile-section:nth-of-type(2) .entity-card,.profile-section:nth-of-type(3) .entity-card{flex:0 0 116px!important;min-width:116px!important;scroll-snap-align:start!important;padding:6px!important}
+  .profile-section:nth-of-type(3) .artist-profile-art{width:90px!important;height:90px!important;margin:0 auto}
+  .profile-section:nth-of-type(2) .entity-art{width:100%!important;height:auto!important;aspect-ratio:1!important}
+  .profile-now-card{min-height:86px!important;padding:10px!important;gap:10px!important}.profile-now-cover{width:60px!important;height:60px!important;flex-basis:60px!important}.profile-now-wave{gap:2px}
+  .profile-section:nth-of-type(4),.profile-section:nth-of-type(5){padding:14px!important}
+}
+@media(max-width:480px){
+  .profile-page{row-gap:11px!important;padding-top:7px!important}.profile-banner{height:164px!important;border-radius:18px!important}
+  .profile-banner-copy{left:17px!important;width:68%!important;gap:7px!important}.profile-banner-copy>span{font-size:7px!important;letter-spacing:1.7px!important}
+  .profile-banner-copy strong{font-size:23px!important;letter-spacing:-.7px!important}.profile-banner-copy small{font-size:9px!important;max-width:100%}
+  .profile-banner-label{left:15px!important;bottom:12px!important;padding:6px 8px!important;font-size:7px!important}.profile-banner-orbit{right:-6%!important;width:130px!important;opacity:.7}
+  .profile-header{grid-template-columns:58px minmax(0,1fr)!important;gap:9px!important;margin:-37px 6px 0!important;padding:12px!important}
+  .profile-avatar{width:58px!important;height:58px!important;flex-basis:58px!important}
+  .profile-identity h1{font-size:21px!important;margin:4px 0 2px!important}.profile-bio{font-size:9px!important}
+  .profile-stats{gap:5px!important;margin-top:9px!important}.profile-stats span{padding:6px!important;font-size:7px!important}.profile-stats strong{font-size:13px!important}
+  .profile-controls .filter-chip{min-height:33px!important;padding:0 10px!important;font-size:9px!important}
+  .profile-section{padding:13px!important;border-radius:15px!important}.profile-section>h2,.profile-section .section-head h2{font-size:14px!important}
+  .profile-now-card{min-height:76px!important;padding:8px!important}.profile-now-cover{width:49px!important;height:49px!important;flex-basis:49px!important}
+  .profile-now-wave{display:none!important}.profile-now-open{width:31px;height:31px;flex-basis:31px}
+  .profile-section:nth-of-type(2) .entity-card,.profile-section:nth-of-type(3) .entity-card{flex-basis:106px!important;min-width:106px!important}
+  .profile-section:nth-of-type(3) .artist-profile-art{width:78px!important;height:78px!important}
+}
+@media(prefers-reduced-motion:reduce){.profile-banner-image,.profile-section,.profile-now-wave i{animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -5371,6 +5453,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const content=$("#content");
     const profile=state.profile||{name:"Music Lover",handle:"musiclover",bio:"",avatar:""};
     const recent=state.history.slice(0,6);
+    const profileFeature=state.current||recent[0]||null;
     const artists=[];
     state.history.forEach(function(track){
       const artist=String(track.artist||"").split(",")[0].trim();
@@ -5393,10 +5476,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       const initials=artist.name.split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
       return '<button class="entity-card" data-query="'+esc(artist.name)+'"><div class="artist-profile-art" style="--artist-index:'+index+'"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+index+'" data-fallback-src="'+esc(fallback)+'" '+(image?'src="'+esc(image)+'"':'')+' alt="'+esc(artist.name)+' portrait" loading="lazy"></div><strong>'+esc(artist.name)+'</strong><span>Recently played artist</span></button>';
     }).join(""):'<div class="empty-state">Artists you listen to will appear here.</div>';
-    const now=state.current?'<div class="profile-now-card"><img src="'+esc(state.current.image||"")+'" alt=""><div><strong>'+esc(state.current.title)+'</strong><span>Listening now · '+esc(state.current.artist)+'</span></div></div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
+    const nowTrack=state.current||recent[0]||null;
+    const nowLabel=state.current?(audio&&!audio.paused?"NOW PLAYING":"IN YOUR PLAYER"):"LAST PLAYED";
+    const now=nowTrack?'<div class="profile-now-card '+(state.current&&!audio.paused?"is-live":"") +'"><div class="profile-now-backdrop" style="--profile-now-art:url(\''+esc(nowTrack.image||"")+'\')"></div><img class="profile-now-cover" src="'+esc(nowTrack.image||"")+'" alt="'+esc(nowTrack.title||"Album artwork")+'" loading="lazy"><div class="profile-now-copy"><span class="profile-now-kicker">'+nowLabel+'</span><strong>'+esc(nowTrack.title)+'</strong><span>'+esc(nowTrack.artist||"Unknown artist")+'</span></div><div class="profile-now-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+(state.current?'<button class="profile-now-open" type="button" data-action="open-player" aria-label="Open full player"><i data-lucide="arrow-up-right"></i></button>':"")+'</div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
     content.innerHTML=
       '<div class="profile-page">'+
-        '<div class="profile-banner">'+(recent[0]&&recent[0].image?'<img class="profile-banner-image" src="'+esc(recent[0].image)+'" alt="">':'')+'<div class="profile-banner-shade"></div><div class="profile-banner-label">Sonic Boom · YOUR MUSIC PROFILE</div></div>'+
+        '<div class="profile-banner">'+(profileFeature&&profileFeature.image?'<img class="profile-banner-image" src="'+esc(profileFeature.image)+'" alt="" loading="lazy">':'')+'<div class="profile-banner-shade"></div><div class="profile-banner-orbit" aria-hidden="true"></div><div class="profile-banner-copy"><span>YOUR SOUND, YOUR STORY</span><strong>'+esc(profileFeature?profileFeature.title:"A world of your own")+'</strong><small>'+esc(profileFeature?profileFeature.artist:"Every track leaves a little colour.")+'</small></div><div class="profile-banner-label">SONIC BOOM <span>·</span> MUSIC PROFILE</div></div>'+
         '<div class="profile-header">'+
           '<button class="profile-avatar" data-action="choose-avatar" aria-label="Change profile photo">'+profileAvatarMarkup()+'</button>'+
           '<div class="profile-identity"><div class="eyebrow">MUSIC PROFILE</div><h1>'+esc(profile.name||"Music Lover")+'</h1><p class="profile-handle">@'+esc(profile.handle||"musiclover")+'</p><p class="profile-bio">'+esc(profile.bio||"A little about the music you love.")+'</p>'+
