@@ -3717,14 +3717,14 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   <style id="sonic-boom-cinematic-now-playing">
     /* Cinematic Now Playing: artwork-led, balanced, responsive. Existing playback controls and IDs remain wired. */
     #nowPlaying{isolation:isolate}
-    #nowPlaying .np-bg{overflow:hidden;isolation:isolate;background:
+    #nowPlaying .np-bg{z-index:0;overflow:hidden;isolation:isolate;background:
       radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 54%),
       var(--bg)}
-    #nowPlaying .np-bg::before{content:"";position:absolute;inset:-5%;z-index:-1;
+    #nowPlaying .np-bg::before{content:"";position:absolute;inset:-5%;z-index:0;
       background-image:var(--np-artwork,none);background-position:center;background-size:cover;
-      z-index:0;opacity:.22;filter:blur(48px) saturate(1.35);transform:scale(1.08);
+      opacity:.22;filter:blur(48px) saturate(1.35);transform:scale(1.08);
       transition:opacity .55s ease,filter .55s ease}
-    #nowPlaying .np-bg::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    #nowPlaying .np-bg::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
       background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 28%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 58%,var(--bg)),
       radial-gradient(ellipse at 18% 42%,color-mix(in srgb,var(--accent2) 11%,transparent),transparent 52%),
       radial-gradient(ellipse at 88% 76%,color-mix(in srgb,var(--accent3) 10%,transparent),transparent 46%)}
