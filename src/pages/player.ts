@@ -3714,6 +3714,161 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
 }
 </style>
 
+  <style id="sonic-boom-cinematic-now-playing">
+    /* Cinematic Now Playing: artwork-led, balanced, responsive. Existing playback controls and IDs remain wired. */
+    #nowPlaying{isolation:isolate}
+    #nowPlaying .np-bg{overflow:hidden;isolation:isolate;background:
+      radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 54%),
+      var(--bg)}
+    #nowPlaying .np-bg::before{content:"";position:absolute;inset:-5%;z-index:-1;
+      background-image:var(--np-artwork,none);background-position:center;background-size:cover;
+      opacity:.22;filter:blur(48px) saturate(1.35);transform:scale(1.08);
+      transition:opacity .55s ease,filter .55s ease}
+    #nowPlaying .np-bg::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+      background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 28%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 58%,var(--bg)),
+      radial-gradient(ellipse at 18% 42%,color-mix(in srgb,var(--accent2) 11%,transparent),transparent 52%),
+      radial-gradient(ellipse at 88% 76%,color-mix(in srgb,var(--accent3) 10%,transparent),transparent 46%)}
+    #nowPlaying .np-top{z-index:4;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 72%,transparent);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+    #nowPlaying .np-top .brand{gap:10px}
+    #nowPlaying .np-top .brand-name{font-size:17px;letter-spacing:1.8px}
+    #nowPlaying .np-top-label{font-size:9px;letter-spacing:2.2px;font-weight:850}
+    #nowPlaying .np-layout.np-cinematic-layout{position:relative;z-index:2;display:grid;
+      grid-template-columns:minmax(270px,.88fr) minmax(360px,1fr);align-items:center;
+      width:min(1160px,100%);max-width:1160px;gap:clamp(34px,6vw,78px);
+      margin:clamp(22px,4vh,48px) auto 58px;padding:0 clamp(20px,3vw,34px)}
+    #nowPlaying .np-art-wrap{width:100%;max-width:470px;margin:auto;isolation:isolate}
+    #nowPlaying .np-art-wrap::before{inset:9% -8%;z-index:-1;
+      background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 34%,transparent),color-mix(in srgb,var(--accent3) 15%,transparent) 46%,transparent 72%);
+      filter:blur(36px);opacity:.92}
+    #nowPlaying .np-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:26px;
+      border:1px solid color-mix(in srgb,var(--text) 12%,transparent);
+      box-shadow:0 34px 95px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.08) inset;
+      transition:box-shadow .35s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
+    #nowPlaying.is-playing .np-art{box-shadow:0 38px 105px rgba(0,0,0,.32),0 0 42px color-mix(in srgb,var(--accent) 17%,transparent)}
+    #nowPlaying .np-info{width:100%;min-width:0}
+    #nowPlaying .np-kicker{font-size:10px;font-weight:850;letter-spacing:2.25px;color:var(--accent)}
+    #nowPlaying .np-title{font-size:clamp(32px,4.1vw,54px);line-height:1.04;letter-spacing:-1.8px;
+      font-weight:900;margin:13px 0 9px;color:var(--text);overflow-wrap:anywhere}
+    #nowPlaying .np-artist{font-size:14px;line-height:1.5;color:var(--muted);font-weight:650}
+    #nowPlaying .np-album{font-size:12px;line-height:1.5;color:var(--soft);margin-top:5px}
+    #nowPlaying .np-lyrics-button{display:flex;align-items:center;gap:11px;width:min(100%,310px);min-height:53px;
+      margin:19px 0 0;padding:9px 12px;border:1px solid var(--glass-border);border-radius:15px;
+      background:var(--glass-bg);color:var(--text);text-align:left;
+      box-shadow:0 8px 26px rgba(0,0,0,.055),inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    #nowPlaying .np-lyrics-button>svg{width:19px;height:19px;flex:0 0 auto;color:var(--accent)}
+    #nowPlaying .np-lyrics-copy{display:grid;gap:3px;min-width:0;flex:1}
+    #nowPlaying .np-lyrics-copy strong{font-size:12px;font-weight:850;line-height:1.2}
+    #nowPlaying .np-lyrics-copy small{margin:0;font-size:8px;letter-spacing:1px;color:var(--muted);font-weight:750}
+    #nowPlaying .np-lyrics-status{display:inline-flex;align-items:center;justify-content:center;min-width:55px;min-height:23px;
+      padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);
+      color:var(--accent);font-size:8px;font-weight:900;letter-spacing:.65px;white-space:nowrap}
+    #nowPlaying .np-lyrics-status[data-mode="synced"]{background:rgba(38,138,91,.13);color:#218252}
+    #nowPlaying .np-lyrics-status[data-mode="loading"]{background:color-mix(in srgb,var(--accent2) 16%,transparent)}
+    #nowPlaying .np-lyrics-button:disabled{opacity:.62}
+    #nowPlaying .np-controls{margin-top:23px}
+    #nowPlaying .np-timeline-card{margin:0;padding:14px 15px 10px;border:1px solid var(--glass-border);
+      border-radius:17px;background:var(--glass-bg);
+      box-shadow:0 12px 32px rgba(0,0,0,.06),inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+    #nowPlaying .np-timeline-head{margin:0 1px 5px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    #nowPlaying .np-timeline-head>span:first-child{font-size:9px;font-weight:900;letter-spacing:1.6px;color:var(--muted)}
+    #nowPlaying .np-timeline-hint{font-size:8px;font-weight:800;letter-spacing:.8px;color:var(--soft)}
+    #nowPlaying .np-progress{display:flex;align-items:center;gap:10px;min-width:0}
+    #nowPlaying .np-progress>span{min-width:32px;text-align:center;font-size:10px;font-weight:750;color:var(--muted);font-variant-numeric:tabular-nums}
+    #nowPlaying .np-progress .timeline-control{height:45px}
+    #nowPlaying .np-control-row{display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,2vw,18px);
+      margin:17px 5px 20px}
+    #nowPlaying .np-control-row .control-btn{position:relative;display:grid;place-items:center;width:43px;height:43px;flex:0 0 auto;
+      border:1px solid var(--glass-border);border-radius:50%;background:var(--glass-bg);color:var(--text);
+      box-shadow:0 6px 20px rgba(0,0,0,.045);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      transition:transform .18s ease,background .18s ease,border-color .18s ease,color .18s ease}
+    #nowPlaying .np-control-row .control-btn:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 42%,var(--glass-border))}
+    #nowPlaying .np-control-row .control-btn svg{width:19px;height:19px}
+    #nowPlaying .np-control-row .control-btn.active{color:var(--accent)}
+    #nowPlaying .np-control-row .control-btn.play{width:59px;height:59px;background:linear-gradient(145deg,var(--accent),var(--accent2));
+      border:0;color:#fff;box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 28%,transparent)}
+    #nowPlaying .np-control-row .control-btn.play svg{width:23px;height:23px;fill:currentColor}
+    #nowPlaying .np-settings-heading{margin:3px 0 9px;padding:0 2px;color:var(--muted);
+      font-size:9px;font-weight:900;letter-spacing:1.75px}
+    #nowPlaying .np-bottom-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+      margin:0;padding:0;border:0;background:transparent}
+    #nowPlaying .np-setting-tile{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:50px;
+      padding:8px 9px;border:1px solid var(--glass-border);border-radius:13px;background:var(--glass-bg);
+      color:var(--text);font-size:10px;font-weight:750;text-align:center;
+      box-shadow:0 6px 20px rgba(0,0,0,.035),inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);
+      transition:transform .18s ease,border-color .18s ease,background .18s ease}
+    #nowPlaying .np-setting-tile:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 40%,var(--glass-border))}
+    #nowPlaying .np-setting-tile>svg{width:15px;height:15px;flex:0 0 auto;color:var(--accent)}
+    #nowPlaying .np-select-tile{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:7px 8px}
+    #nowPlaying .np-setting-top{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;line-height:1}
+    #nowPlaying .np-setting-top svg{width:13px;height:13px;flex:0 0 auto;color:var(--accent)}
+    #nowPlaying .np-setting-top span{font-size:9px;font-weight:800;color:var(--muted)}
+    #nowPlaying .np-select-tile select{display:block;width:100%;min-width:0;height:19px;padding:0 2px;border:0;outline:0;
+      background:transparent;color:var(--text);font-size:10px;font-weight:750;text-align:center;text-align-last:center;cursor:pointer}
+    #nowPlaying .np-select-tile select option{background:var(--panel);color:var(--text)}
+    body[data-theme="light"] #nowPlaying .np-bg::before{opacity:.17;filter:blur(50px) saturate(1.2)}
+    body[data-theme="light"] #nowPlaying .np-art{box-shadow:0 26px 70px rgba(39,29,58,.16),0 0 0 1px rgba(255,255,255,.8) inset}
+    body[data-theme="light"] #nowPlaying .np-setting-tile{background:rgba(255,255,255,.67);border-color:rgba(45,32,68,.10)}
+    @media(max-width:900px){
+      #nowPlaying .np-layout.np-cinematic-layout{grid-template-columns:minmax(220px,.78fr) minmax(320px,1fr);gap:26px;padding:0 22px}
+      #nowPlaying .np-art-wrap{max-width:390px}
+      #nowPlaying .np-title{font-size:clamp(29px,4vw,43px)}
+      #nowPlaying .np-bottom-tools{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    @media(max-width:760px){
+      #nowPlaying .np-top{height:60px;padding:9px 15px}
+      #nowPlaying .np-top .brand-name{font-size:14px}
+      #nowPlaying .np-layout.np-cinematic-layout{display:flex;flex-direction:column;align-items:stretch;gap:0;
+        width:100%;max-width:520px;margin:6px auto 24px;padding:0 20px}
+      #nowPlaying .np-art-wrap{width:min(64vw,270px);max-width:270px;margin:6px auto 18px}
+      #nowPlaying .np-art{border-radius:21px}
+      #nowPlaying .np-info{text-align:left}
+      #nowPlaying .np-title{font-size:clamp(27px,7.2vw,34px);line-height:1.08;letter-spacing:-.9px;margin:8px 0 6px}
+      #nowPlaying .np-artist{font-size:13px}
+      #nowPlaying .np-album{font-size:11px;margin-top:4px}
+      #nowPlaying .np-lyrics-button{width:100%;min-height:50px;margin-top:14px}
+      #nowPlaying .np-controls{margin-top:16px}
+      #nowPlaying .np-timeline-card{padding:11px 11px 8px;border-radius:14px}
+      #nowPlaying .np-progress{gap:7px}
+      #nowPlaying .np-progress>span{min-width:29px;font-size:9px}
+      #nowPlaying .np-progress .timeline-control{height:38px}
+      #nowPlaying .np-control-row{gap:7px;margin:13px 3px 16px}
+      #nowPlaying .np-control-row .control-btn{width:38px;height:38px}
+      #nowPlaying .np-control-row .control-btn svg{width:17px;height:17px}
+      #nowPlaying .np-control-row .control-btn.play{width:51px;height:51px}
+      #nowPlaying .np-control-row .control-btn.play svg{width:20px;height:20px}
+      #nowPlaying .np-settings-heading{margin-bottom:8px}
+      #nowPlaying .np-bottom-tools{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+      #nowPlaying .np-setting-tile{min-height:47px;padding:7px 6px;gap:5px;font-size:10px}
+      #nowPlaying .np-select-tile{min-height:51px;padding:6px 5px}
+      #nowPlaying .np-setting-top span{font-size:8px}
+      #nowPlaying .np-select-tile select{font-size:9px}
+    }
+    @media(max-width:380px){
+      #nowPlaying .np-layout.np-cinematic-layout{padding-left:15px;padding-right:15px}
+      #nowPlaying .np-art-wrap{width:min(59vw,226px)}
+      #nowPlaying .np-bottom-tools{gap:6px}
+      #nowPlaying .np-setting-tile{font-size:9px}
+    }
+    @media(max-width:900px) and (orientation:landscape) and (max-height:600px){
+      #nowPlaying .np-layout.np-cinematic-layout{grid-template-columns:175px minmax(0,1fr);gap:24px;max-width:900px;margin:0 auto 18px;padding:0 24px}
+      #nowPlaying .np-art-wrap{max-width:175px}
+      #nowPlaying .np-title{font-size:clamp(25px,4vw,34px)}
+      #nowPlaying .np-controls{margin-top:13px}
+      #nowPlaying .np-control-row{margin:10px 3px}
+      #nowPlaying .np-control-row .control-btn{width:34px;height:34px}
+      #nowPlaying .np-control-row .control-btn.play{width:44px;height:44px}
+      #nowPlaying .np-setting-tile{min-height:40px;padding:5px}
+      #nowPlaying .np-bottom-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #nowPlaying .np-art,#nowPlaying .np-control-row .control-btn,#nowPlaying .np-setting-tile{transition:none!important}
+      #nowPlaying .np-control-row .control-btn:hover,#nowPlaying .np-setting-tile:hover{transform:none!important}
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -3788,26 +3943,69 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     <button data-page="library"><i data-lucide="library"></i><span data-i18n="library">Library</span></button>
     <button data-page="profile"><i data-lucide="user"></i><span data-i18n="profile">Profile</span></button>
   </nav>
-  <section class="now-playing" id="nowPlaying">
-    <div class="np-bg"></div>
+  <section class="now-playing" id="nowPlaying" aria-hidden="true">
+    <div class="np-bg" aria-hidden="true"></div>
     <header class="np-top">
       <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div class="brand-name">Sonic Boom</div></div>
       <div class="np-top-label">NOW PLAYING</div>
       <button class="icon-btn" data-action="close-player" aria-label="Close player"><i data-lucide="chevron-down"></i></button>
     </header>
-    <div class="np-layout">
-      <div class="np-art-wrap"><img class="np-art" id="npCover" alt="Album artwork"></div>
+    <div class="np-layout np-cinematic-layout">
+      <div class="np-art-wrap">
+        <img class="np-art" id="npCover" alt="Album artwork">
+      </div>
       <div class="np-info">
         <div class="np-kicker">NOW IN YOUR SOUNDTRACK</div>
         <h1 class="np-title" id="npTitle">Choose a song</h1>
         <div class="np-artist" id="npArtist">Your next favourite is waiting.</div>
-        <div class="np-album" id="npAlbum"></div><button class="lyrics-open-button" data-action="open-lyrics" disabled aria-label="Open live lyrics"><i data-lucide="captions"></i><span data-i18n="liveLyrics">Live Lyrics</span><small data-i18n="lyricsSyncHint">SYNCED TO YOUR SONG</small></button>
-        
+        <div class="np-album" id="npAlbum"></div>
+
+        <button class="lyrics-open-button np-lyrics-button" data-action="open-lyrics" disabled aria-label="Open live lyrics">
+          <i data-lucide="captions"></i>
+          <span class="np-lyrics-copy"><strong data-i18n="liveLyrics">Live Lyrics</strong><small data-i18n="lyricsSyncHint">SYNCED TO YOUR SONG</small></span>
+          <span class="np-lyrics-status" id="npLyricsStatus" data-mode="idle">READY</span>
+        </button>
+
         <div class="np-controls">
-          <div class="np-timeline-card"><div class="np-timeline-head"><span data-i18n="trackTimeline">TRACK TIMELINE</span><span class="np-timeline-hint" data-i18n="seekHint">DRAG TO SEEK</span></div><div class="np-progress"><span id="npElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="npDuration">0:00</span></div></div>
-          <div class="np-control-row"><button class="control-btn" data-action="shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play"><i data-lucide="play"></i></button><button class="control-btn" data-action="next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat"><i data-lucide="repeat"></i></button></div>
+          <div class="np-timeline-card">
+            <div class="np-timeline-head"><span data-i18n="trackTimeline">TRACK TIMELINE</span><span class="np-timeline-hint" data-i18n="seekHint">DRAG TO SEEK</span></div>
+            <div class="np-progress">
+              <span id="npElapsed">0:00</span>
+              <div class="timeline-control"><input class="range wave-seek" id="npSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div>
+              <span id="npDuration">0:00</span>
+            </div>
+          </div>
+          <div class="np-control-row">
+            <button class="control-btn" data-action="shuffle" title="Shuffle" aria-label="Shuffle"><i data-lucide="shuffle"></i></button>
+            <button class="control-btn" data-action="previous" title="Previous" aria-label="Previous track"><i data-lucide="skip-back"></i></button>
+            <button class="control-btn play" data-action="toggle-play" title="Play or pause" aria-label="Play"><i data-lucide="play"></i></button>
+            <button class="control-btn" data-action="next" title="Next" aria-label="Next track"><i data-lucide="skip-forward"></i></button>
+            <button class="control-btn" data-action="repeat" title="Repeat" aria-label="Repeat"><i data-lucide="repeat"></i></button>
+          </div>
         </div>
-        <div class="np-bottom-tools"><button class="tiny-btn" data-action="toggle-current-like"><i data-lucide="heart"></i><span>Like</span></button><button class="tiny-btn" data-action="open-equalizer" title="Equalizer"><i data-lucide="sliders-horizontal"></i><span>Equalizer</span></button><select id="qualitySelect" class="quality-select" aria-label="Streaming quality"><option>Auto quality</option></select><select id="speedSelect" class="quality-select" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><select id="sleepSelect" class="quality-select" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select><select id="crossfadeSelect" class="quality-select" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Crossfade off</option><option value="3">Crossfade 3s</option><option value="5">Crossfade 5s</option><option value="8">Crossfade 8s</option></select><button class="tiny-btn" data-action="open-queue"><i data-lucide="list-music"></i><span>Queue</span></button></div>
+
+        <div class="np-settings-heading">PLAYER SETTINGS</div>
+        <div class="np-bottom-tools">
+          <button class="tiny-btn np-setting-tile" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i><span>Like</span></button>
+          <button class="tiny-btn np-setting-tile" data-action="open-equalizer" title="Equalizer"><i data-lucide="sliders-horizontal"></i><span>Equalizer</span></button>
+          <label class="np-setting-tile np-select-tile" title="Streaming quality">
+            <span class="np-setting-top"><i data-lucide="audio-lines"></i><span>Quality</span></span>
+            <select id="qualitySelect" aria-label="Streaming quality"><option>Auto quality</option></select>
+          </label>
+          <label class="np-setting-tile np-select-tile" title="Playback speed">
+            <span class="np-setting-top"><i data-lucide="gauge"></i><span>Speed</span></span>
+            <select id="speedSelect" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+          </label>
+          <label class="np-setting-tile np-select-tile" title="Sleep timer">
+            <span class="np-setting-top"><i data-lucide="moon"></i><span>Sleep</span></span>
+            <select id="sleepSelect" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+          </label>
+          <label class="np-setting-tile np-select-tile" title="Crossfade">
+            <span class="np-setting-top"><i data-lucide="blend"></i><span>Crossfade</span></span>
+            <select id="crossfadeSelect" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option></select>
+          </label>
+          <button class="tiny-btn np-setting-tile" data-action="open-queue" aria-label="Open queue"><i data-lucide="list-music"></i><span>Queue</span></button>
+        </div>
       </div>
     </div>
   </section>
@@ -5910,11 +6108,25 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function updateLyricsButtonState(){
     const available=!!state.current;
-    $$('[data-action="open-lyrics"]').forEach(function(button){
+    $('[data-action="open-lyrics"]').forEach(function(button){
       button.disabled=!available;
       button.setAttribute("aria-disabled",String(!available));
       button.classList.toggle("is-active",!!($("#lyricsModal")&&$("#lyricsModal").classList.contains("open")));
     });
+    const badge=$("#npLyricsStatus");
+    if(badge){
+      const labels={
+        idle:lyricsText("READY","तैयार"),
+        loading:lyricsText("LOADING","लोड हो रहे हैं"),
+        synced:lyricsText("SYNCED","सिंक"),
+        plain:lyricsText("AVAILABLE","उपलब्ध"),
+        instrumental:lyricsText("INSTRUMENTAL","इंस्ट्रूमेंटल"),
+        "not-found":lyricsText("NOT FOUND","नहीं मिले"),
+        error:lyricsText("RETRY","फिर कोशिश करें")
+      };
+      badge.textContent=labels[lyricsMode]||labels.idle;
+      badge.dataset.mode=lyricsMode||"idle";
+    }
   }
   function renderLyricsPanel(){
     const track=state.current||lyricsTrack;
@@ -5966,6 +6178,7 @@ const source=$("#lyricsSource");
     }
     lyricsActiveIndex=-1;
     if(lyricsMode==="synced")syncLyricsToTime(audio.currentTime||0,true);
+    updateLyricsButtonState();
     icons();
   }
   function stopLyricsAutoScroll(){
@@ -6135,6 +6348,12 @@ const source=$("#lyricsSource");
     $("#dockTitle").textContent=track.title;
     $("#dockArtist").textContent=track.artist||"Unknown artist";
     $("#npCover").src=track.image||"";
+    const npBackground=$("#nowPlaying .np-bg");
+    if(npBackground){
+      const artworkUrl=String(track.image||"").replace(/["\\\r\n]/g,"");
+      if(artworkUrl)npBackground.style.setProperty("--np-artwork",'url("'+artworkUrl+'")');
+      else npBackground.style.removeProperty("--np-artwork");
+    }
     $("#npTitle").textContent=track.title;
     $("#npArtist").textContent=track.artist||"Unknown artist";
     $("#npAlbum").textContent=track.album||"";
