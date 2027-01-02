@@ -4484,6 +4484,80 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     html.sonic-performance .primary-btn,
     html.sonic-performance .secondary-btn{transition-duration:.12s!important}
   </style>
+  <style id="sonic-boom-liquid-timeline">
+    /* Liquid Fill: a thin glowing pool with a softly moving surface and a fluid leading bead. */
+    .timeline-wave{
+      display:block!important;
+      border-radius:999px;
+      background:linear-gradient(var(--surface),var(--surface)) center/100% 7px no-repeat!important;
+      overflow:hidden!important;
+    }
+    .timeline-wave>i{display:none!important}
+    .timeline-wave::before{
+      content:"";
+      position:absolute;
+      z-index:1;
+      left:0;
+      top:50%;
+      width:var(--seek-progress,0%);
+      height:8px;
+      border-radius:999px;
+      transform:translateY(-50%);
+      background:linear-gradient(100deg,var(--accent2) 0%,var(--accent) 42%,var(--accent3) 72%,var(--accent2) 100%);
+      background-size:220% 100%;
+      background-position:0% 50%;
+      box-shadow:0 0 10px color-mix(in srgb,var(--accent) 34%,transparent);
+      opacity:.95;
+      will-change:background-position;
+    }
+    .timeline-wave.has-progress::before{animation:sonic-liquid-flow 3.2s linear infinite}
+    .timeline-wave::after{
+      content:"";
+      position:absolute;
+      z-index:2;
+      left:var(--seek-progress,0%);
+      top:50%;
+      width:12px;
+      height:12px;
+      border:2px solid var(--bg);
+      border-radius:52% 48% 54% 46% / 48% 56% 44% 52%;
+      background:radial-gradient(circle at 34% 30%,#fff 0%,#eadbff 28%,var(--accent) 68%,var(--accent2) 100%);
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 13px color-mix(in srgb,var(--accent) 58%,transparent);
+      transform:translate(-50%,-50%);
+      opacity:0;
+      pointer-events:none;
+    }
+    .timeline-wave.has-progress::after{opacity:1}
+    .timeline-wave.playing::after{animation:sonic-liquid-bead 1.7s ease-in-out infinite}
+    .timeline-wave:not(.playing)::before{animation-play-state:paused}
+    .timeline-wave:not(.playing)::after{animation-play-state:paused}
+    .wave-seek::-webkit-slider-thumb{
+      width:10px!important;height:10px!important;margin-top:12px!important;
+      border:2px solid var(--bg)!important;border-radius:50%!important;
+      background:#fff!important;
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 11px color-mix(in srgb,var(--accent) 58%,transparent)!important;
+    }
+    .wave-seek::-moz-range-thumb{
+      width:10px!important;height:10px!important;
+      border:2px solid var(--bg)!important;border-radius:50%!important;
+      background:#fff!important;
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 11px color-mix(in srgb,var(--accent) 58%,transparent)!important;
+    }
+    @keyframes sonic-liquid-flow{
+      from{background-position:0% 50%}
+      to{background-position:220% 50%}
+    }
+    @keyframes sonic-liquid-bead{
+      0%,100%{border-radius:52% 48% 54% 46% / 48% 56% 44% 52%;transform:translate(-50%,-50%) scale(1)}
+      50%{border-radius:44% 56% 46% 54% / 57% 43% 57% 43%;transform:translate(-50%,-50%) scale(1.10)}
+    }
+    html.sonic-performance .timeline-wave.has-progress::before{animation-duration:5s;box-shadow:none;will-change:auto}
+    html.sonic-performance .timeline-wave.playing::after{animation-duration:2.4s;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+    @media(prefers-reduced-motion:reduce){
+      .timeline-wave.has-progress::before,.timeline-wave.playing::after{animation:none!important}
+      .timeline-wave::before{will-change:auto}
+    }
+  </style>
 </head>
 <body data-theme="dark">
   <script id="sonic-boom-theme-bootstrap">
@@ -5580,16 +5654,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         wave=document.createElement("div");
         wave.className="timeline-wave";
         wave.setAttribute("aria-hidden","true");
-        const count=input.id==="dockSeek"?42:86;
-        for(let i=0;i<count;i++){
-          const bar=document.createElement("i");
-          const rhythm=Math.abs(Math.sin(i*.39)*.58+Math.sin(i*.127+1.1)*.27+Math.cos(i*.77)*.15);
-          const height=Math.round(7+rhythm*25);
-          bar.style.setProperty("--bar-height",height+"px");
-          bar.style.setProperty("--bar-index",String(i));
-          bar.style.setProperty("--bar-speed",(0.62+(i%7)*.055).toFixed(2)+"s");
-          wave.appendChild(bar);
-        }
+        // The liquid-fill timeline uses lightweight CSS layers instead of dozens of animated bars.
         control.insertBefore(wave,input);
       }
       if(!control.querySelector(".timeline-tooltip")){
@@ -5632,14 +5697,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       let wave=input._sonicTimelineWave;
       if(!wave||!wave.isConnected){wave=control&&control.querySelector(".timeline-wave");input._sonicTimelineWave=wave||null}
       if(!wave)return;
-      const bars=wave.children,played=Math.ceil((progress/100)*bars.length),previous=Number(wave.dataset.playedBars);
-      if(Number.isFinite(previous)&&previous>=0){
-        if(played>previous){for(let index=previous;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}}
-        else if(played<previous){for(let index=played;index<previous;index++){if(bars[index])bars[index].classList.remove("is-played","is-head")}}
-        if(previous>0&&bars[previous-1])bars[previous-1].classList.remove("is-head");
-      }else{for(let index=0;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}}
-      if(played>0&&bars[played-1])bars[played-1].classList.add("is-head");
-      wave.dataset.playedBars=String(played);
+      if(wave.style.getPropertyValue("--seek-progress")!==progressValue)wave.style.setProperty("--seek-progress",progressValue);
+      const hasProgress=progress>0;
+      if(wave.classList.contains("has-progress")!==hasProgress)wave.classList.toggle("has-progress",hasProgress);
       if(wave.classList.contains("playing")!==playing)wave.classList.toggle("playing",playing);
     });
     const dock=$("#playerDock"),now=$("#nowPlaying");
