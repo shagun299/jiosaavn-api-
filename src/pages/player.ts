@@ -615,24 +615,38 @@ button{ -webkit-tap-highlight-color:transparent }
 .quality-select{min-height:38px;max-width:150px;padding:0 10px;border-radius:10px;font-size:.74rem;background:var(--fill-2);border:1px solid var(--line);color:var(--text)}
 .timeline-tooltip{position:absolute;left:var(--hover-x,50%);bottom:calc(100% + 5px);transform:translateX(-50%);padding:5px 7px;border-radius:7px;background:var(--label);color:var(--bg);font-size:.68rem;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;white-space:nowrap;z-index:3;transition:opacity .12s}
 .timeline-control.is-hovering .timeline-tooltip{opacity:1}
-.eq-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 18px}
-.eq-preset{min-height:42px;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--fill-2);color:var(--muted);font-size:.78rem;font-weight:650;transition:background .16s,border-color .16s,color .16s}
-.eq-preset:hover{background:var(--fill);color:var(--text)}
-.eq-preset[aria-pressed="true"]{background:rgba(142,123,228,.22);border-color:rgba(185,165,255,.55);color:var(--accent-text);box-shadow:inset 0 0 0 1px rgba(185,165,255,.08)}
-.audio-modal{width:min(820px,calc(100vw - 36px));max-height:min(88dvh,860px);overflow-y:auto;padding:24px;background:var(--bg2);border-color:var(--glass-border);border-radius:23px}
-.audio-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
-.audio-modal-head h3{margin:0 0 6px;font-size:1.2rem}
-.audio-modal-head p{max-width:560px;margin:0;color:var(--muted);font-size:.84rem;line-height:1.5}
-.audio-section-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
-.audio-section-row .settings-label{margin:0}
-.eq-current{font-size:.78rem;font-weight:700;color:var(--accent-text);padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:var(--fill-2)}
-.eq-bands{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:13px 10px;margin-top:13px;border:1px solid var(--line);border-radius:16px;background:var(--glass-bg)}
-.eq-band{min-width:0;min-height:165px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;padding:10px 3px;border-radius:11px;background:var(--fill-2)}
-.eq-band strong{font-size:.65rem;color:var(--muted);font-weight:700;white-space:nowrap}
-.eq-range{width:25px;height:102px;accent-color:var(--accent);writing-mode:vertical-lr;direction:rtl;touch-action:pan-x;cursor:pointer}
-.eq-band-value{font-size:.66rem;color:var(--accent-text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.audio-effects-title{margin:20px 0 9px;font-size:.72rem;color:var(--soft);font-weight:800;letter-spacing:.13em;text-transform:uppercase}
-.audio-effects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px}
+.eq-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;margin:20px 0 18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,var(--glass-bg),var(--fill-2))}
+.eq-overline{font-size:.63rem;font-weight:850;letter-spacing:.14em;color:var(--soft);text-transform:uppercase}
+.eq-profile-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:6px}
+.eq-profile-line strong{font-size:1.1rem;font-weight:800;letter-spacing:-.03em}
+.eq-headroom{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.eq-power-button{display:flex;align-items:center;gap:8px;min-height:39px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--fill-2);color:var(--muted);font-size:.75rem;font-weight:750;white-space:nowrap}
+.eq-power-button[aria-pressed="true"]{border-color:rgba(117,171,144,.4);background:rgba(80,160,120,.12);color:var(--text)}
+.eq-power-dot{width:8px;height:8px;border-radius:50%;background:var(--soft);box-shadow:none}
+.eq-power-button[aria-pressed="true"] .eq-power-dot{background:#48b47c;box-shadow:0 0 0 4px rgba(72,180,124,.12)}
+.eq-power-button[aria-pressed="false"]{opacity:.72}
+.eq-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 1px 10px}
+.eq-section-heading strong{font-size:.8rem;font-weight:800}
+.eq-section-heading span{font-size:.68rem;color:var(--soft)}
+.eq-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 20px}
+.eq-preset{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:66px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--fill-2);color:var(--text);text-align:left;transition:background .18s,border-color .18s,transform .18s}
+.eq-preset:hover:not(:disabled){transform:translateY(-1px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line))}
+.eq-preset[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 58%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--fill-2));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)}
+.eq-preset:disabled{opacity:.45;cursor:not-allowed}
+.eq-preset-name{font-size:.78rem;font-weight:800}
+.eq-preset small{font-size:.66rem;color:var(--muted);line-height:1.35;font-weight:500}
+.eq-bands{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:12px 10px;margin-top:0;border:1px solid var(--line);border-radius:17px;background:var(--glass-bg)}
+.eq-band{min-width:0;min-height:154px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;padding:10px 3px;border:1px solid transparent;border-radius:12px;background:var(--fill-2)}
+.eq-band strong{font-size:.65rem;color:var(--muted);font-weight:750;white-space:nowrap}
+.eq-range{width:25px;height:88px;accent-color:var(--accent);writing-mode:vertical-rl;direction:rtl;touch-action:pan-y;cursor:pointer}
+.eq-range:disabled{opacity:.35;cursor:not-allowed}
+.eq-band-value{min-width:38px;text-align:center;font-size:.68rem;color:var(--accent-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq-bottom-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 1px 0}
+.eq-safety-note{max-width:470px;margin:0;color:var(--soft);font-size:.69rem;line-height:1.5}
+.eq-reset-button{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--fill-2);color:var(--text);font-size:.7rem;font-weight:750}
+.eq-reset-button:hover{border-color:var(--accent);color:var(--accent-text)}
+.audio-effects-title{margin:22px 0 9px;font-size:.72rem;color:var(--soft);font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.audio-effects-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 .audio-effect-card{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--glass-bg);text-align:left;transition:border-color .16s,background .16s}
 .audio-effect-card:hover{border-color:rgba(185,165,255,.42);background:var(--fill-2)}
 .audio-effect-card[aria-pressed="true"]{border-color:rgba(185,165,255,.6);background:rgba(142,123,228,.16)}
@@ -644,7 +658,17 @@ button{ -webkit-tap-highlight-color:transparent }
 .audio-effect-card strong{font-size:.88rem}
 .audio-effect-card small{font-size:.75rem;line-height:1.5;color:var(--muted)}
 .audio-modal-note{margin:14px 0 0;color:var(--soft);font-size:.72rem;line-height:1.5}
-.settings-section{padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:var(--glass-bg)}
+@media(max-width:760px){
+  .eq-overview{padding:13px;margin:15px 0}
+  .eq-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:15px}
+  .eq-preset{min-height:60px;padding:9px 10px}
+  .eq-bands{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:9px}
+  .eq-band{min-height:140px;padding:9px 3px}
+  .eq-range{height:78px}
+  .eq-bottom-row{align-items:flex-start;flex-direction:column}
+  .eq-reset-button{align-self:flex-end}
+  .audio-modal{width:calc(100vw - 20px);max-height:90dvh;padding:17px}
+}.settings-section{padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:var(--glass-bg)}
 .settings-section+.settings-section{margin-top:10px}
 .settings-note{line-height:1.55}
 .modal-backdrop{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -1927,54 +1951,13 @@ button:focus-visible{
 [data-theme="light"] .timeline-wave i.is-played{filter:drop-shadow(0 0 2px rgba(118,88,213,.18))}
 </style>
 <style id="sonic-boom-equalizer-presets">
-#equalizerModal .audio-effects-grid{grid-template-columns:minmax(0,1fr)}
-#equalizerModal .eq-presets{row-gap:8px}
+#equalizerModal .eq-presets{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:9px}
 #equalizerModal .eq-preset{transition:background .18s,border-color .18s,color .18s,transform .18s}
-#equalizerModal .eq-preset:hover{transform:translateY(-1px)}
-@media(max-width:600px){
-  #equalizerModal .eq-presets{gap:6px}
-  #equalizerModal .eq-preset{padding:7px 9px;font-size:9px}
+#equalizerModal .eq-preset:hover:not(:disabled){transform:translateY(-1px)}
+@media(max-width:760px){
+  #equalizerModal .eq-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #equalizerModal .eq-preset{padding:9px 10px;font-size:10px}
 }
-
-/* Compact, premium now-playing layout for portrait phones */
-@media(max-width:760px) and (orientation:portrait){
-  .now-playing{overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(12px + env(safe-area-inset-bottom));}
-  .np-top{height:58px;padding:9px 16px;}
-  .np-layout{display:block;width:100%;max-width:480px;margin:0 auto 18px;padding:0 20px;}
-  .np-art-wrap{width:min(54vw,218px);max-width:218px;margin:4px auto 16px;}
-  .np-art{border-radius:20px;box-shadow:0 18px 46px rgba(0,0,0,.28);}
-  .np-info{width:100%;text-align:left;}
-  .np-kicker{font-size:9px;letter-spacing:2px;}
-  .np-title{font-size:clamp(25px,7vw,31px);line-height:1.08;letter-spacing:-.8px;margin:7px 0 5px;}
-  .np-artist{font-size:13px;}
-  .np-album{font-size:11px;margin-top:4px;}
-  .np-controls{margin-top:15px;}
-  .np-timeline-card{padding:12px 13px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));}
-  .np-timeline-head{margin-bottom:8px;font-size:9px;letter-spacing:1.5px;}
-  .np-progress{gap:8px;}
-  .np-progress span{font-size:9px;}
-  .np-progress .timeline-control{height:30px;}
-  .np-control-row{justify-content:space-between;gap:12px;margin:13px 8px 15px;}
-  .np-control-row .control-btn svg{width:19px;height:19px;}
-  .np-control-row .control-btn.play{width:49px;height:49px;}
-  .np-control-row .control-btn.play svg{width:20px;height:20px;}
-  .np-bottom-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px;}
-  .np-bottom-tools .tiny-btn,.np-bottom-tools .quality-select{width:100%;min-width:0;max-width:none;height:42px;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--panel2);font-size:10px;padding:0 7px;}
-  .np-bottom-tools .tiny-btn{gap:6px;}
-  .np-bottom-tools .quality-select{color:var(--text);text-align:center;}
-}
-@media(max-width:380px) and (orientation:portrait){
-  .np-layout{padding-left:16px;padding-right:16px;}
-  .np-art-wrap{width:min(51vw,196px);max-width:196px;margin-bottom:13px;}
-  .np-title{font-size:25px;}
-  .np-bottom-tools{gap:6px;}
-  .np-bottom-tools .tiny-btn,.np-bottom-tools .quality-select{height:39px;font-size:9px;}
-}
-
-/* Keep the pre-boot fallback hero readable while the app initializes. */
-.hero:not(.hero-home) h1,.hero:not(.hero-home) h1 em{color:#fff!important}
-.hero:not(.hero-home) p{color:rgba(255,255,255,.84)!important}
-.hero:not(.hero-home) .eyebrow{color:#e7d9ff!important}
 </style>
   <style id="sonic-boom-queue-stability">
     .queue-list{flex:1;min-height:0;align-content:start;padding:2px 2px 14px}
@@ -4262,42 +4245,55 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   </div>
 
   <div class="modal-backdrop" id="equalizerModal" aria-hidden="true">
-    <div class="modal audio-modal" role="dialog" aria-modal="true" aria-labelledby="equalizerTitle">
-      <div class="audio-modal-head"><div><h3 id="equalizerTitle" data-i18n="audioTitle">Equalizer &amp; Soundstage</h3><p data-i18n="audioSubtitle">Shape the tone and open up your listening space.</p></div><button class="icon-btn" data-action="close-equalizer" aria-label="Close equalizer"><i data-lucide="x"></i></button></div>
-      <div class="audio-section-row"><div class="settings-label" data-i18n="eqPresets">Equalizer presets</div><span class="eq-current" id="eqPresetName">Flat</span></div>
+    <div class="modal audio-modal eq-modal" role="dialog" aria-modal="true" aria-labelledby="equalizerTitle">
+      <div class="audio-modal-head">
+        <div><h3 id="equalizerTitle">Equalizer</h3><p>Make small, precise changes to the sound without pushing your music into distortion.</p></div>
+        <button class="icon-btn" data-action="close-equalizer" aria-label="Close equalizer"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="eq-overview">
+        <div>
+          <div class="eq-overline">10-band graphic equalizer</div>
+          <div class="eq-profile-line"><strong id="eqPresetName">Balanced</strong><span class="eq-headroom" id="eqHeadroomValue">Auto headroom · 0 dB</span></div>
+        </div>
+        <button class="eq-power-button" id="eqPowerToggle" data-action="toggle-eq" aria-pressed="true">
+          <span class="eq-power-dot"></span><span id="eqPowerLabel">EQ On</span>
+        </button>
+      </div>
+
+      <div class="eq-section-heading"><strong>Listening profiles</strong><span>Gentle, balanced tuning</span></div>
       <div class="eq-presets">
-        <button class="eq-preset" data-action="eq-preset" data-preset="Flat" aria-pressed="true" data-i18n="presetFlat">Flat</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Bass Boost" aria-pressed="false" data-i18n="presetBassBoost">Bass Boost</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Vocal" aria-pressed="false" data-i18n="presetVocal">Vocal</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Treble Boost" aria-pressed="false" data-i18n="presetTrebleBoost">Treble Boost</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Pop" aria-pressed="false" data-i18n="presetPop">Pop</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Rock" aria-pressed="false" data-i18n="presetRock">Rock</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Jazz" aria-pressed="false" data-i18n="presetJazz">Jazz</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Classical" aria-pressed="false" data-i18n="presetClassical">Classical</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Dance" aria-pressed="false" data-i18n="presetDance">Dance</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Hip-Hop" aria-pressed="false" data-i18n="presetHipHop">Hip-Hop</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Acoustic" aria-pressed="false" data-i18n="presetAcoustic">Acoustic</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Podcast" aria-pressed="false" data-i18n="presetPodcast">Podcast</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="R&B" aria-pressed="false" data-i18n="presetRAndB">R&amp;B</button>
-        <button class="eq-preset" data-action="eq-preset" data-preset="Electronic" aria-pressed="false" data-i18n="presetElectronic">Electronic</button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Balanced" aria-pressed="true"><span class="eq-preset-name">Balanced</span><small>Natural, unchanged tone</small></button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Bass" aria-pressed="false"><span class="eq-preset-name">Bass</span><small>More low-end weight</small></button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Vocal" aria-pressed="false"><span class="eq-preset-name">Vocal</span><small>Clearer voice presence</small></button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Warm" aria-pressed="false"><span class="eq-preset-name">Warm</span><small>Softer, warmer balance</small></button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Bright" aria-pressed="false"><span class="eq-preset-name">Bright</span><small>More detail and air</small></button>
+        <button class="eq-preset" data-action="eq-preset" data-preset="Acoustic" aria-pressed="false"><span class="eq-preset-name">Acoustic</span><small>Gentle body and clarity</small></button>
       </div>
+
+      <div class="eq-section-heading"><strong>Fine tuning</strong><span>±6 dB · 0.5 dB steps</span></div>
       <div class="eq-bands" aria-label="10-band equalizer">
-        <label class="eq-band"><strong>31 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="0" aria-label="31 hertz"><span class="eq-band-value" id="eqValue0">0 dB</span></label>
-        <label class="eq-band"><strong>62 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="1" aria-label="62 hertz"><span class="eq-band-value" id="eqValue1">0 dB</span></label>
-        <label class="eq-band"><strong>125 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="2" aria-label="125 hertz"><span class="eq-band-value" id="eqValue2">0 dB</span></label>
-        <label class="eq-band"><strong>250 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="3" aria-label="250 hertz"><span class="eq-band-value" id="eqValue3">0 dB</span></label>
-        <label class="eq-band"><strong>500 Hz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="4" aria-label="500 hertz"><span class="eq-band-value" id="eqValue4">0 dB</span></label>
-        <label class="eq-band"><strong>1 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="5" aria-label="1 kilohertz"><span class="eq-band-value" id="eqValue5">0 dB</span></label>
-        <label class="eq-band"><strong>2 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="6" aria-label="2 kilohertz"><span class="eq-band-value" id="eqValue6">0 dB</span></label>
-        <label class="eq-band"><strong>4 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="7" aria-label="4 kilohertz"><span class="eq-band-value" id="eqValue7">0 dB</span></label>
-        <label class="eq-band"><strong>8 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="8" aria-label="8 kilohertz"><span class="eq-band-value" id="eqValue8">0 dB</span></label>
-        <label class="eq-band"><strong>16 kHz</strong><input class="eq-range" type="range" min="-12" max="12" step="1" value="0" data-eq-band="9" aria-label="16 kilohertz"><span class="eq-band-value" id="eqValue9">0 dB</span></label>
+        <label class="eq-band"><strong>31 Hz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="0" aria-label="31 hertz"><output class="eq-band-value" id="eqValue0">0 dB</output></label>
+        <label class="eq-band"><strong>62 Hz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="1" aria-label="62 hertz"><output class="eq-band-value" id="eqValue1">0 dB</output></label>
+        <label class="eq-band"><strong>125 Hz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="2" aria-label="125 hertz"><output class="eq-band-value" id="eqValue2">0 dB</output></label>
+        <label class="eq-band"><strong>250 Hz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="3" aria-label="250 hertz"><output class="eq-band-value" id="eqValue3">0 dB</output></label>
+        <label class="eq-band"><strong>500 Hz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="4" aria-label="500 hertz"><output class="eq-band-value" id="eqValue4">0 dB</output></label>
+        <label class="eq-band"><strong>1 kHz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="5" aria-label="1 kilohertz"><output class="eq-band-value" id="eqValue5">0 dB</output></label>
+        <label class="eq-band"><strong>2 kHz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="6" aria-label="2 kilohertz"><output class="eq-band-value" id="eqValue6">0 dB</output></label>
+        <label class="eq-band"><strong>4 kHz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="7" aria-label="4 kilohertz"><output class="eq-band-value" id="eqValue7">0 dB</output></label>
+        <label class="eq-band"><strong>8 kHz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="8" aria-label="8 kilohertz"><output class="eq-band-value" id="eqValue8">0 dB</output></label>
+        <label class="eq-band"><strong>16 kHz</strong><input class="eq-range" type="range" min="-6" max="6" step="0.5" value="0" data-eq-band="9" aria-label="16 kilohertz"><output class="eq-band-value" id="eqValue9">0 dB</output></label>
       </div>
-      <div class="audio-effects-title" data-i18n="immersiveModes">Immersive audio modes</div>
+      <div class="eq-bottom-row">
+        <p class="eq-safety-note">Auto headroom reduces output only when the EQ adds gain, helping keep peaks clean and prevent clipping.</p>
+        <button class="eq-reset-button" data-action="reset-eq">Reset to Balanced</button>
+      </div>
+
+      <div class="audio-effects-title">Spatial audio</div>
       <div class="audio-effects-grid">
-        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong data-i18n="dolbyAtmos">Dolby Atmos</strong><small data-i18n="dolbyAtmosDesc">HRTF binaural spatial processing for a wider, headphone-friendly soundstage.</small></button>
+        <button class="audio-effect-card" id="dolbyAtmosToggle" data-action="toggle-dolby-atmos" aria-pressed="false"><span class="audio-effect-top"><span class="audio-effect-icon"><i data-lucide="sparkles"></i></span><span class="audio-effect-state" id="dolbyAtmosState">OFF</span></span><strong>Spatial audio</strong><small>HRTF binaural processing for a wider, headphone-friendly soundstage.</small></button>
       </div>
-      <p class="audio-modal-note" data-i18n="audioModeNote">Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.</p>
+      <p class="audio-modal-note">Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.</p>
     </div>
   </div>
 
@@ -4340,21 +4336,36 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   if(!Array.isArray(recentSearches))recentSearches=[];
   let searchSuggestTimer=0,searchSuggestRequest=0;
   const EQ_FREQUENCIES=[31,62,125,250,500,1000,2000,4000,8000,16000];
+  const EQ_SETTINGS_VERSION=2;
+  const EQ_BAND_LIMIT=6;
+  const EQ_PRESETS={
+    "Balanced":[0,0,0,0,0,0,0,0,0,0],
+    "Bass":[0.5,1.2,2,1.4,0.5,0,0,0,0,0],
+    "Vocal":[-0.8,-0.4,0,0.8,1.4,1.8,1.1,0.3,0,-0.3],
+    "Warm":[1.2,1,0.6,0.3,0,-0.4,-0.7,-0.5,0,0],
+    "Bright":[0,0,0,0,0,0.5,0.9,1.3,1.4,0.9],
+    "Acoustic":[0.4,0.7,0.5,0.2,0.7,1.1,1.1,0.7,0.3,0]
+  };
   const savedAudioSettings=read("sonora-audio-settings",{});
-  const supportedAudioPresets=["Flat","Bass Boost","Vocal","Treble Boost","Pop","Rock","Jazz","Classical","Dance","Hip-Hop","Acoustic","Podcast","R&B","Electronic","Custom"];
+  const hasCurrentEqSettings=!!(savedAudioSettings&&savedAudioSettings.eqVersion===EQ_SETTINGS_VERSION);
+  const supportedAudioPresets=Object.keys(EQ_PRESETS).concat(["Custom"]);
   const storedAudioSettings={
-    bands:savedAudioSettings&&Array.isArray(savedAudioSettings.bands)?savedAudioSettings.bands:[],
+    eqVersion:EQ_SETTINGS_VERSION,
+    bands:hasCurrentEqSettings&&Array.isArray(savedAudioSettings.bands)?savedAudioSettings.bands:[],
+    eqEnabled:hasCurrentEqSettings?savedAudioSettings.eqEnabled!==false:true,
     dolbyAtmos:!!(savedAudioSettings&&savedAudioSettings.dolbyAtmos),
-    preset:savedAudioSettings&&supportedAudioPresets.includes(savedAudioSettings.preset)?savedAudioSettings.preset:"Flat",
+    preset:hasCurrentEqSettings&&supportedAudioPresets.includes(savedAudioSettings.preset)?savedAudioSettings.preset:"Balanced",
     crossfadeEnabled:savedAudioSettings&&typeof savedAudioSettings.crossfadeEnabled==="boolean"?savedAudioSettings.crossfadeEnabled:Number(savedAudioSettings&&savedAudioSettings.crossfadeSeconds)>0
   };
-  // Rewrite only supported settings so removed audio effects cannot survive in old browser storage.
+  // Legacy profiles are reset once because their large boosts could overload the output.
   try{localStorage.setItem("sonora-audio-settings",JSON.stringify(storedAudioSettings))}catch(e){}
   const audioSettings={
-    bands:EQ_FREQUENCIES.map(function(_,index){const value=storedAudioSettings&&storedAudioSettings.bands&&storedAudioSettings.bands[index];return Math.max(-12,Math.min(12,Math.round(Number(value)||0)))}),
-    dolbyAtmos:!!(storedAudioSettings&&storedAudioSettings.dolbyAtmos),
-    preset:storedAudioSettings&&storedAudioSettings.preset||"Flat",
-    crossfadeEnabled:!!(storedAudioSettings&&storedAudioSettings.crossfadeEnabled)
+    eqVersion:EQ_SETTINGS_VERSION,
+    bands:EQ_FREQUENCIES.map(function(_,index){const value=Number(storedAudioSettings.bands[index])||0;return Math.round(Math.max(-EQ_BAND_LIMIT,Math.min(EQ_BAND_LIMIT,value))*2)/2}),
+    eqEnabled:storedAudioSettings.eqEnabled!==false,
+    dolbyAtmos:!!storedAudioSettings.dolbyAtmos,
+    preset:storedAudioSettings.preset||"Balanced",
+    crossfadeEnabled:!!storedAudioSettings.crossfadeEnabled
   };
   const trackMap=new Map();
   const originalArtworkCache=read("sonora-original-artwork",{});
@@ -4364,7 +4375,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   const artworkQueue=[];
   let artworkActive=0;
   let searchTimer=0,toastTimer=0,sleepTimerId=0,playRequestId=0,streamStallTimer=0;
-  let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],audioGraph=null,audioGraphFailed=false;
+  let audioContext=null,mediaSources=[],deckGains=[],audioFilters=[],eqResponseFilters=[],audioGraph=null,audioGraphFailed=false;
+  let eqHeadroomDb=0,eqSaveTimer=0;
   let crossfadeInProgress=false,crossfadeRequest=0,crossfadeTickTimer=0;
   let audioResumePromise=null,audioResumeRetryAfter=0;
   function resumeAudioContext(force){
@@ -4614,7 +4626,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     merger.connect(spatialMix);
     return {splitter:splitter,merger:merger};
   }
-   function saveAudioSettings(){save("sonora-audio-settings",audioSettings)}
+   function saveAudioSettings(){audioSettings.eqVersion=EQ_SETTINGS_VERSION;save("sonora-audio-settings",audioSettings)}
    function updateCrossfadeToggleUI(){
      const toggle=$("#crossfadeToggle");if(!toggle)return;
      const enabled=!!audioSettings.crossfadeEnabled;
@@ -4622,14 +4634,48 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
      toggle.classList.toggle("active",enabled);
      toggle.setAttribute("aria-pressed",String(enabled));
    }
+  function calculateEqHeadroomDb(){
+    if(!audioContext||!eqResponseFilters.length)return 0;
+    const sampleCount=768;
+    const maxFrequency=Math.max(1000,Math.min(20000,(audioContext.sampleRate||44100)*.45));
+    const frequencies=new Float32Array(sampleCount);
+    const combined=new Float32Array(sampleCount);combined.fill(1);
+    const magnitude=new Float32Array(sampleCount);
+    const phase=new Float32Array(sampleCount);
+    for(let index=0;index<sampleCount;index++)frequencies[index]=20*Math.pow(maxFrequency/20,index/(sampleCount-1));
+    const targetBands=audioSettings.eqEnabled?audioSettings.bands:EQ_FREQUENCIES.map(function(){return 0});
+    eqResponseFilters.forEach(function(filter,index){
+      filter.gain.value=targetBands[index]||0;
+      filter.getFrequencyResponse(frequencies,magnitude,phase);
+      for(let point=0;point<sampleCount;point++)combined[point]*=Math.max(0.000001,magnitude[point]);
+    });
+    let peakDb=0;
+    for(let point=0;point<sampleCount;point++){
+      const level=20*Math.log10(Math.max(0.000001,combined[point]));
+      if(level>peakDb)peakDb=level;
+    }
+    return Math.max(0,peakDb+1);
+  }
+  function updateEqHeadroomDisplay(){
+    const node=$("#eqHeadroomValue");if(!node)return;
+    node.textContent=eqHeadroomDb>.05?"Auto headroom · −"+eqHeadroomDb.toFixed(1)+" dB":"Auto headroom · 0 dB";
+  }
   function applyAudioSettings(){
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
-    audioFilters.forEach(function(filter,index){filter.gain.setTargetAtTime(audioSettings.bands[index]||0,now,.035)});
+    const targetBands=audioSettings.eqEnabled?audioSettings.bands:EQ_FREQUENCIES.map(function(){return 0});
+    eqHeadroomDb=calculateEqHeadroomDb();
+    audioFilters.forEach(function(filter,index){
+      filter.gain.cancelScheduledValues(now);
+      filter.gain.setTargetAtTime(targetBands[index]||0,now,.075);
+    });
+    audioGraph.eqHeadroom.gain.cancelScheduledValues(now);
+    audioGraph.eqHeadroom.gain.setTargetAtTime(Math.pow(10,-eqHeadroomDb/20),now,.09);
     const spatial=audioSettings.dolbyAtmos;
     audioGraph.directLeft.gain.setTargetAtTime(spatial?.38:1,now,.14);
     audioGraph.directRight.gain.setTargetAtTime(spatial?.38:1,now,.14);
     audioGraph.spatialMix.gain.setTargetAtTime(spatial?.88:0,now,.14);
+    updateEqHeadroomDisplay();
   }
   function configureHrtfPanner(panner,x){
     // HRTF renders each mono channel as a virtual source around the listener.
@@ -4683,7 +4729,18 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       mediaSources.forEach(function(source,index){source.connect(deckGains[index]);deckGains[index].connect(deckMixer)});
       safeBypass=audioContext.createGain();safeBypass.gain.value=1;deckMixer.connect(safeBypass);safeBypass.connect(audioContext.destination);
       let previous=deckMixer;
-      audioFilters=EQ_FREQUENCIES.map(function(frequency){const filter=audioContext.createBiquadFilter();filter.type="peaking";filter.frequency.value=frequency;filter.Q.value=1;previous.connect(filter);previous=filter;return filter});
+      audioFilters=EQ_FREQUENCIES.map(function(frequency){
+        const filter=audioContext.createBiquadFilter();
+        filter.type="peaking";filter.frequency.value=frequency;filter.Q.value=1.15;filter.gain.value=0;
+        previous.connect(filter);previous=filter;return filter;
+      });
+      eqResponseFilters=EQ_FREQUENCIES.map(function(frequency){
+        const probe=audioContext.createBiquadFilter();
+        probe.type="peaking";probe.frequency.value=frequency;probe.Q.value=1.15;probe.gain.value=0;
+        return probe;
+      });
+      const eqHeadroom=audioContext.createGain();eqHeadroom.gain.value=1;
+      previous.connect(eqHeadroom);previous=eqHeadroom;
       const splitter=audioContext.createChannelSplitter(2);splitter.channelCount=2;splitter.channelCountMode="explicit";splitter.channelInterpretation="discrete";
       const merger=audioContext.createChannelMerger(2),directLeft=audioContext.createGain(),directRight=audioContext.createGain();
       const hrtfLeft=audioContext.createPanner(),hrtfRight=audioContext.createPanner();configureHrtfPanner(hrtfLeft,-1.05);configureHrtfPanner(hrtfRight,1.05);
@@ -4710,7 +4767,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       master.gain.value=1;
       master.connect(limiter);
       limiter.connect(audioContext.destination);
-      audioGraph={safeBypass:safeBypass,deckGains:deckGains,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
+      audioGraph={safeBypass:safeBypass,deckGains:deckGains,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix,eqHeadroom:eqHeadroom};
       applyAudioSettings();
       resumeAudioContext().then(function(running){
         if(running&&audioGraph&&audioGraph.safeBypass){
@@ -4731,7 +4788,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           mediaSources.forEach(function(source){source.disconnect();source.connect(audioContext.destination)});
         }
       }catch(fallbackError){console.warn("Could not restore direct audio output.",fallbackError)}
-      audioGraph=null;audioFilters=[];audioGraphFailed=true;
+      audioGraph=null;audioFilters=[];eqResponseFilters=[];audioGraphFailed=true;
       if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(function(){});
       console.warn("Audio effects unavailable; direct playback is preserved.",error);toast("Audio effects unavailable; music playback will continue normally.");
       return false;
@@ -4739,42 +4796,44 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function updateAudioEffectsUI(){
     const modal=$("#equalizerModal");if(!modal)return;
+    const enabled=audioSettings.eqEnabled!==false;
     $$("[data-eq-band]",modal).forEach(function(input){
       const index=Number(input.dataset.eqBand),value=audioSettings.bands[index]||0;
-      input.value=String(value);
-      const label=$("#eqValue"+index,modal);if(label)label.textContent=(value>0?"+":"")+value+" dB";
+      input.value=String(value);input.disabled=!enabled;
+      const label=$("#eqValue"+index,modal);
+      if(label)label.textContent=(value>0?"+":"")+value.toFixed(1).replace(/\\.0$/,"")+" dB";
     });
-    const presetKeys={"Flat":"presetFlat","Bass Boost":"presetBassBoost","Vocal":"presetVocal","Treble Boost":"presetTrebleBoost","Pop":"presetPop","Rock":"presetRock","Jazz":"presetJazz","Classical":"presetClassical","Dance":"presetDance","Hip-Hop":"presetHipHop","Acoustic":"presetAcoustic","Podcast":"presetPodcast","R&B":"presetRAndB","Electronic":"presetElectronic","Custom":"presetCustom"};
-    $("#eqPresetName",modal).textContent=strings[state.language][presetKeys[audioSettings.preset]]||audioSettings.preset;
+    $("#eqPresetName",modal).textContent=audioSettings.preset||"Custom";
     $$(".eq-preset",modal).forEach(function(button){
       const active=button.dataset.preset===audioSettings.preset;
-      button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+      button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));button.disabled=!enabled;
     });
+    const power=$("#eqPowerToggle",modal);
+    power.classList.toggle("is-off",!enabled);power.setAttribute("aria-pressed",String(enabled));
+    $("#eqPowerLabel",modal).textContent=enabled?"EQ On":"EQ Off";
     const atmos=$("#dolbyAtmosToggle",modal);
     atmos.classList.toggle("active",audioSettings.dolbyAtmos);atmos.setAttribute("aria-pressed",String(audioSettings.dolbyAtmos));
     $("#dolbyAtmosState",modal).textContent=audioSettings.dolbyAtmos?"ON":"OFF";
+    updateEqHeadroomDisplay();
   }
   function setEqualizerPreset(name){
-    const presets={
-      "Flat":[0,0,0,0,0,0,0,0,0,0],
-      "Bass Boost":[7,6,5,3,0,-1,-2,-2,-1,0],
-      "Vocal":[-4,-2,0,4,6,5,2,0,-1,-2],
-      "Treble Boost":[-4,-3,-1,0,1,2,4,6,7,7],
-      "Pop":[-2,1,4,5,2,0,2,4,3,1],
-      "Rock":[5,4,2,-1,-2,2,4,5,4,3],
-      "Jazz":[3,4,2,1,-2,-2,1,3,5,4],
-      "Classical":[4,3,2,0,-2,-2,1,3,5,6],
-      "Dance":[6,5,2,0,2,4,3,1,4,5],
-      "Hip-Hop":[7,7,4,2,-2,0,2,4,2,1],
-      "Acoustic":[3,4,2,0,2,4,5,4,2,1],
-      "Podcast":[-4,-2,0,4,6,6,3,0,-2,-4],
-      "R&B":[5,4,2,0,-2,1,4,4,2,3],
-      "Electronic":[5,5,2,-1,-2,2,4,5,4,5]
-    };
-    if(!presets[name])return;
-    audioSettings.bands=presets[name].slice();audioSettings.preset=name;
+    if(!Object.prototype.hasOwnProperty.call(EQ_PRESETS,name)||!audioSettings.eqEnabled)return;
+    audioSettings.bands=EQ_PRESETS[name].slice();audioSettings.preset=name;
     if(!audioGraph)ensureAudioGraph();
-    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();toast(name+" preset applied");
+    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();toast(name+" profile applied");
+  }
+  function resetEqualizer(){
+    audioSettings.eqEnabled=true;
+    audioSettings.bands=EQ_PRESETS.Balanced.slice();
+    audioSettings.preset="Balanced";
+    if(!audioGraph)ensureAudioGraph();
+    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();toast("Equalizer reset to Balanced");
+  }
+  function toggleEqualizer(){
+    audioSettings.eqEnabled=!audioSettings.eqEnabled;
+    if(audioSettings.eqEnabled&&!audioGraph)ensureAudioGraph();
+    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();
+    toast(audioSettings.eqEnabled?"Equalizer on":"Equalizer bypassed");
   }
   function esc(value){return String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]})}
   function imageOf(value){
@@ -7343,6 +7402,8 @@ const source=$("#lyricsSource");
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
       toast(audioSettings.dolbyAtmos?"Dolby Atmos spatial mode on":"Dolby Atmos spatial mode off");
     }else if(action==="eq-preset")setEqualizerPreset(node&&node.dataset?node.dataset.preset:"");
+    else if(action==="toggle-eq")toggleEqualizer();
+    else if(action==="reset-eq")resetEqualizer();
     else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");updateCrossfadeToggleUI();}
      else if(action==="toggle-crossfade"){
        audioSettings.crossfadeEnabled=!audioSettings.crossfadeEnabled;
@@ -7468,12 +7529,18 @@ const source=$("#lyricsSource");
   $("#settingsButton").addEventListener("click",function(){routeAction("open-settings",this)});
   document.addEventListener("input",function(event){
     const input=event.target.closest&&event.target.closest("[data-eq-band]");
-    if(!input)return;
+    if(!input||!audioSettings.eqEnabled)return;
     const index=Number(input.dataset.eqBand);if(index<0||index>=EQ_FREQUENCIES.length)return;
-    audioSettings.bands[index]=Math.max(-12,Math.min(12,Number(input.value)||0));
+    const value=Math.round(Math.max(-EQ_BAND_LIMIT,Math.min(EQ_BAND_LIMIT,Number(input.value)||0))*2)/2;
+    audioSettings.bands[index]=value;
     audioSettings.preset="Custom";
+    input.value=String(value);
+    const label=$("#eqValue"+index);if(label)label.textContent=(value>0?"+":"")+value.toFixed(1).replace(/\\.0$/,"")+" dB";
+    $("#eqPresetName").textContent="Custom";
+    $(".eq-preset").forEach(function(button){button.classList.remove("active");button.setAttribute("aria-pressed","false")});
     if(!audioGraph)ensureAudioGraph();
-    applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();
+    applyAudioSettings();
+    clearTimeout(eqSaveTimer);eqSaveTimer=setTimeout(function(){saveAudioSettings()},180);
   });
   let lastShortcutVolume=Number($("#volumeControl").value)||.8;
   $("#volumeControl").addEventListener("input",function(event){
@@ -7510,7 +7577,7 @@ const source=$("#lyricsSource");
     });
     player.addEventListener("play",function(){
       if(player!==audio)return;
-      const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeEnabled||audioSettings.bands.some(function(value){return value!==0});
+      const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeEnabled||(audioSettings.eqEnabled&&audioSettings.bands.some(function(value){return value!==0}));
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
       resumeAudioContext(true);
       if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="playing"}catch(error){}}
