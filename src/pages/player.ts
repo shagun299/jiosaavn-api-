@@ -4407,6 +4407,31 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }
     }
   </style>
+<style id="sonic-boom-adaptive-performance">
+    /* Keep the layered glass look while lowering the cost of large blur surfaces on tablets and phones. */
+    @media(max-width:900px){
+      .sidebar,.topbar,.mobile-nav,.player-dock,.queue-drawer,#nowPlaying .np-top{
+        -webkit-backdrop-filter:blur(10px)!important;
+        backdrop-filter:blur(10px)!important;
+      }
+      #nowPlaying .np-ambient-orb{
+        filter:blur(22px) saturate(1.08)!important;
+        mix-blend-mode:normal!important;
+        opacity:.22!important;
+      }
+      #nowPlaying .np-art-wrap:before{filter:blur(15px)!important}
+      .timeline-wave.playing i.is-played{filter:none!important}
+    }
+    @media(max-width:760px){
+      .content{-webkit-overflow-scrolling:touch}
+      #nowPlaying .np-ambient-orb-c{display:none!important}
+      .sidebar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #nowPlaying .np-ambient-orb{animation:none!important;transition:none!important}
+      .timeline-wave.playing i{animation:none!important;filter:none!important}
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -5403,8 +5428,52 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     icons();
   }
   function formatTime(seconds){const n=Math.floor(Number(seconds)||0);return Math.floor(n/60)+":"+String(n%60).padStart(2,"0")}
+  let timelineSeekInputs=[];
+  let playbackUiFrame=0,playbackUiLastFrame=0,playbackUiLastLyrics=0,playbackUiLastSecond=-1,playbackUiTrackId="";
+  function renderPlaybackUiFrame(timestamp,forceLyrics){
+    const currentTime=Number.isFinite(audio.currentTime)?Math.max(0,audio.currentTime):0;
+    const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+    const trackId=state.current&&state.current.id!=null?String(state.current.id):"";
+    if(trackId!==playbackUiTrackId){playbackUiTrackId=trackId;playbackUiLastSecond=-1}
+    const seekValue=duration>0?Math.max(0,Math.min(1000,(currentTime/duration)*1000)):0;
+    const dockSeek=$("#dockSeek"),npSeek=$("#npSeek");
+    if(dockSeek&&Math.abs((Number(dockSeek.value)||0)-seekValue)>.25)dockSeek.value=String(seekValue);
+    if(npSeek&&Math.abs((Number(npSeek.value)||0)-seekValue)>.25)npSeek.value=String(seekValue);
+    const second=Math.floor(currentTime);
+    if(second!==playbackUiLastSecond){
+      const elapsed=formatTime(currentTime),dockElapsed=$("#dockElapsed"),npElapsed=$("#npElapsed");
+      if(dockElapsed)dockElapsed.textContent=elapsed;
+      if(npElapsed)npElapsed.textContent=elapsed;
+      playbackUiLastSecond=second;
+    }
+    updateTimelineWaves();
+    if(forceLyrics||!playbackUiLastLyrics||timestamp-playbackUiLastLyrics>=64){
+      syncLyricsToTime(currentTime);
+      playbackUiLastLyrics=timestamp;
+    }
+  }
+  function playbackUiTick(timestamp){
+    playbackUiFrame=0;
+    if(audio.paused||audio.ended||document.visibilityState==="hidden")return;
+    if(!playbackUiLastFrame||timestamp-playbackUiLastFrame>=32){
+      playbackUiLastFrame=timestamp;
+      renderPlaybackUiFrame(timestamp,false);
+    }
+    playbackUiFrame=window.requestAnimationFrame(playbackUiTick);
+  }
+  function startPlaybackUiLoop(){
+    if(playbackUiFrame||audio.paused||audio.ended||document.visibilityState==="hidden")return;
+    playbackUiLastFrame=0;
+    playbackUiFrame=window.requestAnimationFrame(playbackUiTick);
+  }
+  function stopPlaybackUiLoop(renderFinal){
+    if(playbackUiFrame)window.cancelAnimationFrame(playbackUiFrame);
+    playbackUiFrame=0;playbackUiLastFrame=0;
+    if(renderFinal!==false)renderPlaybackUiFrame(performance.now(),true);
+  }
   function buildTimelineWaves(){
-    $$(".wave-seek").forEach(function(input){
+    timelineSeekInputs=$(".wave-seek");
+    timelineSeekInputs.forEach(function(input){
       const control=input.closest(".timeline-control");
       if(!control)return;
       let wave=control.querySelector(".timeline-wave");
@@ -5449,74 +5518,49 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     updateTimelineWaves();
   }
   function updateTimelineWaves(){
-    const duration=Number(audio.duration)||0;
-    const progress=duration>0?Math.max(0,Math.min(100,(audio.currentTime/duration)*100)):0;
-    $$(".wave-seek").forEach(function(input){
-      input.style.setProperty("--seek-progress",progress.toFixed(3)+"%");
-      input.setAttribute("aria-valuetext",Math.round(progress)+" percent played");
-      const wave=input.closest(".timeline-control")&&input.closest(".timeline-control").querySelector(".timeline-wave");
-      if(wave){
-        const bars=wave.children;
-        const played=Math.ceil((progress/100)*bars.length);
-        const previous=Number(wave.dataset.playedBars);
-        if(Number.isFinite(previous)&&previous>=0){
-          if(played>previous){for(let index=previous;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}}
-          else if(played<previous){for(let index=played;index<previous;index++){if(bars[index])bars[index].classList.remove("is-played","is-head")}}
-          if(previous>0&&bars[previous-1])bars[previous-1].classList.remove("is-head");
-        }else{
-          for(let index=0;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}
-        }
-        if(played>0&&bars[played-1])bars[played-1].classList.add("is-head");
-        wave.dataset.playedBars=String(played);
-        wave.classList.toggle("playing",!audio.paused);
-      }
+    const duration=Number.isFinite(audio.duration)&&audio.duration>0?audio.duration:0;
+    const currentTime=Number.isFinite(audio.currentTime)?Math.max(0,audio.currentTime):0;
+    const progress=duration>0?Math.max(0,Math.min(100,(currentTime/duration)*100)):0;
+    if(!timelineSeekInputs.length||timelineSeekInputs.some(function(input){return !input.isConnected}))timelineSeekInputs=$$(".wave-seek");
+    const progressValue=progress.toFixed(3)+"%";
+    const ariaValue=Math.round(progress)+" percent played";
+    const playing=!audio.paused&&!audio.ended;
+    timelineSeekInputs.forEach(function(input){
+      if(!input.isConnected)return;
+      if(input.style.getPropertyValue("--seek-progress")!==progressValue)input.style.setProperty("--seek-progress",progressValue);
+      if(input.getAttribute("aria-valuetext")!==ariaValue)input.setAttribute("aria-valuetext",ariaValue);
+      const control=input.closest(".timeline-control");
+      let wave=input._sonicTimelineWave;
+      if(!wave||!wave.isConnected){wave=control&&control.querySelector(".timeline-wave");input._sonicTimelineWave=wave||null}
+      if(!wave)return;
+      const bars=wave.children,played=Math.ceil((progress/100)*bars.length),previous=Number(wave.dataset.playedBars);
+      if(Number.isFinite(previous)&&previous>=0){
+        if(played>previous){for(let index=previous;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}}
+        else if(played<previous){for(let index=played;index<previous;index++){if(bars[index])bars[index].classList.remove("is-played","is-head")}}
+        if(previous>0&&bars[previous-1])bars[previous-1].classList.remove("is-head");
+      }else{for(let index=0;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}}
+      if(played>0&&bars[played-1])bars[played-1].classList.add("is-head");
+      wave.dataset.playedBars=String(played);
+      if(wave.classList.contains("playing")!==playing)wave.classList.toggle("playing",playing);
     });
     const dock=$("#playerDock"),now=$("#nowPlaying");
-    if(dock)dock.classList.toggle("is-playing",!audio.paused);
-    if(now)now.classList.toggle("is-playing",!audio.paused);
+    if(dock&&dock.classList.contains("is-playing")!==playing)dock.classList.toggle("is-playing",playing);
+    if(now&&now.classList.contains("is-playing")!==playing)now.classList.toggle("is-playing",playing);
   }
   function resumeTimelineAnimation(){
     if(document.visibilityState==="hidden")return;
-    const sync=function(){
+    window.requestAnimationFrame(function(){
       if(document.visibilityState==="hidden")return;
-      const duration=Number.isFinite(audio.duration)?audio.duration:0;
-      const currentTime=Number.isFinite(audio.currentTime)?audio.currentTime:0;
-      const seekValue=duration>0?Math.max(0,Math.min(1000,(currentTime/duration)*1000)):0;
-      const dockSeek=$("#dockSeek"),npSeek=$("#npSeek");
-      if(dockSeek)dockSeek.value=String(seekValue);
-      if(npSeek)npSeek.value=String(seekValue);
-      const dockElapsed=$("#dockElapsed"),npElapsed=$("#npElapsed");
-      if(dockElapsed)dockElapsed.textContent=formatTime(currentTime);
-      if(npElapsed)npElapsed.textContent=formatTime(currentTime);
-      const playing=!audio.paused&&!audio.ended;
-      const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      $(".timeline-wave").forEach(function(wave){
-        if(playing&&!reducedMotion){
-          // Recreate the CSS animation after Android/WebView suspends the page in background.
-          wave.classList.remove("playing");
-          void wave.offsetWidth;
-          wave.classList.add("playing");
-          if(typeof wave.querySelectorAll==="function"){
-            wave.querySelectorAll("i").forEach(function(bar){
-              if(typeof bar.getAnimations==="function")bar.getAnimations().forEach(function(animation){
-                try{animation.play()}catch(error){}
-              });
-            });
-          }
-        }else{
-          wave.classList.remove("playing");
-        }
-      });
       updatePlayButtons();
-      updateTimelineWaves();
-    };
-    if(typeof requestAnimationFrame==="function")requestAnimationFrame(sync);
-    else setTimeout(sync,0);
+      renderPlaybackUiFrame(performance.now(),true);
+      if(!audio.paused&&!audio.ended)startPlaybackUiLoop();
+    });
   }
-  // WebView CSS animations are throttled while Android backgrounds the app.
+  // WebView CSS animations are throttled  // WebView CSS animations are throttled while Android backgrounds the app.
   // Re-sync the audio position and restart waveform motion when it becomes visible again.
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="visible")resumeTimelineAnimation();
+    else stopPlaybackUiLoop(false);
   });
   window.addEventListener("pageshow",function(){resumeTimelineAnimation()});
   window.addEventListener("focus",function(){resumeTimelineAnimation()});
@@ -8416,11 +8460,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     player.addEventListener("timeupdate",function(){
       if(player!==audio)return;
       updateListeningProgress(player);
-      const value=audio.duration?(audio.currentTime/audio.duration)*1000:0;
-      $("#dockSeek").value=value;$("#npSeek").value=value;
-      $("#dockElapsed").textContent=formatTime(audio.currentTime);$("#npElapsed").textContent=formatTime(audio.currentTime);
-      updateTimelineWaves();
-      syncLyricsToTime(audio.currentTime);
+      startPlaybackUiLoop();
+      if(audio.paused)renderPlaybackUiFrame(performance.now(),true);
       syncNativeMediaPlayback(false);
       clearTimeout(streamStallTimer);streamStallTimer=0;
       if(!audio.paused&&audioContext&&audioContext.state!=="running")resumeAudioContext();
@@ -8429,6 +8470,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     player.addEventListener("loadedmetadata",function(){
       if(player!==audio)return;
       $("#dockDuration").textContent=formatTime(audio.duration);$("#npDuration").textContent=formatTime(audio.duration);
+      renderPlaybackUiFrame(performance.now(),true);
       syncNativeMediaPlayback(true);
     });
     player.addEventListener("seeking",function(){
@@ -8436,9 +8478,11 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     });
     player.addEventListener("seeked",function(){
       if(player===audio&&activeListeningSession&&state.current&&String(state.current.id)===activeListeningSession.id)activeListeningSession.lastAudioTime=Math.max(0,Number(player.currentTime)||0);
+      if(player===audio)renderPlaybackUiFrame(performance.now(),true);
     });
     player.addEventListener("play",function(){
       if(player!==audio)return;
+      startPlaybackUiLoop();
       const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeEnabled||(audioSettings.eqEnabled&&audioSettings.bands.some(function(value){return value!==0}));
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
       resumeAudioContext(true);
@@ -8455,7 +8499,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }
     });
     player.addEventListener("pause",function(){
-      if(player===audio){updateListeningProgress(player);persistListeningSession(false,false);clearTimeout(streamStallTimer);streamStallTimer=0;if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="paused"}catch(error){}}syncNativeMediaPlayback(true);updatePlayButtons()}
+      if(player===audio){stopPlaybackUiLoop(true);updateListeningProgress(player);persistListeningSession(false,false);clearTimeout(streamStallTimer);streamStallTimer=0;if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="paused"}catch(error){}}syncNativeMediaPlayback(true);updatePlayButtons()}
     });
     player.addEventListener("waiting",function(){if(player===audio)scheduleStreamRecovery(player,"buffering")});
     player.addEventListener("stalled",function(){if(player===audio)scheduleStreamRecovery(player,"stalled")});
