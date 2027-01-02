@@ -3870,6 +3870,63 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       #nowPlaying .np-control-row .control-btn:hover,#nowPlaying .np-setting-tile:hover{transform:none!important}
     }
   </style>
+
+  <style id="sonic-boom-intelligent-dynamic-background">
+    @property --np-bg-c1{syntax:"<color>";inherits:true;initial-value:#705bc4}
+    @property --np-bg-c2{syntax:"<color>";inherits:true;initial-value:#bd7197}
+    @property --np-bg-c3{syntax:"<color>";inherits:true;initial-value:#438f97}
+    #nowPlaying .np-bg{
+      --np-bg-c1:#705bc4;--np-bg-c2:#bd7197;--np-bg-c3:#438f97;
+      background:
+        radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--np-bg-c1) 20%,transparent),transparent 58%),
+        var(--bg);
+      transition:background-color 1.2s ease;
+    }
+    #nowPlaying .np-ambient-orb{
+      position:absolute;z-index:1;display:block;width:58vw;height:58vw;max-width:900px;max-height:900px;
+      border-radius:50%;pointer-events:none;will-change:transform,opacity;opacity:.46;
+      filter:blur(76px) saturate(1.35);mix-blend-mode:screen;
+      transition:opacity 1.5s ease,filter 1.5s ease;
+    }
+    #nowPlaying .np-ambient-orb-a{
+      left:-21%;top:-24%;
+      background:radial-gradient(circle at 48% 48%,var(--np-bg-c1) 0%,color-mix(in srgb,var(--np-bg-c1) 58%,transparent) 34%,transparent 70%);
+      animation:np-ambient-drift-a 21s ease-in-out infinite alternate;
+    }
+    #nowPlaying .np-ambient-orb-b{
+      right:-22%;bottom:-31%;width:64vw;height:64vw;
+      background:radial-gradient(circle at 48% 48%,var(--np-bg-c2) 0%,color-mix(in srgb,var(--np-bg-c2) 56%,transparent) 36%,transparent 72%);
+      animation:np-ambient-drift-b 25s ease-in-out infinite alternate;
+    }
+    #nowPlaying .np-ambient-orb-c{
+      left:34%;top:28%;width:42vw;height:42vw;opacity:.30;
+      background:radial-gradient(circle at 48% 48%,var(--np-bg-c3) 0%,color-mix(in srgb,var(--np-bg-c3) 48%,transparent) 35%,transparent 72%);
+      animation:np-ambient-drift-c 28s ease-in-out infinite alternate;
+    }
+    #nowPlaying .np-bg::before{transition:opacity 1.2s ease,filter 1.2s ease,transform 1.8s ease}
+    #nowPlaying .np-bg::after{z-index:2}
+    body[data-theme="dark"] #nowPlaying .np-ambient-orb{opacity:.48;mix-blend-mode:screen;filter:blur(76px) saturate(1.45)}
+    body[data-theme="light"] #nowPlaying .np-ambient-orb{opacity:.30;mix-blend-mode:multiply;filter:blur(88px) saturate(1.12)}
+    body[data-theme="light"] #nowPlaying .np-bg::after{
+      background:
+        linear-gradient(180deg,color-mix(in srgb,var(--bg) 18%,transparent),color-mix(in srgb,var(--bg) 57%,transparent) 58%,var(--bg)),
+        radial-gradient(ellipse at 18% 42%,color-mix(in srgb,var(--np-bg-c1) 10%,transparent),transparent 52%),
+        radial-gradient(ellipse at 88% 76%,color-mix(in srgb,var(--np-bg-c2) 9%,transparent),transparent 46%);
+    }
+    @keyframes np-ambient-drift-a{0%{transform:translate3d(0,0,0) scale(.92)}100%{transform:translate3d(11vw,8vh,0) scale(1.12)}}
+    @keyframes np-ambient-drift-b{0%{transform:translate3d(0,0,0) scale(1.04)}100%{transform:translate3d(-12vw,-9vh,0) scale(.88)}}
+    @keyframes np-ambient-drift-c{0%{transform:translate3d(-5vw,2vh,0) scale(.90)}100%{transform:translate3d(8vw,-7vh,0) scale(1.13)}}
+    @media(max-width:760px){
+      #nowPlaying .np-ambient-orb{width:86vw;height:86vw;filter:blur(62px)}
+      #nowPlaying .np-ambient-orb-b{width:92vw;height:92vw}
+      #nowPlaying .np-ambient-orb-c{width:64vw;height:64vw}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #nowPlaying .np-ambient-orb{animation:none!important;transition:none!important}
+      #nowPlaying .np-bg::before{transition:none!important}
+    }
+  </style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -3945,7 +4002,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     <button data-page="profile"><i data-lucide="user"></i><span data-i18n="profile">Profile</span></button>
   </nav>
   <section class="now-playing" id="nowPlaying" aria-hidden="true">
-    <div class="np-bg" aria-hidden="true"></div>
+    <div class="np-bg" aria-hidden="true"><span class="np-ambient-orb np-ambient-orb-a"></span><span class="np-ambient-orb np-ambient-orb-b"></span><span class="np-ambient-orb np-ambient-orb-c"></span></div>
     <header class="np-top">
       <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div class="brand-name">Sonic Boom</div></div>
       <div class="np-top-label">NOW PLAYING</div>
@@ -4234,6 +4291,161 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function read(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}catch(e){return fallback}}
   function save(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch(e){toast("This browser could not save your library.")}}
+  // Artwork-led ambient background palette.
+  let ambientPaletteColors=[[112,91,196],[193,112,151],[67,143,151]];
+  let ambientArtworkUrl="";
+  let ambientPaletteRequest=0;
+
+  function clampAmbient(value,min,max){return Math.max(min,Math.min(max,value))}
+  function ambientRgbToHsl(r,g,b){
+    r/=255;g/=255;b/=255;
+    const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min;
+    let h=0,s=0,l=(max+min)/2;
+    if(delta){
+      s=delta/(1-Math.abs(2*l-1));
+      if(max===r)h=((g-b)/delta)%6;
+      else if(max===g)h=(b-r)/delta+2;
+      else h=(r-g)/delta+4;
+      h=(h*60+360)%360;
+    }
+    return [h,s,l];
+  }
+  function ambientHslToRgb(h,s,l){
+    h=((h%360)+360)%360;
+    const c=(1-Math.abs(2*l-1))*s;
+    const x=c*(1-Math.abs((h/60)%2-1));
+    const m=l-c/2;
+    let rgb;
+    if(h<60)rgb=[c,x,0];
+    else if(h<120)rgb=[x,c,0];
+    else if(h<180)rgb=[0,c,x];
+    else if(h<240)rgb=[0,x,c];
+    else if(h<300)rgb=[x,0,c];
+    else rgb=[c,0,x];
+    return rgb.map(function(value){return Math.round((value+m)*255)});
+  }
+  function ambientPaletteForTheme(colors,theme){
+    return colors.map(function(color,index){
+      const hsl=ambientRgbToHsl(color[0],color[1],color[2]);
+      const variation=[0,.035,-.025][index]||0;
+      if(theme==="light"){
+        return ambientHslToRgb(hsl[0],clampAmbient(hsl[1]*.62+.10,.22,.58),clampAmbient(.72+(hsl[2]-.5)*.16+variation,.64,.82));
+      }
+      return ambientHslToRgb(hsl[0],clampAmbient(hsl[1]*1.12,.42,.94),clampAmbient(.34+hsl[2]*.24+variation,.29,.57));
+    });
+  }
+  function applyAmbientPalette(colors,theme){
+    const background=$("#nowPlaying .np-bg");
+    if(!background)return;
+    const themed=ambientPaletteForTheme(colors||ambientPaletteColors,theme||state.theme);
+    ["--np-bg-c1","--np-bg-c2","--np-bg-c3"].forEach(function(key,index){
+      const color=themed[index]||themed[0];
+      background.style.setProperty(key,"rgb("+color[0]+" "+color[1]+" "+color[2]+")");
+    });
+    background.dataset.paletteTheme=theme||state.theme;
+  }
+  function fallbackAmbientPalette(seed){
+    let hash=2166136261;
+    const value=String(seed||"sonic-boom");
+    for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619)}
+    const hue=(hash>>>0)%360;
+    return [hue,hue+83,hue+187].map(function(item,index){
+      return ambientHslToRgb(item, index===0?.72:.62, index===0?.48:.52);
+    });
+  }
+  function extractArtworkPalette(url){
+    return new Promise(function(resolve){
+      const image=new Image();
+      let settled=false;
+      const finish=function(palette){if(settled)return;settled=true;resolve(palette)};
+      image.crossOrigin="anonymous";
+      image.decoding="async";
+      image.onload=function(){
+        try{
+          const canvas=document.createElement("canvas");
+          canvas.width=40;canvas.height=40;
+          const context=canvas.getContext("2d",{willReadFrequently:true});
+          if(!context){finish(null);return}
+          context.drawImage(image,0,0,40,40);
+          const pixels=context.getImageData(0,0,40,40).data;
+          const buckets=Array.from({length:72},function(){return {r:0,g:0,b:0,score:0,hue:0,light:0}});
+          for(let i=0;i<pixels.length;i+=4){
+            const alpha=pixels[i+3]/255;
+            if(alpha<.55)continue;
+            const rgb=[pixels[i],pixels[i+1],pixels[i+2]];
+            const hsl=ambientRgbToHsl(rgb[0],rgb[1],rgb[2]);
+            if(hsl[2]<.07||hsl[2]>.94||hsl[1]<.16)continue;
+            const hueBin=Math.min(23,Math.floor(hsl[0]/15));
+            const lightBin=Math.min(2,Math.floor(hsl[2]*3));
+            const bucket=buckets[hueBin*3+lightBin];
+            const weight=alpha*(.45+hsl[1]);
+            bucket.r+=rgb[0]*weight;bucket.g+=rgb[1]*weight;bucket.b+=rgb[2]*weight;
+            bucket.score+=weight;bucket.hue+=hsl[0]*weight;bucket.light+=hsl[2]*weight;
+          }
+          const ranked=buckets.filter(function(bucket){return bucket.score>0}).sort(function(a,b){return b.score-a.score});
+          if(!ranked.length){finish(null);return}
+          const chosen=[];
+          ranked.forEach(function(bucket){
+            if(chosen.length>=3)return;
+            const hue=bucket.hue/bucket.score,light=bucket.light/bucket.score;
+            const distinct=chosen.every(function(item){
+              const otherHue=item.hue;
+              const hueGap=Math.min(Math.abs(hue-otherHue),360-Math.abs(hue-otherHue));
+              return hueGap>32||Math.abs(light-item.light)>.13;
+            });
+            if(distinct)chosen.push({bucket:bucket,hue:hue,light:light});
+          });
+          if(chosen.length<3){
+            ranked.forEach(function(bucket){
+              if(chosen.length>=3)return;
+              if(chosen.some(function(item){return item.bucket===bucket}))return;
+              chosen.push({bucket:bucket,hue:bucket.hue/bucket.score,light:bucket.light/bucket.score});
+            });
+          }
+          const palette=chosen.slice(0,3).map(function(item){
+            const bucket=item.bucket;
+            return [Math.round(bucket.r/bucket.score),Math.round(bucket.g/bucket.score),Math.round(bucket.b/bucket.score)];
+          });
+          while(palette.length<3){
+            const base=ambientRgbToHsl(palette[0][0],palette[0][1],palette[0][2]);
+            palette.push(ambientHslToRgb(base[0]+palette.length*67,clampAmbient(base[1],.45,.85),clampAmbient(base[2]+(palette.length%2?.10:-.08),.30,.72)));
+          }
+          finish(palette);
+        }catch(error){finish(null)}
+      };
+      image.onerror=function(){finish(null)};
+      image.src=url;
+      setTimeout(function(){finish(null)},4500);
+    });
+  }
+  function setAmbientArtwork(url){
+    const background=$("#nowPlaying .np-bg");
+    if(!background)return;
+    let artworkUrl="";
+    try{
+      if(url){
+        const parsed=new URL(String(url),location.href);
+        if(parsed.protocol==="https:"||parsed.protocol==="http:")artworkUrl=parsed.href;
+      }
+    }catch(error){}
+    if(artworkUrl){
+      const cssUrl='url("'+artworkUrl.replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/[\\r\\n]/g,"")+'")';
+      background.style.setProperty("--np-artwork",cssUrl);
+    }else background.style.removeProperty("--np-artwork");
+    if(artworkUrl===ambientArtworkUrl)return;
+    ambientArtworkUrl=artworkUrl;
+    const request=++ambientPaletteRequest;
+    const fallback=fallbackAmbientPalette(artworkUrl||"sonic-boom-default");
+    ambientPaletteColors=fallback;
+    applyAmbientPalette(ambientPaletteColors,state.theme);
+    if(!artworkUrl)return;
+    extractArtworkPalette(artworkUrl).then(function(palette){
+      if(request!==ambientPaletteRequest||!palette)return;
+      ambientPaletteColors=palette;
+      applyAmbientPalette(ambientPaletteColors,state.theme);
+    });
+  }
+
 
   function connectAtmosReflections(context,spatialBus,spatialMix){
     // Extra cross-ear reflections reinforce the HRTF virtual-speaker image.
@@ -4481,6 +4693,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   function setTheme(theme){
     state.theme=theme==="light"?"light":"dark";
     document.body.setAttribute("data-theme",state.theme);
+    applyAmbientPalette(ambientPaletteColors,state.theme);
     save("sonora-theme",state.theme);
     const meta=$('meta[name="theme-color"]');if(meta)meta.content=state.theme==="dark"?"#000000":"#ffffff";
     const label=state.theme==="dark"?"Dark Mode":"Light Mode";
@@ -6349,12 +6562,7 @@ const source=$("#lyricsSource");
     $("#dockTitle").textContent=track.title;
     $("#dockArtist").textContent=track.artist||"Unknown artist";
     $("#npCover").src=track.image||"";
-    const npBackground=$("#nowPlaying .np-bg");
-    if(npBackground){
-      const artworkUrl=String(track.image||"").replace(/["\\\r\n]/g,"");
-      if(artworkUrl)npBackground.style.setProperty("--np-artwork",'url("'+artworkUrl+'")');
-      else npBackground.style.removeProperty("--np-artwork");
-    }
+    setAmbientArtwork(track.image||"");
     $("#npTitle").textContent=track.title;
     $("#npArtist").textContent=track.artist||"Unknown artist";
     $("#npAlbum").textContent=track.album||"";
