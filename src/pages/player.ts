@@ -4432,6 +4432,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       .timeline-wave.playing i{animation:none!important;filter:none!important}
     }
   </style>
+<style id="sonic-boom-discover-large-playlists">
+    .discover-more-wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 30px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+    .discover-more-wrap small{color:var(--muted);font-size:11px}
+    .discover-more-wrap .secondary-btn{min-height:40px;white-space:nowrap}
+    @media(max-width:520px){.discover-more-wrap{align-items:stretch;flex-direction:column}.discover-more-wrap .secondary-btn{width:100%}}
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -5739,10 +5745,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       });
     }
   }
-  function trackRow(track,index,reason){
+  function trackRow(track,index,reason,options){
+    options=options||{};
     trackMap.set(String(track.id),track);
-    scheduleTrackStreamMetadata(track);
-    queueOriginalArtwork(track);
+    if(!options.deferAssets){
+      scheduleTrackStreamMetadata(track);
+      queueOriginalArtwork(track);
+    }
     const reasonMarkup=reason?'<small style="display:block;margin-top:3px;font-size:10px;font-weight:500;color:var(--muted)">'+esc(reason)+'</small>':'';
     const feedbackMarkup=reason?'<button class="tiny-btn" data-action="hide-recommendation" data-id="'+esc(track.id)+'" title="Not for me" aria-label="Not interested in '+esc(track.title)+'">×</button>':'';
     return '<div class="song-row" data-track-row="'+esc(track.id)+'" role="group" tabindex="0" aria-label="Song '+esc(track.title)+' by '+esc(track.artist||"Unknown artist")+'. Press Enter or Space to play."><span class="song-index">'+(index+1)+'</span><img class="song-cover" data-track-cover="'+esc(track.id)+'" src="'+esc(track.image)+'" alt="'+esc(track.title)+' cover" loading="lazy" onerror="this.style.opacity=.25"><div class="song-meta"><strong>'+esc(track.title)+'</strong><span>'+esc(track.artist||"Unknown artist")+'</span>'+reasonMarkup+'</div><div class="song-album">'+esc(track.album||track.language||"")+'</div><div class="song-duration">'+formatTime(track.duration)+'</div><div class="row-actions"><button class="tiny-btn" data-action="toggle-like" data-id="'+esc(track.id)+'" title="Like song" aria-label="Like '+esc(track.title)+'" aria-pressed="'+isLiked(track.id)+'">'+(isLiked(track.id)?'<span aria-hidden="true">♥</span>':iconPaths.heart?'<i data-lucide="heart"></i>':'')+'</button><button class="tiny-btn" data-action="add-to-queue-next" data-id="'+esc(track.id)+'" title="Play next" aria-label="Play '+esc(track.title)+' next"><i data-lucide="skip-forward"></i></button><button class="tiny-btn" data-action="add-to-queue" data-id="'+esc(track.id)+'" title="Add to queue" aria-label="Add '+esc(track.title)+' to queue"><i data-lucide="list-plus"></i></button><button class="tiny-btn" data-action="add-to-playlist" data-id="'+esc(track.id)+'" title="Add to playlist" aria-label="Add '+esc(track.title)+' to playlist"><i data-lucide="plus"></i></button><button class="tiny-btn" data-action="play-track" data-id="'+esc(track.id)+'" title="Play '+esc(track.title)+'" aria-label="Play '+esc(track.title)+'"><i data-lucide="play"></i></button>'+feedbackMarkup+'</div></div>';
@@ -6597,18 +6606,17 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     });
     return selected;
   }
-  const DISCOVER_CACHE_KEY="sonora-discover-cache-v1";
+  const DISCOVER_CACHE_KEY="sonora-discover-cache-v2-75";
+  const DISCOVER_TRACK_TARGET=75;
+  const DISCOVER_PAGE_SIZE=25;
   const DISCOVER_CACHE_TTL=15*60*1000;
   const DISCOVER_CACHE_MAX_AGE=7*24*60*60*1000;
   let discoverLoadPromise=null;
   let discoverRequestToken=0;
   function serializeDiscoverTrack(track){
     const item=normalizeSong(track);
-    return {
-      id:item.id,title:item.title,artist:item.artist,album:item.album,image:item.image,
-      duration:item.duration,url:item.url,language:item.language,
-      downloadUrl:Array.isArray(item.downloadUrl)?item.downloadUrl:[]
-    };
+    // Cache lightweight metadata only. Stream URLs are fetched when a track is played.
+    return {id:item.id,title:item.title,artist:item.artist,album:item.album,image:item.image,duration:item.duration,language:item.language};
   }
   function readDiscoverSnapshot(){
     const snapshot=read(DISCOVER_CACHE_KEY,null);
@@ -6632,7 +6640,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const snapshot={
       savedAt:Date.now(),
       playlists:(playlists||[]).map(function(item){
-        return {id:item.id,tracks:(item.tracks||[]).slice(0,25).map(serializeDiscoverTrack)};
+        return {id:item.id,tracks:(item.tracks||[]).slice(0,DISCOVER_TRACK_TARGET).map(serializeDiscoverTrack)};
       }),
       popular:(popular||[]).slice(0,20).map(serializeDiscoverTrack)
     };
@@ -6697,19 +6705,48 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const noticeNode=$("#discoverNotice");
     if(noticeNode){
       const hasAny=(playlists||[]).some(function(item){return item.tracks&&item.tracks.length});
-      const allAvailable=(playlists||[]).length&& (playlists||[]).every(function(item){return item.tracks&&item.tracks.length});
+      const allAvailable=(playlists||[]).length&&(playlists||[]).every(function(item){return item.tracks&&item.tracks.length>=DISCOVER_TRACK_TARGET});
       if(notice&&notice.message){
         noticeNode.innerHTML='<div class="discover-notice" role="status"><span>'+esc(notice.message)+'</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
       }else if(!hasAny){
         noticeNode.innerHTML='<div class="discover-notice" role="status"><span>The music catalogue is temporarily returning no tracks. Try again shortly.</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
       }else if(!allAvailable){
-        noticeNode.innerHTML='<div class="discover-notice is-subtle" role="status"><span>Some mixes are unavailable right now. Available mixes are ready to play.</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
+        noticeNode.innerHTML='<div class="discover-notice is-subtle" role="status"><span>Some mixes could not reach 75 tracks from the catalogue yet. Available songs are still ready to play.</span><button class="filter-chip" data-action="retry-discover">Retry</button></div>';
       }else{
         noticeNode.innerHTML="";
       }
     }
     renderDiscoverPopular(popular||[]);
     icons();
+  }
+  function discoverLoadMoreMarkup(playlist,visibleCount){
+    const total=playlist&&playlist.tracks?playlist.tracks.length:0;
+    if(visibleCount>=total)return "";
+    const next=Math.min(DISCOVER_PAGE_SIZE,total-visibleCount);
+    return '<div class="discover-more-wrap" id="discoverLoadMore"><small>Showing '+visibleCount+' of '+total+' songs</small><button class="secondary-btn" data-action="load-more-discover">Load next '+next+' songs</button></div>';
+  }
+  function loadMoreDiscoverTracks(){
+    const playlist=state.discoverCurrentId&&state.discoverPlaylists[state.discoverCurrentId];
+    const list=$("#discoverTracklist");
+    if(!playlist||!list)return;
+    const start=Math.max(0,Number(state.discoverVisibleCount)||0);
+    if(start>=playlist.tracks.length)return;
+    const end=Math.min(playlist.tracks.length,start+DISCOVER_PAGE_SIZE);
+    const markup=playlist.tracks.slice(start,end).map(function(track,index){
+      return trackRow(track,start+index,null,{deferAssets:true});
+    }).join("");
+    if(markup)list.insertAdjacentHTML("beforeend",markup);
+    state.discoverVisibleCount=end;
+    const more=$("#discoverLoadMore");
+    if(more){
+      if(end>=playlist.tracks.length)more.remove();
+      else{
+        const label=more.querySelector("small"),button=more.querySelector("button");
+        if(label)label.textContent="Showing "+end+" of "+playlist.tracks.length+" songs";
+        if(button)button.textContent="Load next "+Math.min(DISCOVER_PAGE_SIZE,playlist.tracks.length-end)+" songs";
+      }
+    }
+    icons(list);
   }
   function renderDiscoverPlaylist(id){
     const playlist=state.discoverPlaylists[id];
@@ -6718,91 +6755,129 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       return;
     }
     state.discoverCurrentId=id;
+    state.discoverVisibleCount=Math.min(DISCOVER_PAGE_SIZE,playlist.tracks.length);
     const content=$("#content");
-    const covers=discoverCoverTracks(playlist).map(function(track){return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.2">'}).join("");
+    const covers=discoverCoverTracks(playlist).map(function(track){
+      return '<img data-track-cover="'+esc(track.id)+'" src="'+esc(track.image||"")+'" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=.2">';
+    }).join("");
+    const rows=playlist.tracks.slice(0,state.discoverVisibleCount).map(function(track,index){
+      return trackRow(track,index,null,{deferAssets:true});
+    }).join("");
     content.innerHTML=
       '<button class="text-button discover-back" data-action="back-to-discover">‹ All playlists</button>'+
       '<div class="discover-playlist-hero"><div class="discover-cover-grid discover-cover-large">'+covers+'</div><div><div class="eyebrow">SONIC BOOM MIX</div><h1 class="page-title">'+esc(playlist.title)+'</h1><p class="page-subtitle">'+esc(playlist.subtitle)+' · '+playlist.tracks.length+' songs</p><button class="primary-btn" data-action="play-discover-playlist" data-id="'+esc(id)+'"><i data-lucide="play"></i> Play all</button></div></div>'+
       '<div class="section-head"><div><h2>Tracklist</h2><p>'+playlist.tracks.length+' songs from the live JioSaavn catalogue.</p></div></div>'+
-      '<div class="song-list">'+playlist.tracks.map(trackRow).join("")+'</div>';
+      '<div class="song-list" id="discoverTracklist">'+rows+'</div>'+
+      discoverLoadMoreMarkup(playlist,state.discoverVisibleCount);
     icons();
   }
   function discoverPlaylistLanguageMatches(item,category){
     const language=String(item&&item.language||"").toLowerCase();
     return !category.language||!language||language===category.language||language.indexOf(category.language)>=0;
   }
-  function chooseDiscoverPlaylist(results,category){
+  function chooseDiscoverPlaylists(results,category){
     const rows=(results||[]).filter(function(item){return item&&item.id});
     const languageRows=rows.filter(function(item){return discoverPlaylistLanguageMatches(item,category)});
     const candidates=languageRows.length?languageRows:rows;
     const terms=category.matchTerms||[];
-    if(terms.length){
-      const match=candidates.find(function(item){
-        const name=String(item.name||item.title||"").toLowerCase();
-        return terms.some(function(term){return name.indexOf(term)>=0});
-      });
-      if(match)return match;
-    }
-    return candidates[0]||null;
+    const matching=terms.length?candidates.filter(function(item){
+      const name=String(item.name||item.title||"").toLowerCase();
+      return terms.some(function(term){return name.indexOf(term)>=0});
+    }):[];
+    return (matching.length?matching:candidates).slice(0,5);
   }
-  async function fetchDiscoverPlaylistTracks(playlistId){
-    const data=await api("/playlists?id="+encodeURIComponent(playlistId)+"&page=0&limit=25");
+  function chooseDiscoverPlaylist(results,category){
+    return chooseDiscoverPlaylists(results,category)[0]||null;
+  }
+  async function fetchDiscoverPlaylistTracks(playlistId,page){
+    const pageNumber=Math.max(0,Number(page)||0);
+    const data=await api("/playlists?id="+encodeURIComponent(playlistId)+"&page="+pageNumber+"&limit="+DISCOVER_PAGE_SIZE);
     const rows=data&&Array.isArray(data.songs)?data.songs:[];
-    return {data:data,tracks:rows.map(normalizeSong).filter(function(track){return track.id}).slice(0,25)};
+    return {data:data||{},tracks:rows.map(normalizeSong).filter(function(track){return track&&track.id}).slice(0,DISCOVER_PAGE_SIZE)};
+  }
+  async function appendDiscoverSourcePlaylist(playlistId,tracks,seen){
+    let firstData=null;
+    const maxPages=Math.ceil(DISCOVER_TRACK_TARGET/DISCOVER_PAGE_SIZE);
+    for(let page=0;page<maxPages&&tracks.length<DISCOVER_TRACK_TARGET;page++){
+      const result=await fetchDiscoverPlaylistTracks(playlistId,page);
+      if(!firstData)firstData=result.data;
+      result.tracks.forEach(function(track){
+        const key=String(track.id);
+        if(seen.has(key)||tracks.length>=DISCOVER_TRACK_TARGET)return;
+        seen.add(key);tracks.push(track);
+      });
+      const total=Number(result.data&&result.data.songCount)||0;
+      if(result.tracks.length<DISCOVER_PAGE_SIZE)break;
+      if(total>0&&(page+1)*DISCOVER_PAGE_SIZE>=total)break;
+    }
+    return firstData;
   }
   async function loadDiscoverCategory(category){
-    const tried=new Set();
+    const tried=new Set(),tracks=[],seen=new Set();
+    let sourcePlaylistId="",sourcePlaylistName="";
+    async function addSource(playlistId,displayName){
+      const key=String(playlistId||"");
+      if(!key||tried.has(key)||tracks.length>=DISCOVER_TRACK_TARGET)return;
+      tried.add(key);
+      try{
+        const data=await appendDiscoverSourcePlaylist(key,tracks,seen);
+        if(data&&tracks.length&&!sourcePlaylistId){
+          sourcePlaylistId=key;
+          sourcePlaylistName=String(data.name||displayName||"");
+        }
+      }catch(error){
+        console.warn("Discover playlist "+key+" could not load.",error);
+      }
+    }
     const ids=Array.isArray(category.playlistIds)?category.playlistIds:[];
     for(const playlistId of ids){
-      if(!playlistId||tried.has(String(playlistId)))continue;
-      tried.add(String(playlistId));
-      try{
-        const result=await fetchDiscoverPlaylistTracks(playlistId);
-        if(result.tracks.length){
-          return Object.assign({},category,{
-            tracks:result.tracks,
-            sourcePlaylistId:String(playlistId),
-            sourcePlaylistName:String(result.data.name||"")
-          });
+      await addSource(playlistId,"");
+      if(tracks.length>=DISCOVER_TRACK_TARGET)break;
+    }
+    if(tracks.length<DISCOVER_TRACK_TARGET){
+      const queries=[category.query].concat(category.fallbacks||[]).filter(Boolean);
+      for(const query of queries){
+        if(tracks.length>=DISCOVER_TRACK_TARGET)break;
+        try{
+          const search=await api("/search/playlists?query="+encodeURIComponent(query)+"&page=0&limit=20");
+          const candidates=chooseDiscoverPlaylists(search&&search.results,category);
+          for(const candidate of candidates){
+            await addSource(candidate.id,candidate.name||candidate.title||"");
+            if(tracks.length>=DISCOVER_TRACK_TARGET)break;
+          }
+        }catch(error){
+          console.warn("Discover fallback search failed for "+category.title+".",error);
         }
-      }catch(error){
-        console.warn("Discover playlist "+playlistId+" could not load.",error);
       }
     }
-    const queries=[category.query].concat(category.fallbacks||[]).filter(Boolean);
-    for(const query of queries){
-      try{
-        const search=await api("/search/playlists?query="+encodeURIComponent(query)+"&page=0&limit=20");
-        const candidate=chooseDiscoverPlaylist(search&&search.results,category);
-        if(!candidate||tried.has(String(candidate.id)))continue;
-        tried.add(String(candidate.id));
-        const result=await fetchDiscoverPlaylistTracks(candidate.id);
-        if(result.tracks.length){
-          return Object.assign({},category,{
-            tracks:result.tracks,
-            sourcePlaylistId:String(candidate.id),
-            sourcePlaylistName:String(result.data.name||candidate.name||"")
-          });
+    return Object.assign({},category,{
+      tracks:tracks.slice(0,DISCOVER_TRACK_TARGET),
+      sourcePlaylistId:sourcePlaylistId,
+      sourcePlaylistName:sourcePlaylistName,
+      targetReached:tracks.length>=DISCOVER_TRACK_TARGET
+    });
+  }
+  async function loadDiscoverCategories(){
+    const playlists=new Array(DISCOVER_CATEGORIES.length);
+    let nextIndex=0;
+    async function worker(){
+      while(nextIndex<DISCOVER_CATEGORIES.length){
+        const index=nextIndex++;
+        try{playlists[index]=await loadDiscoverCategory(DISCOVER_CATEGORIES[index])}
+        catch(error){
+          console.warn("Discover category failed:",DISCOVER_CATEGORIES[index].title,error);
+          playlists[index]=Object.assign({},DISCOVER_CATEGORIES[index],{tracks:[],sourcePlaylistId:"",sourcePlaylistName:"",targetReached:false});
         }
-      }catch(error){
-        console.warn("Discover fallback search failed for "+category.title+".",error);
       }
     }
-    return Object.assign({},category,{tracks:[],sourcePlaylistId:"",sourcePlaylistName:""});
+    await Promise.all([worker(),worker()]);
+    return playlists;
   }
   function refreshDiscoverData(force){
     if(discoverLoadPromise&&!force)return discoverLoadPromise;
     const request=++discoverRequestToken;
-    const jobs=DISCOVER_CATEGORIES.map(function(category){
-      return loadDiscoverCategory(category);
-    });
-    const task=Promise.allSettled(jobs).then(function(outcomes){
+    const task=loadDiscoverCategories().then(function(playlists){
       if(request!==discoverRequestToken)return;
-      const playlists=outcomes.map(function(outcome,index){
-        if(outcome.status==="fulfilled")return outcome.value;
-        console.warn("Discover category failed:",DISCOVER_CATEGORIES[index].title,outcome.reason);
-        return Object.assign({},DISCOVER_CATEGORIES[index],{tracks:[],sourcePlaylistId:"",sourcePlaylistName:""});
-      });
       const popularSource=playlists.find(function(item){return item.id==="bollywood"&&item.tracks.length})||
         playlists.find(function(item){return item.tracks.length});
       const popular=popularSource?popularSource.tracks.slice(0,15):[];
@@ -6827,7 +6902,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const content=$("#content");
     state.discoverCurrentId="";
     content.innerHTML=
-      '<h1 class="page-title">Made for every mood</h1><p class="page-subtitle">Ready-made mixes with up to 25 tracks from the music catalogue.</p>'+
+      '<h1 class="page-title">Made for every mood</h1><p class="page-subtitle">75 songs per mood mix, fetched in small pages for a smooth listening experience.</p>'+
       '<div id="discoverNotice"></div>'+
       '<div id="discoverPlaylistGrid" class="discover-playlist-grid">'+discoverSkeletonCards()+'</div>'+
       '<section class="section"><div class="section-head"><div><h2 id="discoverPopularTitle">Popular right now</h2><p id="discoverPopularDescription">Fresh tracks from the catalogue.</p></div></div><div id="discoverResults" class="song-list"><div class="loading">Loading popular tracks…</div></div></section>';
@@ -8203,6 +8278,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       renderDiscoverPlaylist(id);
     }else if(action==="play-discover-playlist"){
       const playlist=state.discoverPlaylists[id];if(playlist&&playlist.tracks.length)playTrack(playlist.tracks[0],playlist.tracks);
+    }else if(action==="load-more-discover"){
+      loadMoreDiscoverTracks();
     }else if(action==="back-to-discover"){
       renderDiscover();
     }else if(action==="retry-discover"){
