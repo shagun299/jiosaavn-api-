@@ -107,6 +107,84 @@ if (!html.includes('</head>')) {
 }
 html = html.replace('</head>', androidSafeAreaStyles + '\n</head>');
 
+const nativePlayerMotionStyles = `<style id="sonic-boom-native-motion">
+  /* Keep the view mounted so opacity and transform can animate instead of display:none -> block. */
+  .now-playing {
+    display: block !important;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 24px, 0) scale(.985);
+    transform-origin: 50% 50%;
+    transition:
+      opacity 300ms ease,
+      transform 460ms cubic-bezier(.16, 1, .3, 1),
+      visibility 0s linear 460ms;
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+  }
+  .now-playing.open {
+    display: block !important;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+    animation: none !important;
+    transition:
+      opacity 340ms ease,
+      transform 500ms cubic-bezier(.16, 1, .3, 1),
+      visibility 0s;
+  }
+  #nowPlaying .np-bg {
+    opacity: 0;
+    transform: scale(1.035);
+    transition: opacity 560ms ease, transform 760ms cubic-bezier(.16, 1, .3, 1);
+  }
+  #nowPlaying.open .np-bg {
+    opacity: 1;
+    transform: scale(1);
+  }
+  #nowPlaying.open .np-top {
+    animation: sonicNpHeaderIn 480ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  #nowPlaying.open .np-art-wrap {
+    animation: sonicNpArtworkIn 620ms cubic-bezier(.16, 1, .3, 1) 35ms both;
+  }
+  #nowPlaying.open .np-info {
+    animation: sonicNpInfoIn 560ms cubic-bezier(.16, 1, .3, 1) 105ms both;
+  }
+  @keyframes sonicNpHeaderIn {
+    from { opacity: 0; transform: translate3d(0, -12px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes sonicNpArtworkIn {
+    from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes sonicNpInfoIn {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .now-playing,
+    .now-playing.open,
+    #nowPlaying .np-bg,
+    #nowPlaying.open .np-top,
+    #nowPlaying.open .np-art-wrap,
+    #nowPlaying.open .np-info {
+      animation: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+</style>`;
+
+if (!html.includes('</head>')) {
+  throw new Error('Could not find the document head to install native motion styles.');
+}
+html = html.replace('</head>', nativePlayerMotionStyles + '\\n</head>');
+
+
 await mkdir(outputDir, { recursive: true });
 await writeFile(outputPath, html, 'utf8');
 console.log(`Prepared ${outputPath} from ${sourcePath} (${Buffer.byteLength(html)} bytes).`);
