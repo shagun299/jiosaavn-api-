@@ -4165,7 +4165,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
               <label class="np-setting-row" title="Crossfade">
                 <span class="np-setting-row-icon"><i data-lucide="blend"></i></span>
                 <span class="np-setting-row-copy"><strong>Crossfade</strong><small>Blend songs into each other</small></span>
-                <span class="np-setting-value"><select id="crossfadeSelect" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Off</option><option value="3">3 sec</option><option value="5">5 sec</option><option value="8">8 sec</option></select></span>
+                <span class="np-setting-value"><select id="crossfadeSelect" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Off</option><option value="3">3 sec</option><option value="5">5 sec</option><option value="8">8 sec</option><option value="12">12 sec</option></select></span>
               </label>
             </div>
           </div>
@@ -4973,12 +4973,18 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       input.setAttribute("aria-valuetext",Math.round(progress)+" percent played");
       const wave=input.closest(".timeline-control")&&input.closest(".timeline-control").querySelector(".timeline-wave");
       if(wave){
-        const bars=Array.from(wave.children);
+        const bars=wave.children;
         const played=Math.ceil((progress/100)*bars.length);
-        bars.forEach(function(bar,index){
-          bar.classList.toggle("is-played",index<played);
-          bar.classList.toggle("is-head",progress>0&&index===played-1);
-        });
+        const previous=Number(wave.dataset.playedBars);
+        if(Number.isFinite(previous)&&previous>=0){
+          if(played>previous){for(let index=previous;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}}
+          else if(played<previous){for(let index=played;index<previous;index++){if(bars[index])bars[index].classList.remove("is-played","is-head")}}
+          if(previous>0&&bars[previous-1])bars[previous-1].classList.remove("is-head");
+        }else{
+          for(let index=0;index<played;index++){if(bars[index])bars[index].classList.add("is-played")}
+        }
+        if(played>0&&bars[played-1])bars[played-1].classList.add("is-head");
+        wave.dataset.playedBars=String(played);
         wave.classList.toggle("playing",!audio.paused);
       }
     });
@@ -6728,6 +6734,7 @@ const source=$("#lyricsSource");
 
   function updatePlayerUI(){
     const track=state.current;if(!track)return;
+    track.title=cleanTrackTitle(track.title);
     $("#playerDock").style.display="grid";
     $("#dockCover").src=track.image||"";
     $("#dockTitle").textContent=track.title;
@@ -6787,6 +6794,10 @@ const source=$("#lyricsSource");
     updateTimelineWaves();
   }
   function streamUrl(stream){return stream&&stream.url?stream.url:""}
+  function cleanTrackTitle(title){
+    const cleaned=String(title||"").replace(/\\s*\\(\\s*From\\s+["“][^)"”]*["”]\\s*\\)/gi,"").replace(/\\s{2,}/g," ").trim();
+    return cleaned||"Unknown track";
+  }
   async function playTrack(track,collection){
     if(!track||!track.id){toast("Choose a song first.");return}
     cancelCrossfade();
@@ -6967,9 +6978,11 @@ const source=$("#lyricsSource");
     try{
       if(audioContext&&audioContext.state!=="running")await resumeAudioContext();
       let detail=null;
-      try{const result=await api("/songs/"+encodeURIComponent(track.id));detail=Array.isArray(result)?result[0]:result}catch(error){}
+      let streams=(track.downloadUrl||[]).filter(function(item){return item&&item.url}).slice();
+      if(!streams.length){
+        try{const result=await api("/songs/"+encodeURIComponent(track.id));detail=Array.isArray(result)?result[0]:result;streams=(detail&&detail.downloadUrl)||[]}catch(error){}
+      }
       if(request!==crossfadeRequest)return;
-      let streams=(detail&&detail.downloadUrl)||track.downloadUrl||[];
       streams=streams.filter(function(item){return item&&item.url}).slice();
       streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
       if(!streams.length)throw new Error("No playable stream is available for the next song.");
@@ -7000,6 +7013,7 @@ const source=$("#lyricsSource");
         const now=audioContext.currentTime;
         audioGraph.deckGains.forEach(function(gain,i){gain.gain.cancelScheduledValues(now);gain.gain.setValueAtTime(i===activeDeckIndex?1:0,now)});
       }
+      track.title=cleanTrackTitle(track.title);
       state.current=track;state.queueIndex=index;state.streams=streams;state.streamIndex=0;
       const qualitySelect=$("#qualitySelect");
       if(qualitySelect){
@@ -7028,7 +7042,7 @@ const source=$("#lyricsSource");
     const remaining=duration-(Number(audio.currentTime)||0);
     if(remaining<=audioSettings.crossfadeSeconds&&remaining>.15){
       const target=nextQueueTarget();
-      if(target)crossfadeToTrack(target.track,target.index,Math.min(audioSettings.crossfadeSeconds,remaining));
+      if(target)crossfadeToTrack(target.track,target.index,audioSettings.crossfadeSeconds);
     }
   }
   function syncQueueCurrentIndex(){
@@ -7438,7 +7452,7 @@ const source=$("#lyricsSource");
   });
   $("#crossfadeSelect").value=String(audioSettings.crossfadeSeconds);
   $("#crossfadeSelect").addEventListener("change",function(){
-    audioSettings.crossfadeSeconds=[0,3,5,8].includes(Number(this.value))?Number(this.value):0;saveAudioSettings();
+    audioSettings.crossfadeSeconds=[0,3,5,8,12].includes(Number(this.value))?Number(this.value):0;saveAudioSettings();
     if(audioSettings.crossfadeSeconds>0&&!ensureAudioGraph()){
       audioSettings.crossfadeSeconds=0;this.value="0";saveAudioSettings();toast("Crossfade is unavailable in this browser.");return;
     }
