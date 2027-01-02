@@ -3962,6 +3962,58 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     @media(prefers-reduced-motion:reduce){#nowPlaying .lyric-line{transition:none!important}}
   </style>
 
+  <style id="sonic-boom-apple-player-settings">
+    /* A calmer, Apple Music-inspired settings sheet: quick actions above one joined list. */
+    #nowPlaying .np-settings-section{margin-top:22px;padding:0}
+    #nowPlaying .np-settings-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+    #nowPlaying .np-settings-heading{margin:0;padding:0;color:var(--text);font-size:10px;font-weight:850;letter-spacing:1.55px}
+    #nowPlaying .np-settings-caption{color:var(--soft);font-size:8px;font-weight:750;letter-spacing:1.2px;white-space:nowrap}
+    #nowPlaying .np-settings-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+    #nowPlaying .np-setting-action{min-width:0;min-height:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:7px 4px;border:0;border-radius:15px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .18s ease,color .18s ease,transform .18s ease}
+    #nowPlaying .np-setting-action>svg,#nowPlaying .np-setting-action>span:first-child{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,var(--panel2));color:var(--accent);font-size:19px;line-height:40px}
+    #nowPlaying .np-setting-action>svg{padding:11px}
+    #nowPlaying .np-setting-action>span:last-child{font-size:10px;line-height:1.2;font-weight:750;color:var(--muted)}
+    #nowPlaying .np-setting-action:hover{background:color-mix(in srgb,var(--accent) 6%,transparent);transform:translateY(-1px)}
+    #nowPlaying .np-setting-action[aria-pressed="true"]>span:first-child{background:color-mix(in srgb,var(--accent) 22%,var(--panel2));color:var(--accent)}
+    #nowPlaying .np-setting-action[aria-pressed="true"]>span:last-child{color:var(--accent)}
+    #nowPlaying .np-settings-card{overflow:hidden;border:1px solid var(--glass-border);border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--glass-bg) 94%,var(--panel)),color-mix(in srgb,var(--panel) 90%,transparent));box-shadow:0 10px 28px rgba(0,0,0,.055),inset 0 1px 0 var(--glass-highlight);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+    #nowPlaying .np-settings-list{display:grid;grid-template-columns:1fr;gap:0}
+    #nowPlaying .np-setting-row{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-width:0;min-height:67px;padding:10px 14px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    #nowPlaying .np-setting-row+.np-setting-row:before{content:"";position:absolute;top:0;left:59px;right:14px;height:1px;background:var(--line)}
+    #nowPlaying .np-setting-row-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--accent) 11%,var(--panel2));color:var(--accent)}
+    #nowPlaying .np-setting-row-icon svg{width:16px;height:16px;stroke-width:1.8}
+    #nowPlaying .np-setting-row-copy{display:grid;gap:4px;min-width:0}
+    #nowPlaying .np-setting-row-copy strong{overflow:hidden;color:var(--text);font-size:11px;font-weight:760;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+    #nowPlaying .np-setting-row-copy small{overflow:hidden;color:var(--soft);font-size:9px;font-weight:500;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+    #nowPlaying .np-setting-value{position:relative;display:flex;align-items:center;min-width:0;padding-right:13px}
+    #nowPlaying .np-setting-value:after{content:"";position:absolute;right:1px;top:50%;width:6px;height:6px;border-top:1.5px solid var(--soft);border-right:1.5px solid var(--soft);transform:translateY(-65%) rotate(45deg);pointer-events:none}
+    #nowPlaying .np-setting-value select{appearance:none;-webkit-appearance:none;max-width:128px;min-width:0;height:34px;padding:0 5px 0 9px;border:0;border-radius:8px;outline:0;background:transparent;color:var(--text);font-size:10px;font-weight:750;text-align:right;text-align-last:right;cursor:pointer}
+    #nowPlaying .np-setting-value select option{background:var(--panel);color:var(--text)}
+    #nowPlaying .np-lyrics-status{padding:4px 8px;border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:8px;font-weight:850;letter-spacing:.8px}
+    #nowPlaying .np-timeline-card{border-color:var(--glass-border);background:linear-gradient(145deg,color-mix(in srgb,var(--glass-bg) 94%,var(--panel)),color-mix(in srgb,var(--panel) 90%,transparent));box-shadow:inset 0 1px 0 var(--glass-highlight)}
+    body[data-theme="light"] #nowPlaying .np-settings-card{background:rgba(255,255,255,.78);border-color:rgba(45,32,68,.10);box-shadow:0 10px 28px rgba(52,35,76,.07),inset 0 1px 0 rgba(255,255,255,.8)}
+    body[data-theme="light"] #nowPlaying .np-setting-row+.np-setting-row:before{background:rgba(36,24,55,.09)}
+    @media(max-width:760px){
+      #nowPlaying .np-settings-section{margin-top:18px}
+      #nowPlaying .np-settings-heading-row{margin-bottom:9px}
+      #nowPlaying .np-settings-actions{gap:3px;margin-bottom:9px}
+      #nowPlaying .np-setting-action{min-height:68px;gap:6px;border-radius:13px;font-size:9px}
+      #nowPlaying .np-setting-action>svg,#nowPlaying .np-setting-action>span:first-child{width:37px;height:37px;line-height:37px}
+      #nowPlaying .np-setting-action>svg{padding:10px}
+      #nowPlaying .np-setting-action>span:last-child{font-size:9px}
+      #nowPlaying .np-setting-row{grid-template-columns:32px minmax(0,1fr) auto;min-height:64px;gap:9px;padding:9px 11px}
+      #nowPlaying .np-setting-row+.np-setting-row:before{left:52px;right:11px}
+      #nowPlaying .np-setting-row-icon{width:30px;height:30px;border-radius:9px}
+      #nowPlaying .np-setting-row-copy strong{font-size:10px}
+      #nowPlaying .np-setting-row-copy small{font-size:8px}
+      #nowPlaying .np-setting-value select{max-width:112px;height:32px;font-size:10px}
+    }
+    @media(max-width:360px){
+      #nowPlaying .np-setting-row{grid-template-columns:29px minmax(0,1fr) auto;gap:7px;padding-left:9px;padding-right:9px}
+      #nowPlaying .np-setting-row+.np-setting-row:before{left:45px;right:9px}
+      #nowPlaying .np-setting-value select{max-width:98px;font-size:9px}
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -4078,29 +4130,44 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         </div>
 
         <section class="np-settings-section" aria-label="Player settings">
-          <div class="np-settings-heading">PLAYER SETTINGS</div>
-          <div class="np-settings-actions">
-            <button class="np-setting-action" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i><span>Like</span></button>
-            <button class="np-setting-action" data-action="open-equalizer" title="Equalizer"><i data-lucide="sliders-horizontal"></i><span>Equalizer</span></button>
-            <button class="np-setting-action" data-action="open-queue" aria-label="Open queue"><i data-lucide="list-music"></i><span>Queue</span></button>
+          <div class="np-settings-heading-row">
+            <div class="np-settings-heading">LISTENING SETTINGS</div>
+            <span class="np-settings-caption">MAKE IT YOURS</span>
           </div>
-          <div class="np-settings-list">
-            <label class="np-setting-row" title="Streaming quality">
-              <span class="np-setting-row-label"><i data-lucide="audio-lines"></i><span>Quality</span></span>
-              <select id="qualitySelect" aria-label="Streaming quality"><option>Auto quality</option></select>
-            </label>
-            <label class="np-setting-row" title="Playback speed">
-              <span class="np-setting-row-label"><i data-lucide="gauge"></i><span>Speed</span></span>
-              <select id="speedSelect" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
-            </label>
-            <label class="np-setting-row" title="Sleep timer">
-              <span class="np-setting-row-label"><i data-lucide="moon"></i><span>Sleep timer</span></span>
-              <select id="sleepSelect" aria-label="Sleep timer"><option value="0">Sleep off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
-            </label>
-            <label class="np-setting-row" title="Crossfade">
-              <span class="np-setting-row-label"><i data-lucide="blend"></i><span>Crossfade</span></span>
-              <select id="crossfadeSelect" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Off</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option></select>
-            </label>
+          <div class="np-settings-actions" role="group" aria-label="Quick player actions">
+            <button class="np-setting-action" data-action="toggle-current-like" aria-label="Like song">
+              <i data-lucide="heart"></i><span>Like</span>
+            </button>
+            <button class="np-setting-action" data-action="open-equalizer" title="Equalizer">
+              <i data-lucide="sliders-horizontal"></i><span>Equalizer</span>
+            </button>
+            <button class="np-setting-action" data-action="open-queue" aria-label="Open queue">
+              <i data-lucide="list-music"></i><span>Queue</span>
+            </button>
+          </div>
+          <div class="np-settings-card">
+            <div class="np-settings-list">
+              <label class="np-setting-row" title="Streaming quality">
+                <span class="np-setting-row-icon"><i data-lucide="audio-lines"></i></span>
+                <span class="np-setting-row-copy"><strong>Audio quality</strong><small>Streaming quality</small></span>
+                <span class="np-setting-value"><select id="qualitySelect" aria-label="Streaming quality"><option>Auto quality</option></select></span>
+              </label>
+              <label class="np-setting-row" title="Playback speed">
+                <span class="np-setting-row-icon"><i data-lucide="gauge"></i></span>
+                <span class="np-setting-row-copy"><strong>Playback speed</strong><small>Choose your listening pace</small></span>
+                <span class="np-setting-value"><select id="speedSelect" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></span>
+              </label>
+              <label class="np-setting-row" title="Sleep timer">
+                <span class="np-setting-row-icon"><i data-lucide="moon"></i></span>
+                <span class="np-setting-row-copy"><strong>Sleep timer</strong><small>Stop playback automatically</small></span>
+                <span class="np-setting-value"><select id="sleepSelect" aria-label="Sleep timer"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></span>
+              </label>
+              <label class="np-setting-row" title="Crossfade">
+                <span class="np-setting-row-icon"><i data-lucide="blend"></i></span>
+                <span class="np-setting-row-copy"><strong>Crossfade</strong><small>Blend songs into each other</small></span>
+                <span class="np-setting-value"><select id="crossfadeSelect" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Off</option><option value="3">3 sec</option><option value="5">5 sec</option><option value="8">8 sec</option></select></span>
+              </label>
+            </div>
           </div>
         </section>
       </div>
