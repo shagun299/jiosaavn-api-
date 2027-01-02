@@ -108,66 +108,64 @@ if (!html.includes('</head>')) {
 html = html.replace('</head>', androidSafeAreaStyles + '\n</head>');
 
 const nativePlayerMotionStyles = `<style id="sonic-boom-native-motion">
-  /* Keep the view mounted so opacity and transform can animate instead of display:none -> block. */
+  /* The view is mounted only while opening/closing, so hidden player content does not keep animating. */
   .now-playing {
-    display: block !important;
-    visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transform: translate3d(0, 24px, 0) scale(.985);
+    transform: translate3d(0, 20px, 0);
     transform-origin: 50% 50%;
     transition:
-      opacity 300ms ease,
-      transform 460ms cubic-bezier(.16, 1, .3, 1),
-      visibility 0s linear 460ms;
-    will-change: opacity, transform;
-    backface-visibility: hidden;
+      opacity 250ms ease,
+      transform 360ms cubic-bezier(.16, 1, .3, 1);
   }
-  .now-playing.open {
+  .now-playing.open,
+  .now-playing.closing {
     display: block !important;
     visibility: visible;
+  }
+  .now-playing.open {
     opacity: 1;
     pointer-events: auto;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
     animation: none !important;
-    transition:
-      opacity 340ms ease,
-      transform 500ms cubic-bezier(.16, 1, .3, 1),
-      visibility 0s;
+  }
+  .now-playing.closing {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 20px, 0);
   }
   #nowPlaying .np-bg {
     opacity: 0;
-    transform: scale(1.035);
-    transition: opacity 560ms ease, transform 760ms cubic-bezier(.16, 1, .3, 1);
+    transition: opacity 320ms ease;
   }
   #nowPlaying.open .np-bg {
     opacity: 1;
-    transform: scale(1);
   }
   #nowPlaying.open .np-top {
-    animation: sonicNpHeaderIn 480ms cubic-bezier(.16, 1, .3, 1) both;
+    animation: sonicNpHeaderIn 340ms cubic-bezier(.16, 1, .3, 1) both;
   }
   #nowPlaying.open .np-art-wrap {
-    animation: sonicNpArtworkIn 620ms cubic-bezier(.16, 1, .3, 1) 35ms both;
+    animation: sonicNpArtworkIn 440ms cubic-bezier(.16, 1, .3, 1) 25ms both;
   }
   #nowPlaying.open .np-info {
-    animation: sonicNpInfoIn 560ms cubic-bezier(.16, 1, .3, 1) 105ms both;
+    animation: sonicNpInfoIn 390ms cubic-bezier(.16, 1, .3, 1) 65ms both;
   }
   @keyframes sonicNpHeaderIn {
-    from { opacity: 0; transform: translate3d(0, -12px, 0); }
+    from { opacity: 0; transform: translate3d(0, -8px, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @keyframes sonicNpArtworkIn {
-    from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); }
+    from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.97); }
     to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
   }
   @keyframes sonicNpInfoIn {
-    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    from { opacity: 0; transform: translate3d(0, 10px, 0); }
     to { opacity: 1; transform: translate3d(0, 0, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
     .now-playing,
     .now-playing.open,
+    .now-playing.closing,
     #nowPlaying .np-bg,
     #nowPlaying.open .np-top,
     #nowPlaying.open .np-art-wrap,
@@ -184,6 +182,65 @@ if (!html.includes('</head>')) {
 }
 html = html.replace('</head>', nativePlayerMotionStyles + String.fromCharCode(10) + '</head>');
 
+const nativePerformanceStyles = `<style id="sonic-boom-native-performance">
+  @media (max-width: 900px) {
+    /* Avoid repeatedly blurring large, full-width layers on mid-range phones. */
+    .topbar,
+    .mobile-nav,
+    .player-dock,
+    .np-top,
+    .queue-drawer,
+    .modal-backdrop,
+    .modal,
+    .status-toast,
+    .search-suggestions {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    /* Keep the artwork colour treatment, but remove the large blurred glow layer. */
+    .np-art-wrap:before {
+      display: none !important;
+      filter: none !important;
+    }
+    .profile-banner-image,
+    .hero-headphones {
+      filter: none !important;
+    }
+    .hero-record {
+      animation: none !important;
+    }
+    .visualizer i {
+      animation-duration: 1.45s !important;
+      filter: none !important;
+    }
+    .timeline-wave.playing i,
+    .timeline-wave.playing i.is-played {
+      animation-duration: 1.45s !important;
+      filter: none !important;
+    }
+    .entity-card,
+    .quick-card,
+    .made-card,
+    .profile-now-card,
+    .queue-drawer,
+    .modal {
+      box-shadow: 0 5px 16px rgba(0,0,0,.12) !important;
+    }
+    button {
+      touch-action: manipulation;
+    }
+    .content,
+    .now-playing,
+    .queue-list {
+      -webkit-overflow-scrolling: touch;
+    }
+  }
+</style>`;
+
+if (!html.includes('</head>')) {
+  throw new Error('Could not find the document head to install native performance styles.');
+}
+html = html.replace('</head>', nativePerformanceStyles + String.fromCharCode(10) + '</head>');
 
 await mkdir(outputDir, { recursive: true });
 await writeFile(outputPath, html, 'utf8');
