@@ -29,13 +29,12 @@ if (!html.trimStart().toLowerCase().startsWith('<!doctype html>') || !html.inclu
   throw new Error('Extracted Sonic Boom page does not look like a complete HTML document.');
 }
 
-// The native package uses the same UI, but requests the lyrics endpoint through the
-// configured Cloudflare API origin instead of the website server's relative /api path.
-const relativeLyricsFetch = 'fetch("/api/songs/"+';
-if (!html.includes(relativeLyricsFetch)) {
-  throw new Error('Expected native lyrics request was not found; review API routing before building.');
+// The player now resolves JioSaavn lyrics against the configured Cloudflare API origin.
+// Keep this guard aligned with the source so the native package never targets the website host.
+const configuredLyricsEndpoint = 'const endpoint=API_BASE+"/api/songs/"';
+if (!html.includes(configuredLyricsEndpoint)) {
+  throw new Error('Configured JioSaavn lyrics API endpoint was not found; review API routing before building.');
 }
-html = html.replace(relativeLyricsFetch, 'fetch(API_BASE+"/api/songs/"+');
 
 // The app icon and install manifest are supplied by Android, not by the website PWA.
 html = html.replace(/\s*<link rel="manifest" href="\/manifest\.webmanifest">\s*/i, '\n');
