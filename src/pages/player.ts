@@ -4036,6 +4036,15 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       #nowPlaying .np-ambient-orb{animation:none!important}
     }
   </style>
+  <style id="sonic-boom-profile-clean-layout">
+    /* My Profile now opens directly on the identity card, without the song banner or removed sections. */
+    .profile-page{grid-template-columns:minmax(0,1fr)!important;row-gap:16px!important}
+    .profile-page>.profile-header,.profile-page>.profile-edit-panel,
+    .profile-page>.profile-section,.profile-page>.profile-footnote{
+      grid-column:1/-1!important;width:100%!important;min-width:0!important;
+    }
+    .profile-page>.profile-header{margin:0!important}
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -6216,8 +6225,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   function renderProfile(){
     const content=$("#content");
     const profile=state.profile||{name:"Music Lover",handle:"musiclover",bio:"",avatar:""};
-    const recent=state.history.slice(0,6);
-    const profileFeature=state.current||recent[0]||null;
     const artists=[];
     state.history.forEach(function(track){
       const artist=String(track.artist||"").split(",")[0].trim();
@@ -6226,12 +6233,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(artist&&!existing)artists.push({name:artist,fallbackImage:usableArtistArtwork(track.image)});
       else if(existing&&!existing.fallbackImage&&track.image)existing.fallbackImage=usableArtistArtwork(track.image);
     });
-    const playlistCards=state.playlists.length?state.playlists.map(function(p){
-      const image=p.tracks&&p.tracks[0]&&p.tracks[0].image;
-      return '<button class="entity-card" data-action="open-playlist" data-id="'+esc(p.id)+'">'+
-        (image?'<img class="entity-art" src="'+esc(image)+'" alt="">':'<div class="entity-art" style="display:grid;place-items:center;background:linear-gradient(135deg,#f34b65,#b90f31);color:#fff"><i data-lucide="music-2" style="width:36px;height:36px"></i></div>')+
-        '<strong>'+esc(p.name)+'</strong><span>'+((p.tracks&&p.tracks.length)||0)+' songs</span></button>';
-    }).join(""):'<div class="empty-state">Your playlists will appear here. Create one and make it yours.</div>';
     const visibleArtists=artists.slice(0,8);
     const artistCards=visibleArtists.length?visibleArtists.map(function(artist,index){
       const key=artworkText(artist.name);
@@ -6242,11 +6243,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }).join(""):'<div class="empty-state">Artists you listen to will appear here.</div>';
     content.innerHTML=
       '<div class="profile-page">'+
-        '<div class="profile-banner">'+(profileFeature&&profileFeature.image?'<img class="profile-banner-image" src="'+esc(profileFeature.image)+'" alt="" loading="lazy">':'')+'<div class="profile-banner-shade"></div><div class="profile-banner-orbit" aria-hidden="true"></div><div class="profile-banner-copy"><span>YOUR SOUND, YOUR STORY</span><strong>'+esc(profileFeature?profileFeature.title:"A world of your own")+'</strong><small>'+esc(profileFeature?profileFeature.artist:"Every track leaves a little colour.")+'</small></div><div class="profile-banner-label">SONIC BOOM <span>·</span> MUSIC PROFILE</div></div>'+
         '<div class="profile-header">'+
           '<button class="profile-avatar" data-action="choose-avatar" aria-label="Change profile photo">'+profileAvatarMarkup()+'</button>'+
-          '<div class="profile-identity"><div class="eyebrow">MUSIC PROFILE</div><h1>'+esc(profile.name||"Music Lover")+'</h1><p class="profile-handle">@'+esc(profile.handle||"musiclover")+'</p><p class="profile-bio">'+esc(profile.bio||"A little about the music you love.")+'</p>'+
-          '<div class="profile-stats"><span><strong>'+state.playlists.length+'</strong> Playlists</span><span><strong>'+state.liked.length+'</strong> Liked songs</span><span><strong>'+state.history.length+'</strong> Recent tracks</span></div></div>'+
+          '<div class="profile-identity"><div class="eyebrow">MUSIC PROFILE</div><h1>'+esc(profile.name||"Music Lover")+'</h1><p class="profile-handle">@'+esc(profile.handle||"musiclover")+'</p><p class="profile-bio">'+esc(profile.bio||"A little about the music you love.")+'</p></div>'+
           '<div class="profile-controls"><button class="filter-chip" data-action="edit-profile"><i data-lucide="pencil"></i> Edit Profile</button><button class="filter-chip" data-action="share-profile"><i data-lucide="share-2"></i> Share</button></div>'+
         '</div>'+
         '<div class="profile-edit-panel" id="profileEditPanel" hidden>'+
@@ -6255,14 +6254,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           '<div class="profile-field full"><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="160" placeholder="Tell people a little about your music taste">'+esc(profile.bio||"")+'</textarea></div>'+
           '<div class="profile-edit-actions"><button class="plain-btn" data-action="cancel-profile-edit">Cancel</button><button class="primary-btn" data-action="save-profile">Save Changes</button></div>'+
         '</div>'+
-        '<section class="profile-section"><h2>Your Playlists</h2><p class="section-note">Collections you have created on this device.</p><div class="search-results-grid">'+playlistCards+'</div></section>'+
         '<section class="profile-section"><h2>Recently Played Artists</h2><div class="search-results-grid">'+artistCards+'</div></section>'+
-        '<section class="profile-section"><div class="section-head"><div><h2>Recently Played</h2><p>Your latest listens.</p></div><button class="text-button" data-page="recent">See All</button></div>'+
-          (recent.length?'<div class="song-list">'+recent.map(trackRow).join("")+'</div>':'<div class="empty-state">Your recently played songs will appear here.</div>')+
-        '</section>'+
-        '<section class="profile-section"><div class="section-head"><div><h2>Favourite Songs</h2><p>The tracks you have saved.</p></div><button class="text-button" data-page="liked">See All</button></div>'+
-          (state.liked.length?'<div class="song-list">'+state.liked.slice(0,5).map(trackRow).join("")+'</div>':'<div class="empty-state">Tap the heart on any song to add it here.</div>')+
-        '</section>'+
         '<p class="profile-footnote">Your music profile is saved privately in this browser.</p>'+
       '</div>';
     icons();
