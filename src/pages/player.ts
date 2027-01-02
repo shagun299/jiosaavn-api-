@@ -4835,7 +4835,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       const index=Number(input.dataset.eqBand),value=audioSettings.bands[index]||0;
       input.value=String(value);input.disabled=!enabled;
       const label=$("#eqValue"+index,modal);
-      if(label)label.textContent=(value>0?"+":"")+value.toFixed(1).replace(/\\.0$/,"")+" dB";
+      if(label)label.textContent=(value>0?"+":"")+value.toFixed(1).replace(/\.0$/,"")+" dB";
     });
     $("#eqPresetName",modal).textContent=audioSettings.preset||"Custom";
     $$(".eq-preset",modal).forEach(function(button){
@@ -7569,7 +7569,7 @@ const source=$("#lyricsSource");
     audioSettings.bands[index]=value;
     audioSettings.preset="Custom";
     input.value=String(value);
-    const label=$("#eqValue"+index);if(label)label.textContent=(value>0?"+":"")+value.toFixed(1).replace(/\\.0$/,"")+" dB";
+    const label=$("#eqValue"+index);if(label)label.textContent=(value>0?"+":"")+value.toFixed(1).replace(/\.0$/,"")+" dB";
     $("#eqPresetName").textContent="Custom";
     $(".eq-preset").forEach(function(button){button.classList.remove("active");button.setAttribute("aria-pressed","false")});
     if(!audioGraph)ensureAudioGraph();
