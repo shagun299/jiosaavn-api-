@@ -11,7 +11,7 @@ const outputPath = resolve(outputDir, 'index.html');
 
 const source = await readFile(sourcePath, 'utf8');
 const startMarker = 'const page = String.raw`';
-const endMarker = '\n`\n\nMusicPlayer.get(\'/\', (c) => c.html(page))';
+const endMarker = String.fromCharCode(96) + '\n\nMusicPlayer.get(\'/\', (c) => c.html(page))';
 
 const start = source.indexOf(startMarker);
 if (start < 0) {
