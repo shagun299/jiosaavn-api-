@@ -4056,7 +4056,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         </div>
         <div class="top-actions">
           <button class="profile-trigger" id="profileTrigger" data-page="profile" title="Music Profile" aria-label="Open Music Profile"><i data-lucide="user"></i></button>
-          <button class="icon-btn" id="languageToggle" title="Switch language">EN</button>
           <button class="icon-btn" id="themeToggle" title="Switch theme"><i data-lucide="sun-moon"></i></button>
           <button class="icon-btn" id="settingsButton" title="Settings"><i data-lucide="sliders-horizontal"></i></button>
         </div>
@@ -4202,12 +4201,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         </div>
       </div>
       <div class="settings-section">
-        <div class="settings-label">Language</div>
-        <div class="settings-options">
-          <button class="filter-chip" data-action="toggle-language">Switch English / हिन्दी</button>
-        </div>
-      </div>
-      <div class="settings-section">
         <div class="settings-label" data-i18n="interaction">Interaction</div>
         <div class="settings-options">
           <button class="filter-chip" id="hapticsToggle" data-action="toggle-haptics" aria-pressed="false">Haptic feedback: Off</button>
@@ -4304,7 +4297,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   const state={
     page:"home",query:"",searchType:"all",libraryFilter:"playlists",results:[],searchPage:1,searchTotal:0,searchLimit:30,searchLoadingMore:false,searchHasMore:false,searchSource:"songs",searchArtistId:"",searchArtistName:"",current:null,queue:[],queueIndex:-1,streamIndex:-1,streamSwitching:false,
     liked:read("sonora-liked",[]),history:read("sonora-history",[]),playlists:read("sonora-playlists",[]),
-    theme:read("sonora-theme","light"),language:read("sonora-language","en"),
+    theme:read("sonora-theme","light"),language:"en",
     profile:read("sonora-profile",{name:"Music Lover",handle:"musiclover",bio:"Collecting songs, one listen at a time.",avatar:""}),
     shuffle:false,repeat:"off",streams:[],searchRequest:0,featured:null,discoverPlaylists:{},discoverCurrentId:""
   };
@@ -4832,11 +4825,10 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       button.classList.toggle("active",state.theme==="light");button.setAttribute("aria-pressed",String(state.theme==="light"));
     });
   }
-  function setLanguage(language){
-    state.language=language==="hi"?"hi":"en";save("sonora-language",state.language);
-    $("#languageToggle").textContent=state.language.toUpperCase();
-    $$("[data-i18n]").forEach(function(node){const key=node.getAttribute("data-i18n");if(strings[state.language][key])node.textContent=strings[state.language][key]});
-    $("#globalSearch").placeholder=strings[state.language].searchPlaceholder;
+  function setLanguage(){
+    state.language="en";save("sonora-language","en");
+    $$("[data-i18n]").forEach(function(node){const key=node.getAttribute("data-i18n");if(strings.en[key])node.textContent=strings.en[key]});
+    $("#globalSearch").placeholder=strings.en.searchPlaceholder;
     updateHapticsToggle();
   }
   function hapticsSupported(){return typeof navigator!=="undefined"&&typeof navigator.vibrate==="function"}
@@ -7291,7 +7283,6 @@ const source=$("#lyricsSource");
        toast(audioSettings.crossfadeEnabled?"Crossfade on · 5 seconds":"Crossfade off");
      }
      else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
-    else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
     else if(action==="toggle-theme"){setTheme(state.theme==="dark"?"light":"dark")}
     else if(action==="theme-dark"){setTheme("dark");toast("Dark appearance")}
     else if(action==="theme-light"){setTheme("light");toast("Light appearance")}
@@ -7405,7 +7396,6 @@ const source=$("#lyricsSource");
   },{passive:true});
   function navIfNeeded(){if(state.page!=="search")nav("search")}
   $("#profileAvatarInput").addEventListener("change",function(){handleProfileAvatar(this.files&&this.files[0]);this.value=""});
-  $("#languageToggle").addEventListener("click",function(){routeAction("toggle-language",this)});
   $("#themeToggle").addEventListener("click",function(){setTheme(state.theme==="dark"?"light":"dark")});
   $("#settingsButton").addEventListener("click",function(){routeAction("open-settings",this)});
   document.addEventListener("input",function(event){
@@ -7581,7 +7571,7 @@ const source=$("#lyricsSource");
   setupPremiumGestures();
   buildTimelineWaves();
   updatePlaybackControlUI();
-  setTheme(state.theme);setLanguage(state.language);refreshSidebar();refreshProfileTrigger();updateCrossfadeToggleUI();audioDecks.forEach(function(player){player.volume=.8});renderHome();icons();
+  setTheme(state.theme);setLanguage();refreshSidebar();refreshProfileTrigger();updateCrossfadeToggleUI();audioDecks.forEach(function(player){player.volume=.8});renderHome();icons();
   if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("/sw.js").catch(function(){})}
 })();
 
