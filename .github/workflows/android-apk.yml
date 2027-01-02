@@ -45,10 +45,9 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android 17 SDK packages
+      - name: Install Android 16 SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Install Capacitor dependencies
         working-directory: android-app
