@@ -5504,14 +5504,29 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     return value&&typeof value==="object"?(value.url||value.link||""):"";
   }
   function artistOf(value){
-    if(typeof value==="string")return value;
-    if(Array.isArray(value))return value.map(function(x){return x.name||x.title||""}).filter(Boolean).join(", ");
-    if(value&&value.primary)return (value.primary||[]).map(function(x){return x.name}).filter(Boolean).join(", ");
+    if(typeof value==="string"){
+      const text=value.trim();
+      return !text||/^(?:\\[object Object\\][,\\s]*)+$/i.test(text)||text.includes("[object Object]")?"":text;
+    }
+    if(Array.isArray(value)){
+      return value.map(function(item){
+        if(typeof item==="string")return item.trim();
+        if(!item||typeof item!=="object")return "";
+        return artistOf(item.name||item.title||item.label||item.artist||item.artists||item.primary);
+      }).filter(Boolean).filter(function(name,index,all){return all.findIndex(function(other){return other.toLowerCase()===name.toLowerCase()})===index}).join(", ");
+    }
+    if(value&&typeof value==="object"){
+      if(Array.isArray(value.primary))return artistOf(value.primary);
+      if(Array.isArray(value.items))return artistOf(value.items);
+      if(value.name||value.title||value.label)return artistOf(value.name||value.title||value.label);
+      if(value.artist)return artistOf(value.artist);
+    }
     return "";
   }
   function normalizeSong(raw){
-    const s=raw||{},artists=s.artists||{};
-    return {id:String(s.id||s.songId||""),title:s.name||s.title||"Unknown title",artist:artistOf(s.primaryArtists||s.singers||artists)||s.artist||"",album:(s.album&&s.album.name)||s.album||"",image:imageOf(s.image)||imageOf(s.thumbnail)||imageOf(s.album&&s.album.image)||imageOf(s.album&&s.album.thumbnail)||imageOf(s.more_info&&s.more_info.image)||"",duration:Number(s.duration||0),url:s.url||"",language:s.language||"",downloadUrl:s.downloadUrl||[],raw:s.raw||s};
+    const s=raw||{},artists=s.artists||{},more=s.more_info||{};
+    const artist=artistOf(s.primaryArtists)||artistOf(s.singers)||artistOf(artists)||artistOf(s.artist)||artistOf(more.artistMap)||artistOf(more.singers)||"Unknown artist";
+    return {id:String(s.id||s.songId||""),title:s.name||s.title||"Unknown title",artist:artist,album:(s.album&&s.album.name)||s.album||"",image:imageOf(s.image)||imageOf(s.thumbnail)||imageOf(s.album&&s.album.image)||imageOf(s.album&&s.album.thumbnail)||imageOf(more.image)||"",duration:Number(s.duration||0),url:s.url||"",language:s.language||"",downloadUrl:s.downloadUrl||[],raw:s.raw||s};
   }
   function toast(message){
     const node=$("#toast");if(!node)return;
