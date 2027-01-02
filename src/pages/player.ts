@@ -5729,7 +5729,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(renderFinal!==false)renderPlaybackUiFrame(performance.now(),true);
   }
   function buildTimelineWaves(){
-    timelineSeekInputs=$(".wave-seek");
+    timelineSeekInputs=$$(".wave-seek");
     timelineSeekInputs.forEach(function(input){
       const control=input.closest(".timeline-control");
       if(!control)return;
@@ -5738,9 +5738,33 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         wave=document.createElement("div");
         wave.className="timeline-wave";
         wave.setAttribute("aria-hidden","true");
-        // The liquid-fill timeline uses lightweight CSS layers instead of dozens of animated bars.
         control.insertBefore(wave,input);
       }
+      const isDock=!!control.closest("#playerDock");
+      const barCount=isDock?84:112;
+      if(wave.children.length!==barCount){
+        const fragment=document.createDocumentFragment();
+        const maxHeight=isDock?21:30;
+        for(let index=0;index<barCount;index++){
+          const bar=document.createElement("i");
+          const shape=(Math.sin(index*.43)*.42+Math.sin(index*.17+1.1)*.34+Math.cos(index*.79)*.24);
+          const amplitude=.16+Math.abs(shape)*.84;
+          const height=Math.round(4+amplitude*(maxHeight-4));
+          bar.style.setProperty("--bar-index",String(index));
+          bar.style.setProperty("--bar-height",height+"px");
+          fragment.appendChild(bar);
+        }
+        wave.replaceChildren(fragment);
+        wave._sonicBars=Array.from(wave.children);
+        wave._sonicPlayedCount=-1;
+        wave._sonicHeadIndex=-2;
+      }else if(!wave._sonicBars){
+        wave._sonicBars=Array.from(wave.children);
+        wave._sonicPlayedCount=-1;
+        wave._sonicHeadIndex=-2;
+      }
+      wave.style.setProperty("--bar-speed",isDock?".72s":".88s");
+      input._sonicTimelineWave=wave;
       if(!control.querySelector(".timeline-tooltip")){
         const tooltip=document.createElement("span");
         tooltip.className="timeline-tooltip";
@@ -5779,12 +5803,28 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(input.getAttribute("aria-valuetext")!==ariaValue)input.setAttribute("aria-valuetext",ariaValue);
       const control=input.closest(".timeline-control");
       let wave=input._sonicTimelineWave;
-      if(!wave||!wave.isConnected){wave=control&&control.querySelector(".timeline-wave");input._sonicTimelineWave=wave||null}
+      if(!wave||!wave.isConnected){
+        wave=control&&control.querySelector(".timeline-wave");
+        input._sonicTimelineWave=wave||null;
+      }
       if(!wave)return;
       if(wave.style.getPropertyValue("--seek-progress")!==progressValue)wave.style.setProperty("--seek-progress",progressValue);
       const hasProgress=progress>0;
       if(wave.classList.contains("has-progress")!==hasProgress)wave.classList.toggle("has-progress",hasProgress);
       if(wave.classList.contains("playing")!==playing)wave.classList.toggle("playing",playing);
+      const bars=wave._sonicBars||(wave._sonicBars=Array.from(wave.children));
+      const playedCount=duration>0?Math.min(bars.length,Math.floor((progress/100)*bars.length)):0;
+      const headIndex=duration>0?Math.min(bars.length-1,Math.floor((progress/100)*bars.length)):-1;
+      if(wave._sonicPlayedCount!==playedCount||wave._sonicHeadIndex!==headIndex){
+        bars.forEach(function(bar,index){
+          const played=index<playedCount;
+          const head=index===headIndex;
+          if(bar.classList.contains("is-played")!==played)bar.classList.toggle("is-played",played);
+          if(bar.classList.contains("is-head")!==head)bar.classList.toggle("is-head",head);
+        });
+        wave._sonicPlayedCount=playedCount;
+        wave._sonicHeadIndex=headIndex;
+      }
     });
     const dock=$("#playerDock"),now=$("#nowPlaying");
     if(dock&&dock.classList.contains("is-playing")!==playing)dock.classList.toggle("is-playing",playing);
