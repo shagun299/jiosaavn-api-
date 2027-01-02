@@ -4438,6 +4438,52 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     .discover-more-wrap .secondary-btn{min-height:40px;white-space:nowrap}
     @media(max-width:520px){.discover-more-wrap{align-items:stretch;flex-direction:column}.discover-more-wrap .secondary-btn{width:100%}}
   </style>
+  <script>
+    (function(){
+      try{
+        const ua=navigator.userAgent||"";
+        const memory=Number(navigator.deviceMemory)||0;
+        const cores=Number(navigator.hardwareConcurrency)||0;
+        const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+        const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const lowPower=(memory>0&&memory<=4)||(cores>0&&cores<=4)||(connection&&connection.saveData);
+        if(/Android/i.test(ua)||lowPower||reducedMotion)document.documentElement.classList.add("sonic-performance");
+      }catch(error){}
+    })();
+  </script>
+  <style id="sonic-boom-performance-mode">
+    html.sonic-performance .topbar,
+    html.sonic-performance .player-dock{
+      -webkit-backdrop-filter:none!important;
+      backdrop-filter:none!important;
+      background:var(--panel)!important;
+    }
+    html.sonic-performance .sidebar,
+    html.sonic-performance .queue-drawer,
+    html.sonic-performance .modal{
+      -webkit-backdrop-filter:none!important;
+      backdrop-filter:none!important;
+    }
+    html.sonic-performance #nowPlaying .np-ambient-orb{
+      animation:none!important;
+      transition:none!important;
+      filter:blur(22px) saturate(1.05)!important;
+      mix-blend-mode:normal!important;
+      opacity:.18!important;
+      will-change:auto!important;
+    }
+    html.sonic-performance #nowPlaying .np-ambient-orb-c{display:none!important}
+    html.sonic-performance #nowPlaying .np-bg::before{transition:none!important}
+    html.sonic-performance .visualizer i{will-change:auto}
+    html.sonic-performance .content{scroll-behavior:auto!important}
+    html.sonic-performance .quick-card,
+    html.sonic-performance .mood-card,
+    html.sonic-performance .song-row,
+    html.sonic-performance .entity-card,
+    html.sonic-performance .icon-btn,
+    html.sonic-performance .primary-btn,
+    html.sonic-performance .secondary-btn{transition-duration:.12s!important}
+  </style>
 </head>
 <body data-theme="dark">
   <script id="sonic-boom-theme-bootstrap">
@@ -4895,6 +4941,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   let ambientPaletteColors=[[112,91,196],[193,112,151],[67,143,151]];
   let ambientArtworkUrl="";
   let ambientPaletteRequest=0;
+  const ambientPaletteCache=new Map();
 
   function clampAmbient(value,min,max){return Math.max(min,Math.min(max,value))}
   function ambientRgbToHsl(r,g,b){
@@ -5029,21 +5076,32 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }
     }catch(error){}
     if(artworkUrl){
-      const cssUrl='url("'+artworkUrl.replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/[\\r\\n]/g,"")+'")';
+      const cssUrl='url("'+artworkUrl.replace(/["\\\r\n]/g,"")+'")';
       background.style.setProperty("--np-artwork",cssUrl);
     }else background.style.removeProperty("--np-artwork");
     if(artworkUrl===ambientArtworkUrl)return;
     ambientArtworkUrl=artworkUrl;
     const request=++ambientPaletteRequest;
-    const fallback=fallbackAmbientPalette(artworkUrl||"sonic-boom-default");
+    const cached=artworkUrl&&ambientPaletteCache.get(artworkUrl);
+    const fallback=cached||fallbackAmbientPalette(artworkUrl||"sonic-boom-default");
     ambientPaletteColors=fallback;
     applyAmbientPalette(ambientPaletteColors,state.theme);
-    if(!artworkUrl)return;
-    extractArtworkPalette(artworkUrl).then(function(palette){
-      if(request!==ambientPaletteRequest||!palette)return;
-      ambientPaletteColors=palette;
-      applyAmbientPalette(ambientPaletteColors,state.theme);
-    });
+    if(!artworkUrl||cached)return;
+    // Palette extraction is decorative. Run it only when the browser has idle time,
+    // so decoding a new cover never competes with scrolling or audio controls.
+    scheduleSonicIdleTask(function(){
+      if(request!==ambientPaletteRequest)return;
+      extractArtworkPalette(artworkUrl).then(function(palette){
+        if(request!==ambientPaletteRequest||!palette)return;
+        ambientPaletteColors=palette;
+        ambientPaletteCache.set(artworkUrl,palette);
+        if(ambientPaletteCache.size>48){
+          const oldest=ambientPaletteCache.keys().next().value;
+          ambientPaletteCache.delete(oldest);
+        }
+        applyAmbientPalette(ambientPaletteColors,state.theme);
+      });
+    },2200);
   }
 
 
@@ -5717,22 +5775,37 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }catch(error){}
     return best&&best.score>=10?best.image:"";
   }
-  function pumpArtworkQueue(){
-    while(artworkActive<3&&artworkQueue.length){
-      const track=artworkQueue.shift();
-      artworkActive++;
-      findOriginalArtwork(track).then(function(image){
-        originalArtworkCache[String(track.id)]=image||null;
-        const keys=Object.keys(originalArtworkCache);
-        if(keys.length>240)keys.slice(0,keys.length-200).forEach(function(key){delete originalArtworkCache[key]});
-        save("sonora-original-artwork",originalArtworkCache);
-        if(image)applyOriginalArtwork(track,image);
-      }).catch(function(){}).finally(function(){
-        artworkActive=Math.max(0,artworkActive-1);
-        artworkJobs.delete(String(track.id));
-        pumpArtworkQueue();
-      });
+  let artworkPumpScheduled=false;
+  function scheduleSonicIdleTask(callback,timeout){
+    if(typeof window.requestIdleCallback==="function"){
+      window.requestIdleCallback(callback,{timeout:timeout||1600});
+    }else{
+      window.setTimeout(callback,350);
     }
+  }
+  function scheduleArtworkPump(){
+    if(artworkPumpScheduled||artworkActive>=1||!artworkQueue.length)return;
+    artworkPumpScheduled=true;
+    scheduleSonicIdleTask(function(){
+      artworkPumpScheduled=false;
+      pumpArtworkQueue();
+    },1800);
+  }
+  function pumpArtworkQueue(){
+    if(artworkActive>=1||!artworkQueue.length)return;
+    const track=artworkQueue.shift();
+    artworkActive++;
+    findOriginalArtwork(track).then(function(image){
+      originalArtworkCache[String(track.id)]=image||null;
+      const keys=Object.keys(originalArtworkCache);
+      if(keys.length>240)keys.slice(0,keys.length-200).forEach(function(key){delete originalArtworkCache[key]});
+      save("sonora-original-artwork",originalArtworkCache);
+      if(image)applyOriginalArtwork(track,image);
+    }).catch(function(){}).finally(function(){
+      artworkActive=Math.max(0,artworkActive-1);
+      artworkJobs.delete(String(track.id));
+      scheduleArtworkPump();
+    });
   }
   function queueOriginalArtwork(track){
     if(!track||!track.id)return;
@@ -5747,38 +5820,45 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(artworkQueue.length>=60&&!isCompilationArtwork(track.album)&&track.image)return;
     artworkJobs.set(id,true);
     artworkQueue.push(track);
-    pumpArtworkQueue();
+    scheduleArtworkPump();
   }
   const streamMetadataQueue=[];
   const streamMetadataScheduled=new Set();
-  let streamMetadataActive=0;
+  let streamMetadataActive=0,streamMetadataPumpScheduled=false;
+  function scheduleStreamMetadataPump(){
+    if(streamMetadataPumpScheduled||streamMetadataActive>=1||!streamMetadataQueue.length)return;
+    streamMetadataPumpScheduled=true;
+    scheduleSonicIdleTask(function(){
+      streamMetadataPumpScheduled=false;
+      pumpTrackStreamMetadata();
+    },2000);
+  }
   function scheduleTrackStreamMetadata(track){
     if(!track||!track.id||(Array.isArray(track.downloadUrl)&&track.downloadUrl.some(function(item){return item&&item.url})))return;
     const id=String(track.id);
     if(streamMetadataScheduled.has(id)||streamMetadataScheduled.size>=40)return;
     streamMetadataScheduled.add(id);
     streamMetadataQueue.push(track);
-    pumpTrackStreamMetadata();
+    scheduleStreamMetadataPump();
   }
   function pumpTrackStreamMetadata(){
-    while(streamMetadataActive<3&&streamMetadataQueue.length){
-      const track=streamMetadataQueue.shift();
-      streamMetadataActive++;
-      api("/songs/"+encodeURIComponent(track.id)).then(function(data){
-        const detail=Array.isArray(data)?data[0]:data;
-        const streams=(detail&&detail.downloadUrl||[]).filter(function(item){return item&&item.url});
-        if(streams.length){
-          const cached=trackMap.get(String(track.id))||track;
-          cached.downloadUrl=streams;
-          trackMap.set(String(track.id),cached);
-        }
-      }).catch(function(error){
-        console.warn("Could not pre-load stream metadata for "+track.id,error);
-      }).finally(function(){
-        streamMetadataActive--;
-        pumpTrackStreamMetadata();
-      });
-    }
+    if(streamMetadataActive>=1||!streamMetadataQueue.length)return;
+    const track=streamMetadataQueue.shift();
+    streamMetadataActive++;
+    api("/songs/"+encodeURIComponent(track.id)).then(function(data){
+      const detail=Array.isArray(data)?data[0]:data;
+      const streams=(detail&&detail.downloadUrl||[]).filter(function(item){return item&&item.url});
+      if(streams.length){
+        const cached=trackMap.get(String(track.id))||track;
+        cached.downloadUrl=streams;
+        trackMap.set(String(track.id),cached);
+      }
+    }).catch(function(error){
+      console.warn("Could not pre-load stream metadata for "+track.id,error);
+    }).finally(function(){
+      streamMetadataActive--;
+      scheduleStreamMetadataPump();
+    });
   }
   function trackRow(track,index,reason,options){
     options=options||{};
