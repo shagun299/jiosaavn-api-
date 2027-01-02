@@ -424,7 +424,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .timeline-wave{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:1px 1px;overflow:hidden;pointer-events:none}
 .timeline-wave i{display:block;flex:1 1 0;min-width:1px;max-width:4px;height:var(--bar-height);border-radius:999px;background:rgba(160,157,174,.38);opacity:.78;transform:scaleY(.72);transform-origin:center;transition:background .22s,opacity .22s,filter .22s}
 .timeline-wave i.is-played{background:linear-gradient(180deg,#ffbd75 0%,#ff8eb6 34%,#b18aff 68%,#65d9ff 100%);opacity:1;filter:drop-shadow(0 0 2px rgba(174,139,255,.24))}
-.timeline-wave.playing i{animation:timeline-pulse .82s ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-31ms)}
+.timeline-wave.playing i{animation:timeline-pulse var(--bar-speed,.82s) ease-in-out infinite alternate;animation-delay:calc(var(--bar-index)*-31ms);animation-play-state:running}
 .timeline-wave.playing i.is-played{filter:drop-shadow(0 0 4px rgba(174,139,255,.34))}
 .wave-seek{position:absolute!important;inset:0;width:100%!important;height:100%!important;margin:0!important;padding:0!important;appearance:none!important;-webkit-appearance:none!important;background:transparent!important;border:0!important;border-radius:0!important;cursor:pointer;opacity:1!important;touch-action:pan-y}
 .wave-seek::-webkit-slider-runnable-track{height:34px;background:transparent}
@@ -5014,6 +5014,60 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(dock)dock.classList.toggle("is-playing",!audio.paused);
     if(now)now.classList.toggle("is-playing",!audio.paused);
   }
+  function resumeTimelineAnimation(){
+    if(document.visibilityState==="hidden")return;
+    const sync=function(){
+      if(document.visibilityState==="hidden")return;
+      const duration=Number.isFinite(audio.duration)?audio.duration:0;
+      const currentTime=Number.isFinite(audio.currentTime)?audio.currentTime:0;
+      const seekValue=duration>0?Math.max(0,Math.min(1000,(currentTime/duration)*1000)):0;
+      const dockSeek=$("#dockSeek"),npSeek=$("#npSeek");
+      if(dockSeek)dockSeek.value=String(seekValue);
+      if(npSeek)npSeek.value=String(seekValue);
+      const dockElapsed=$("#dockElapsed"),npElapsed=$("#npElapsed");
+      if(dockElapsed)dockElapsed.textContent=formatTime(currentTime);
+      if(npElapsed)npElapsed.textContent=formatTime(currentTime);
+      const playing=!audio.paused&&!audio.ended;
+      const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $(".timeline-wave").forEach(function(wave){
+        if(playing&&!reducedMotion){
+          // Recreate the CSS animation after Android/WebView suspends the page in background.
+          wave.classList.remove("playing");
+          void wave.offsetWidth;
+          wave.classList.add("playing");
+          if(typeof wave.querySelectorAll==="function"){
+            wave.querySelectorAll("i").forEach(function(bar){
+              if(typeof bar.getAnimations==="function")bar.getAnimations().forEach(function(animation){
+                try{animation.play()}catch(error){}
+              });
+            });
+          }
+        }else{
+          wave.classList.remove("playing");
+        }
+      });
+      updatePlayButtons();
+      updateTimelineWaves();
+    };
+    if(typeof requestAnimationFrame==="function")requestAnimationFrame(sync);
+    else setTimeout(sync,0);
+  }
+  // WebView CSS animations are throttled while Android backgrounds the app.
+  // Re-sync the audio position and restart waveform motion when it becomes visible again.
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="visible")resumeTimelineAnimation();
+  });
+  window.addEventListener("pageshow",function(){resumeTimelineAnimation()});
+  window.addEventListener("focus",function(){resumeTimelineAnimation()});
+  window.addEventListener("resume",function(){resumeTimelineAnimation()});
+  try{
+    const nativeApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+    if(nativeApp&&typeof nativeApp.addListener==="function"){
+      Promise.resolve(nativeApp.addListener("appStateChange",function(event){
+        if(event&&event.isActive)resumeTimelineAnimation();
+      })).catch(function(){});
+    }
+  }catch(error){}
   function isLiked(id){return state.liked.some(function(t){return String(t.id)===String(id)})}
   function artworkText(value){
     return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
@@ -7459,7 +7513,12 @@ const source=$("#lyricsSource");
       clearTimeout(streamStallTimer);streamStallTimer=0;
       updatePlayButtons();
     });
-    player.addEventListener("playing",function(){if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0}});
+    player.addEventListener("playing",function(){
+      if(player===audio){
+        clearTimeout(streamStallTimer);streamStallTimer=0;
+        resumeTimelineAnimation();
+      }
+    });
     player.addEventListener("pause",function(){
       if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0;if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="paused"}catch(error){}}syncNativeMediaPlayback(true);updatePlayButtons()}
     });
