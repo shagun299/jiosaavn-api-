@@ -4357,6 +4357,56 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     .lyric-line,.lyric-line.near,.lyric-line.active{transform:none!important}
   }
 </style>
+  <style id="sonic-boom-mobile-touch-and-system-fixes">
+    button,a,[role="button"],[data-page],[data-action]{
+      -webkit-tap-highlight-color:transparent;
+    }
+    @media(hover:none) and (pointer:coarse){
+      button:not(:disabled),a,[role="button"],[data-page],[data-action],[data-query],
+      .song-row[data-track-row],.dock-track{
+        -webkit-tap-highlight-color:transparent;
+        touch-action:manipulation;
+        transition-duration:90ms!important;
+        transition-timing-function:cubic-bezier(.2,.75,.25,1)!important;
+      }
+      button:not(:disabled):active,a:active,[role="button"]:active,[data-page]:active,
+      [data-action]:active,[data-query]:active{
+        transform:scale(.965)!important;
+        filter:brightness(.96);
+      }
+      .song-row[data-track-row]:active{transform:scale(.992)!important;background:var(--panel2)!important}
+      .dock-track:active{transform:scale(.985)!important;opacity:.88}
+      .control-btn.play:active{transform:scale(.93)!important}
+      .lyric-line:active{transform:scale(.985)!important}
+    }
+    @media(max-width:760px){
+      .topbar{
+        height:calc(68px + env(safe-area-inset-top,0px))!important;
+        flex-basis:calc(68px + env(safe-area-inset-top,0px))!important;
+        padding:env(safe-area-inset-top,0px) 14px 0!important;
+      }
+      .mobile-nav{
+        height:calc(62px + env(safe-area-inset-bottom,0px))!important;
+        padding:6px 8px env(safe-area-inset-bottom,0px)!important;
+      }
+      .player-dock{bottom:calc(62px + env(safe-area-inset-bottom,0px))!important}
+      .status-toast{bottom:calc(136px + env(safe-area-inset-bottom,0px))}
+      #nowPlaying .np-top{padding-top:calc(12px + env(safe-area-inset-top,0px))}
+      #nowPlaying .np-layout{padding-bottom:calc(17px + env(safe-area-inset-bottom,0px))}
+      body.keyboard-open .mobile-nav,
+      body.keyboard-open .player-dock{
+        opacity:0!important;pointer-events:none!important;transform:translateY(115%)!important;
+      }
+      body.keyboard-open .content{
+        padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;
+      }
+    }
+    @media(prefers-reduced-motion:reduce){
+      button,a,[role="button"],[data-page],[data-action],[data-query]{
+        transition-duration:.01ms!important;
+      }
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -4650,7 +4700,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   let lyricsLineNodes=[],lyricsFetchAbortController=null;
   let lyricsAutoScrollResumeTimer=0,lyricsAutoScrollPausedUntil=0;
 
-  let hapticsEnabled=read("sonora-haptics",false)===true;
+  function nativeTouchFeedbackPlugin(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.TouchFeedback?window.Capacitor.Plugins.TouchFeedback:null;}
+  let hapticsEnabled=read("sonora-haptics",!!nativeTouchFeedbackPlugin())===true;
   const strings={
     en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",searchTitle:"Find your next favourite",searchSubtitle:"Search songs, artists, albums and playlists. We will help you get the spelling right.",recentSearches:"Recent searches",clearSearchHistory:"Clear",popularSearches:"Popular searches",searchSuggestions:"Suggestions",didYouMean:"Did you mean",searchFor:"Search for",searchNoSuggestions:"No quick matches yet. Search the full catalogue.",searchHint:"Try a song, artist, album or mood",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again",interaction:"Interaction",hapticsOn:"Haptic feedback: On",hapticsOff:"Haptic feedback: Off",hapticsUnavailable:"Haptics unavailable on this device",hapticsNote:"Optional vibration feedback on supported mobile browsers.",keyboardShortcuts:"Shortcuts: Space/K play-pause · N/P next-previous · ←/→ seek · Shift+←/→ skip · M mute · +/- volume · Esc close"},
     hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",searchTitle:"अपना अगला पसंदीदा गाना खोजें",searchSubtitle:"गाने, कलाकार, एल्बम और प्लेलिस्ट खोजें। स्पेलिंग में मदद भी मिलेगी।",recentSearches:"हाल की खोज",clearSearchHistory:"हटाएँ",popularSearches:"लोकप्रिय खोज",searchSuggestions:"सुझाव",didYouMean:"क्या आपका मतलब था",searchFor:"खोजें",searchNoSuggestions:"अभी कोई त्वरित सुझाव नहीं मिला। पूरी लाइब्रेरी में खोजें।",searchHint:"गाना, कलाकार, एल्बम या मूड खोजें",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।",liveLyrics:"लाइव लिरिक्स",lyricsSyncHint:"गाने के साथ सिंक",lyricsEyebrow:"SONIC BOOM · लाइव लिरिक्स",lyricsDone:"बंद करें",lyricsTryAgain:"फिर कोशिश करें",interaction:"इंटरैक्शन",hapticsOn:"हैप्टिक फ़ीडबैक: चालू",hapticsOff:"हैप्टिक फ़ीडबैक: बंद",hapticsUnavailable:"इस डिवाइस पर हैप्टिक्स उपलब्ध नहीं",hapticsNote:"सपोर्टेड मोबाइल ब्राउज़र पर वैकल्पिक वाइब्रेशन फ़ीडबैक।",keyboardShortcuts:"शॉर्टकट: Space/K चलाएँ-रोकें · N/P अगला-पिछला · ←/→ आगे-पीछे · Shift+←/→ ट्रैक बदलें · M म्यूट · +/- आवाज़ · Esc बंद करें"}
@@ -5261,7 +5312,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     $("#globalSearch").placeholder=strings.en.searchPlaceholder;
     updateHapticsToggle();
   }
-  function hapticsSupported(){return typeof navigator!=="undefined"&&typeof navigator.vibrate==="function"}
+  function hapticsSupported(){return !!nativeTouchFeedbackPlugin()||(typeof navigator!=="undefined"&&typeof navigator.vibrate==="function")}
   function updateHapticsToggle(){
     const button=$("#hapticsToggle");if(!button)return;
     const copy=strings[state.language]||strings.en;
@@ -5272,10 +5323,21 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     button.setAttribute("aria-pressed",String(supported&&hapticsEnabled));
     button.title=copy.hapticsNote;
   }
+  let lastHapticAt=0;
   function triggerHaptic(kind){
     if(!hapticsEnabled||!hapticsSupported())return;
-    const pattern=kind==="track"?[9,22,9]:kind==="confirm"?18:8;
-    try{navigator.vibrate(pattern)}catch(error){}
+    const now=Date.now();
+    if(now-lastHapticAt<180)return;
+    lastHapticAt=now;
+    const nativeFeedback=nativeTouchFeedbackPlugin();
+    if(nativeFeedback&&typeof nativeFeedback.impact==="function"){
+      try{
+        const pending=nativeFeedback.impact({style:kind==="confirm"?"confirm":"light"});
+        if(pending&&typeof pending.catch==="function")pending.catch(function(){});
+        return;
+      }catch(error){}
+    }
+    try{navigator.vibrate(kind==="track"?[8,18,8]:kind==="confirm"?12:7)}catch(error){}
   }
   let nowPlayingCloseTimer=0;
   function openNowPlaying(){
@@ -8208,6 +8270,32 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }catch(error){content.innerHTML='<div class="empty-state">This catalogue page could not be opened. '+esc(error.message)+'</div>'}
   }
   function playEntity(){const songs=state.entityTracks||[];if(!songs.length){toast("No tracks available for this collection.");return}playTrack(songs[0],songs)}
+  window.__sonicBoomHandleHardwareBack=function(){
+    const active=document.activeElement;
+    if(active&&active.matches&&active.matches("input,textarea,select,[contenteditable='true']")){
+      active.blur();
+      hideSearchSuggestions();
+      return true;
+    }
+    const lyrics=$("#lyricsModal");
+    if(lyrics&&lyrics.classList.contains("open")){closeLyrics();return true}
+    const equalizer=$("#equalizerModal");
+    if(equalizer&&equalizer.classList.contains("open")){equalizer.classList.remove("open");equalizer.setAttribute("aria-hidden","true");return true}
+    const settings=$("#settingsModal");
+    if(settings&&settings.classList.contains("open")){settings.classList.remove("open");settings.setAttribute("aria-hidden","true");return true}
+    const playlistModal=$("#playlistModal");
+    if(playlistModal&&playlistModal.classList.contains("open")){playlistModal.classList.remove("open");playlistModal.setAttribute("aria-hidden","true");return true}
+    const queue=$("#queueDrawer");
+    if(queue&&queue.classList.contains("open")){closeQueue();return true}
+    const edit=$("#profileEditPanel");
+    if(edit&&!edit.hidden){edit.hidden=true;return true}
+    const suggestions=$("#searchSuggestions");
+    if(suggestions&&!suggestions.hidden){hideSearchSuggestions();return true}
+    const player=$("#nowPlaying");
+    if(player&&player.classList.contains("open")){closeNowPlaying();return true}
+    if(state.page!=="home"){nav("home");return true}
+    return false;
+  };
   document.addEventListener("click",function(event){
     const pageButton=event.target.closest("[data-page]");
     if(pageButton){nav(pageButton.dataset.page);return}
@@ -8239,6 +8327,24 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(event.target===$("#settingsModal")){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     if(event.target===$("#equalizerModal")){$("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");}
   });
+  document.addEventListener("pointerdown",function(event){
+    if(event.pointerType==="mouse")return;
+    const target=event.target&&event.target.closest?event.target.closest("button:not(:disabled),a,[role='button'],[data-page],[data-action],[data-query],.song-row[data-track-row],.dock-track"):null;
+    if(!target||target.hasAttribute("data-haptic-ignore"))return;
+    triggerHaptic("light");
+  },{passive:true});
+  function syncSoftKeyboardLayout(){
+    const viewport=window.visualViewport;
+    const keyboardOpen=!!(viewport&&window.innerHeight-viewport.height>Math.max(140,window.innerHeight*.18));
+    document.body.classList.toggle("keyboard-open",keyboardOpen);
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",syncSoftKeyboardLayout,{passive:true});
+    window.visualViewport.addEventListener("scroll",syncSoftKeyboardLayout,{passive:true});
+  }
+  window.addEventListener("resize",syncSoftKeyboardLayout,{passive:true});
+  document.addEventListener("focusin",function(){setTimeout(syncSoftKeyboardLayout,80)});
+  document.addEventListener("focusout",function(){setTimeout(syncSoftKeyboardLayout,120)});
   $("#globalSearch").addEventListener("focus",function(){
     if(this.value.trim())loadSearchSuggestions(this.value.trim());else showRecentSearchSuggestions();
   });
