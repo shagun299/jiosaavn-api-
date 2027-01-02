@@ -4603,25 +4603,19 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       connectAtmosReflections(audioContext,spatialBus,spatialMix);
       merger.connect(stereoSum);spatialMix.connect(stereoSum);
       const master=audioContext.createGain();
-      const compressor=audioContext.createDynamicsCompressor();
-      // Gentle loudness compensation helps quieter catalogue streams stay audible
-      // without aggressively flattening the dynamics of already-loud tracks.
-      compressor.threshold.value=-18;
-      compressor.knee.value=18;
-      compressor.ratio.value=3;
-      compressor.attack.value=.006;
-      compressor.release.value=.24;
-      const makeupGain=audioContext.createGain();
-      makeupGain.gain.value=1.22;
+      // Keep the music path transparent: avoid broadband compression and makeup gain,
+      // which can flatten transients and make already-mastered tracks sound less clear.
+      // A fast, low-ceiling limiter is retained only as a final clipping guard.
       const limiter=audioContext.createDynamicsCompressor();
-      limiter.threshold.value=-1.5;
+      limiter.threshold.value=-1;
       limiter.knee.value=0;
       limiter.ratio.value=20;
-      limiter.attack.value=.003;
-      limiter.release.value=.12;
+      limiter.attack.value=.002;
+      limiter.release.value=.1;
       stereoSum.connect(master);
-      master.gain.value=1;master.connect(compressor);
-      compressor.connect(makeupGain);makeupGain.connect(limiter);limiter.connect(audioContext.destination);
+      master.gain.value=1;
+      master.connect(limiter);
+      limiter.connect(audioContext.destination);
       audioGraph={safeBypass:safeBypass,deckGains:deckGains,directLeft:directLeft,directRight:directRight,spatialMix:spatialMix};
       applyAudioSettings();
       resumeAudioContext().then(function(running){
