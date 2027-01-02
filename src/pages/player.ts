@@ -4014,6 +4014,28 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       #nowPlaying .np-setting-value select{max-width:98px;font-size:9px}
     }
   </style>
+  <style id="sonic-boom-performance-polish">
+    /* Keep the visualizer motion on the compositor instead of recalculating bar layout. */
+    .visualizer i{height:38px;transform:scaleY(.18);transform-origin:center;will-change:transform}
+    @keyframes wave{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+    @media(max-width:760px){
+      /* Lighter blur layers help mid-range Android phones keep scrolling and playback UI fluid. */
+      .topbar,.player-dock{
+        -webkit-backdrop-filter:blur(12px)!important;
+        backdrop-filter:blur(12px)!important;
+      }
+      #nowPlaying .np-ambient-orb{
+        filter:blur(34px) saturate(1.1)!important;
+        mix-blend-mode:normal!important;
+        opacity:.28!important;
+      }
+      #nowPlaying .np-ambient-orb-c{display:none!important}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .visualizer i{animation:none!important;transform:scaleY(.45)!important}
+      #nowPlaying .np-ambient-orb{animation:none!important}
+    }
+  </style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -6218,9 +6240,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       const initials=artist.name.split(/\s+/).filter(Boolean).slice(0,2).map(function(part){return part.charAt(0)}).join("").toUpperCase();
       return '<button class="entity-card" data-query="'+esc(artist.name)+'"><div class="artist-profile-art" style="--artist-index:'+index+'"><span class="artist-profile-initial">'+esc(initials||"♪")+'</span><img class="artist-profile-image" data-artist-artwork-index="'+index+'" data-fallback-src="'+esc(fallback)+'" '+(image?'src="'+esc(image)+'"':'')+' alt="'+esc(artist.name)+' portrait" loading="lazy"></div><strong>'+esc(artist.name)+'</strong><span>Recently played artist</span></button>';
     }).join(""):'<div class="empty-state">Artists you listen to will appear here.</div>';
-    const nowTrack=state.current||recent[0]||null;
-    const nowLabel=state.current?(audio&&!audio.paused?"NOW PLAYING":"IN YOUR PLAYER"):"LAST PLAYED";
-    const now=nowTrack?'<div class="profile-now-card '+(state.current&&!audio.paused?"is-live":"") +'"><div class="profile-now-backdrop" style="--profile-now-art:url(\''+esc(nowTrack.image||"")+'\')"></div><img class="profile-now-cover" src="'+esc(nowTrack.image||"")+'" alt="'+esc(nowTrack.title||"Album artwork")+'" loading="lazy"><div class="profile-now-copy"><span class="profile-now-kicker">'+nowLabel+'</span><strong>'+esc(nowTrack.title)+'</strong><span>'+esc(nowTrack.artist||"Unknown artist")+'</span></div><div class="profile-now-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>'+(state.current?'<button class="profile-now-open" type="button" data-action="open-player" aria-label="Open full player"><i data-lucide="arrow-up-right"></i></button>':"")+'</div>':'<div class="empty-state">Start playing a song and it will show up here.</div>';
     content.innerHTML=
       '<div class="profile-page">'+
         '<div class="profile-banner">'+(profileFeature&&profileFeature.image?'<img class="profile-banner-image" src="'+esc(profileFeature.image)+'" alt="" loading="lazy">':'')+'<div class="profile-banner-shade"></div><div class="profile-banner-orbit" aria-hidden="true"></div><div class="profile-banner-copy"><span>YOUR SOUND, YOUR STORY</span><strong>'+esc(profileFeature?profileFeature.title:"A world of your own")+'</strong><small>'+esc(profileFeature?profileFeature.artist:"Every track leaves a little colour.")+'</small></div><div class="profile-banner-label">SONIC BOOM <span>·</span> MUSIC PROFILE</div></div>'+
@@ -6236,7 +6255,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           '<div class="profile-field full"><label for="profileBio">Bio</label><textarea id="profileBio" maxlength="160" placeholder="Tell people a little about your music taste">'+esc(profile.bio||"")+'</textarea></div>'+
           '<div class="profile-edit-actions"><button class="plain-btn" data-action="cancel-profile-edit">Cancel</button><button class="primary-btn" data-action="save-profile">Save Changes</button></div>'+
         '</div>'+
-        '<section class="profile-section"><h2>Listening Now</h2><p class="section-note">What is playing in your Sonic Boom player.</p>'+now+'</section>'+
         '<section class="profile-section"><h2>Your Playlists</h2><p class="section-note">Collections you have created on this device.</p><div class="search-results-grid">'+playlistCards+'</div></section>'+
         '<section class="profile-section"><h2>Recently Played Artists</h2><div class="search-results-grid">'+artistCards+'</div></section>'+
         '<section class="profile-section"><div class="section-head"><div><h2>Recently Played</h2><p>Your latest listens.</p></div><button class="text-button" data-page="recent">See All</button></div>'+
