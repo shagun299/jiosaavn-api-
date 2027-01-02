@@ -6609,6 +6609,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   const DISCOVER_CACHE_KEY="sonora-discover-cache-v2-75";
   const DISCOVER_TRACK_TARGET=75;
   const DISCOVER_PAGE_SIZE=25;
+  const DISCOVER_MAX_SOURCE_PLAYLISTS=4;
   const DISCOVER_CACHE_TTL=15*60*1000;
   const DISCOVER_CACHE_MAX_AGE=7*24*60*60*1000;
   let discoverLoadPromise=null;
@@ -6817,7 +6818,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     let sourcePlaylistId="",sourcePlaylistName="";
     async function addSource(playlistId,displayName){
       const key=String(playlistId||"");
-      if(!key||tried.has(key)||tracks.length>=DISCOVER_TRACK_TARGET)return;
+      if(!key||tried.has(key)||tried.size>=DISCOVER_MAX_SOURCE_PLAYLISTS||tracks.length>=DISCOVER_TRACK_TARGET)return;
       tried.add(key);
       try{
         const data=await appendDiscoverSourcePlaylist(key,tracks,seen);
