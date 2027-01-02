@@ -4062,6 +4062,110 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
     .profile-page>.profile-header{margin:0!important}
   </style>
+<style id="sonic-boom-pure-typography-home">
+/* Pure Typography home: spacious editorial type, one quiet sound signature. */
+.home-dashboard{width:100%;max-width:1180px;margin:0 auto}
+.hero.hero-home.hero-typography{
+  position:relative;display:flex!important;flex-direction:column;align-items:stretch;justify-content:center;
+  grid-template-columns:1fr!important;gap:0!important;width:100%;min-height:clamp(370px,46vh,470px);
+  margin:0;padding:clamp(32px,5.2vw,70px) clamp(4px,2vw,24px) 42px;
+  overflow:visible;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;color:var(--text)!important;isolation:auto;
+}
+.hero.hero-home.hero-typography:before,.hero.hero-home.hero-typography:after{content:none!important;display:none!important}
+.type-hero-kicker{
+  display:flex;align-items:center;gap:9px;margin:0 0 clamp(35px,5vh,54px);
+  color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.19em;line-height:1.4;text-transform:uppercase;
+}
+.type-hero-kicker span{color:var(--accent);opacity:.8}
+.hero.hero-home.hero-typography .hero-copy{
+  position:relative;z-index:1;width:100%;max-width:100%;padding:0;margin:0;
+}
+.hero.hero-home.hero-typography .type-hero-title{
+  display:block;margin:0 0 18px!important;padding:0;color:var(--text)!important;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+  font-size:clamp(4rem,9.4vw,8.25rem)!important;font-weight:790!important;
+  line-height:.91!important;letter-spacing:-.088em!important;
+}
+.hero.hero-home.hero-typography .type-hero-title span,
+.hero.hero-home.hero-typography .type-hero-title em{display:block;font-style:normal}
+.hero.hero-home.hero-typography .type-hero-title span{color:var(--text)!important}
+.hero.hero-home.hero-typography .type-hero-title em{margin-top:.055em;color:#7459C8!important}
+[data-theme="dark"] .hero.hero-home.hero-typography .type-hero-title em{color:#B9A5FF!important}
+.hero.hero-home.hero-typography .hero-copy>p{
+  margin:0!important;color:var(--muted)!important;font-size:clamp(14px,1.35vw,17px)!important;
+  font-weight:450;line-height:1.55;letter-spacing:-.015em;
+}
+.type-waveform{display:flex;align-items:center;width:152px;height:28px;margin:22px 0 2px;overflow:visible}
+.type-waveform svg{display:block;width:152px;height:28px;overflow:visible}
+.type-wave-bar{fill:#8B72DA;transform-box:fill-box;transform-origin:center;animation:typeWavePulse 1.18s ease-in-out infinite}
+[data-theme="dark"] .type-wave-bar{fill:#B9A5FF}
+.type-wave-bar:nth-child(3n){animation-delay:-.36s}
+.type-wave-bar:nth-child(3n+1){animation-delay:-.72s}
+.type-wave-bar:nth-child(4n){animation-delay:-.18s}
+@keyframes typeWavePulse{0%,100%{transform:scaleY(.42);opacity:.48}50%{transform:scaleY(1);opacity:1}}
+.hero.hero-home.hero-typography .type-hero-actions{
+  display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin:24px 0 0!important;
+}
+.hero.hero-home.hero-typography .type-play-button{
+  min-height:46px;padding:0 21px!important;border:0!important;border-radius:999px!important;
+  background:#7459C8!important;color:#fff!important;box-shadow:none!important;
+  font-size:13px!important;font-weight:700!important;letter-spacing:-.01em;
+}
+.hero.hero-home.hero-typography .type-play-button svg{width:15px;height:15px;fill:currentColor}
+.hero.hero-home.hero-typography .type-play-button:hover{background:#6046B2!important;transform:translateY(-1px)}
+[data-theme="dark"] .hero.hero-home.hero-typography .type-play-button{background:#B9A5FF!important;color:#17131F!important}
+[data-theme="dark"] .hero.hero-home.hero-typography .type-play-button:hover{background:#C9B8FF!important}
+.hero.hero-home.hero-typography .type-explore-button{
+  display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:var(--text)!important;font-size:13px!important;font-weight:650!important;
+}
+.hero.hero-home.hero-typography .type-explore-button svg{width:15px;height:15px;transition:transform .18s ease}
+.hero.hero-home.hero-typography .type-explore-button:hover{background:transparent!important;color:var(--accent)!important}
+.hero.hero-home.hero-typography .type-explore-button:hover svg{transform:translate(2px,-2px)}
+.home-dashboard>.section{margin-top:42px}
+.home-dashboard>.made-for-section{margin-top:35px}
+.home-dashboard .section-head{align-items:end;margin-bottom:16px}
+.home-dashboard .section-head h2{font-size:clamp(18px,1.8vw,22px);font-weight:760;letter-spacing:-.045em;color:var(--text)}
+.home-dashboard .section-head p{font-size:12px;line-height:1.5;color:var(--muted)}
+.home-dashboard .text-button{font-size:11px;font-weight:700;color:var(--accent-text)}
+.home-dashboard .made-grid{gap:14px}
+.home-dashboard .made-card{border-radius:15px;box-shadow:none}
+.home-dashboard .song-row{border-radius:12px}
+@media(max-width:900px){
+  .hero.hero-home.hero-typography{min-height:370px;padding:38px 3px 34px}
+  .type-hero-kicker{margin-bottom:42px;font-size:9px}
+  .hero.hero-home.hero-typography .type-hero-title{font-size:clamp(3.65rem,10.2vw,6rem)!important}
+  .home-dashboard>.section{margin-top:35px}
+}
+@media(max-width:540px){
+  .hero.hero-home.hero-typography{min-height:365px;padding:31px 2px 30px}
+  .type-hero-kicker{margin-bottom:39px;font-size:8px;letter-spacing:.16em}
+  .hero.hero-home.hero-typography .type-hero-title{
+    margin-bottom:16px!important;font-size:clamp(2.7rem,12.2vw,4rem)!important;
+    letter-spacing:-.082em!important;line-height:.94!important;
+  }
+  .hero.hero-home.hero-typography .hero-copy>p{font-size:14px!important}
+  .type-waveform{margin-top:19px}
+  .hero.hero-home.hero-typography .type-hero-actions{gap:19px;margin-top:20px!important}
+  .hero.hero-home.hero-typography .type-play-button{min-height:44px;padding:0 18px!important;font-size:12px!important}
+  .hero.hero-home.hero-typography .type-explore-button{font-size:12px!important}
+  .home-dashboard>.made-for-section{margin-top:29px}
+  .home-dashboard>.section{margin-top:32px}
+  .home-dashboard .section-head h2{font-size:18px}
+  .home-dashboard .section-head p{font-size:11px}
+  .home-dashboard .made-grid{gap:10px}
+}
+@media(max-width:360px){
+  .hero.hero-home.hero-typography .type-hero-title{font-size:clamp(2.55rem,11.8vw,2.85rem)!important}
+  .hero.hero-home.hero-typography .type-hero-actions{gap:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .type-wave-bar{animation:none!important;transform:scaleY(.65);opacity:.82}
+  .type-explore-button svg{transition:none!important}
+}
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -5588,26 +5692,42 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const content=$("#content");
     content.innerHTML=
       '<div class="home-dashboard">'+
-        '<section class="hero hero-home">'+
-          '<div class="hero-copy">'+
-            '<div class="eyebrow">SONIC BOOM · DISCOVER YOUR SOUND</div>'+
-            '<h1>Good Music.<br><em>Better Vibes.</em></h1>'+
+        '<section class="hero hero-home hero-typography">'+
+          '<div class="type-hero-kicker">SONIC BOOM <span aria-hidden="true">/</span> DISCOVER YOUR SOUND</div>'+
+          '<div class="hero-copy type-hero-copy">'+
+            '<h1 class="type-hero-title"><span>Good Music.</span><em>Better Vibes.</em></h1>'+
             '<p>Discover. Play. Repeat.</p>'+
-            '<div class="hero-actions"><button class="primary-btn" id="playFeatured" data-action="play-featured"><i data-lucide="play"></i> Play Now</button><button class="secondary-btn" data-page="discover"><i data-lucide="compass"></i> Explore</button></div>'+
-          '</div>'+
-          '<div class="hero-art-stack" aria-hidden="true">'+
-            '<svg class="hero-headphones" viewBox="0 0 440 320" role="img" aria-label="Monochrome headphones">'+
-              '<defs><linearGradient id="sbHeadphoneMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset=".24" stop-color="#777"/><stop offset=".52" stop-color="#171717"/><stop offset=".78" stop-color="#999"/><stop offset="1" stop-color="#292929"/></linearGradient><linearGradient id="sbHeadphonePad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#444"/><stop offset=".45" stop-color="#090909"/><stop offset="1" stop-color="#666"/></linearGradient><filter id="sbHeadphoneShadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="12"/></filter></defs>'+
-              '<ellipse cx="220" cy="278" rx="145" ry="18" fill="#000" opacity=".2" filter="url(#sbHeadphoneShadow)"/>'+
-              '<path d="M98 177V135C98 55 148 18 220 18s122 37 122 117v42" fill="none" stroke="url(#sbHeadphoneMetal)" stroke-width="34" stroke-linecap="round"/>'+
-              '<path d="M111 157V135c0-66 43-100 109-100s109 34 109 100v22" fill="none" stroke="#f4f4f4" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>'+
-              '<rect x="58" y="139" width="91" height="142" rx="38" fill="url(#sbHeadphoneMetal)"/>'+
-              '<rect x="291" y="139" width="91" height="142" rx="38" fill="url(#sbHeadphoneMetal)"/>'+
-              '<rect x="73" y="153" width="61" height="114" rx="28" fill="url(#sbHeadphonePad)"/>'+
-              '<rect x="306" y="153" width="61" height="114" rx="28" fill="url(#sbHeadphonePad)"/>'+
-              '<path d="M87 170v74M353 170v74" stroke="#ddd" stroke-opacity=".24" stroke-width="4" stroke-linecap="round"/>'+
-              '<path d="M98 151q-9 14-9 35M342 151q9 14 9 35" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/>'+
-            '</svg>'+
+            '<div class="type-waveform" aria-hidden="true">'+
+              '<svg viewBox="0 0 152 28" focusable="false">'+
+                '<rect class="type-wave-bar" x="8" y="11.5" width="4" height="5" rx="2"/>'+
+                '<rect class="type-wave-bar" x="14" y="10" width="4" height="8" rx="2"/>'+
+                '<rect class="type-wave-bar" x="20" y="7.5" width="4" height="13" rx="2"/>'+
+                '<rect class="type-wave-bar" x="26" y="10.5" width="4" height="7" rx="2"/>'+
+                '<rect class="type-wave-bar" x="32" y="5.5" width="4" height="17" rx="2"/>'+
+                '<rect class="type-wave-bar" x="38" y="8.5" width="4" height="11" rx="2"/>'+
+                '<rect class="type-wave-bar" x="44" y="3" width="4" height="22" rx="2"/>'+
+                '<rect class="type-wave-bar" x="50" y="6.5" width="4" height="15" rx="2"/>'+
+                '<rect class="type-wave-bar" x="56" y="10" width="4" height="8" rx="2"/>'+
+                '<rect class="type-wave-bar" x="62" y="7.5" width="4" height="13" rx="2"/>'+
+                '<rect class="type-wave-bar" x="68" y="2.5" width="4" height="23" rx="2"/>'+
+                '<rect class="type-wave-bar" x="74" y="6.5" width="4" height="15" rx="2"/>'+
+                '<rect class="type-wave-bar" x="80" y="9.5" width="4" height="9" rx="2"/>'+
+                '<rect class="type-wave-bar" x="86" y="4" width="4" height="20" rx="2"/>'+
+                '<rect class="type-wave-bar" x="92" y="7.5" width="4" height="13" rx="2"/>'+
+                '<rect class="type-wave-bar" x="98" y="10.5" width="4" height="7" rx="2"/>'+
+                '<rect class="type-wave-bar" x="104" y="5.5" width="4" height="17" rx="2"/>'+
+                '<rect class="type-wave-bar" x="110" y="8.5" width="4" height="11" rx="2"/>'+
+                '<rect class="type-wave-bar" x="116" y="2.5" width="4" height="23" rx="2"/>'+
+                '<rect class="type-wave-bar" x="122" y="6.5" width="4" height="15" rx="2"/>'+
+                '<rect class="type-wave-bar" x="128" y="10" width="4" height="8" rx="2"/>'+
+                '<rect class="type-wave-bar" x="134" y="7.5" width="4" height="13" rx="2"/>'+
+                '<rect class="type-wave-bar" x="140" y="11.5" width="4" height="5" rx="2"/>'+
+              '</svg>'+
+            '</div>'+
+            '<div class="hero-actions type-hero-actions">'+
+              '<button class="primary-btn type-play-button" id="playFeatured" data-action="play-featured"><i data-lucide="play"></i> Play Now</button>'+
+              '<button class="secondary-btn type-explore-button" data-page="discover">Explore Music <i data-lucide="arrow-up-right"></i></button>'+
+            '</div>'+
           '</div>'+
         '</section>'+
         '<section class="section made-for-section">'+
