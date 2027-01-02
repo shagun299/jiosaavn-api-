@@ -6795,7 +6795,7 @@ const source=$("#lyricsSource");
   }
   function streamUrl(stream){return stream&&stream.url?stream.url:""}
   function cleanTrackTitle(title){
-    const cleaned=String(title||"").replace(/\\s*\\(\\s*From\\s+["“][^)"”]*["”]\\s*\\)/gi,"").replace(/\\s{2,}/g," ").trim();
+    const cleaned=String(title||"").replace(/\s*\(\s*From\s+["“][^)"”]*["”]\s*\)/gi,"").replace(/\s{2,}/g," ").trim();
     return cleaned||"Unknown track";
   }
   async function playTrack(track,collection){
