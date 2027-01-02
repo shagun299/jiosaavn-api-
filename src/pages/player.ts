@@ -3927,6 +3927,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
   </style>
 
+  <style id="sonic-boom-premium-interactions">
+    #playerDock .dock-track,#nowPlaying .np-art,#nowPlaying .np-top{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+    #nowPlaying .np-art{-webkit-user-drag:none}
+    #nowPlaying .lyric-line[aria-current="true"]{outline:0}
+    @media(prefers-reduced-motion:reduce){#nowPlaying .lyric-line{transition:none!important}}
+  </style>
+
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -4117,6 +4124,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         </div>
       </div>
       <div class="settings-section">
+        <div class="settings-label" data-i18n="interaction">Interaction</div>
+        <div class="settings-options">
+          <button class="filter-chip" id="hapticsToggle" data-action="toggle-haptics" aria-pressed="false">Haptic feedback: Off</button>
+        </div>
+        <p class="settings-note" data-i18n="hapticsNote">Optional vibration feedback on supported mobile browsers.</p>
+      </div>
+      <div class="settings-section">
         <div class="settings-label">Listening data</div>
         <div class="settings-options">
           <button class="filter-chip" data-action="clear-history">Clear recent history</button>
@@ -4190,9 +4204,10 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   let lyricsRetryAfterAt=0,lyricsLastRequestAt=0,lyricsRequestQueue=Promise.resolve();
   let lyricsScrollFrame=0,lyricsScrollTarget=null,lyricsScrollLastFrame=0,lyricsScrollVelocity=0;
 
+  let hapticsEnabled=read("sonora-haptics",false)===true;
   const strings={
-    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",searchTitle:"Find your next favourite",searchSubtitle:"Search songs, artists, albums and playlists. We will help you get the spelling right.",recentSearches:"Recent searches",clearSearchHistory:"Clear",popularSearches:"Popular searches",searchSuggestions:"Suggestions",didYouMean:"Did you mean",searchFor:"Search for",searchNoSuggestions:"No quick matches yet. Search the full catalogue.",searchHint:"Try a song, artist, album or mood",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again"},
-    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",searchTitle:"अपना अगला पसंदीदा गाना खोजें",searchSubtitle:"गाने, कलाकार, एल्बम और प्लेलिस्ट खोजें। स्पेलिंग में मदद भी मिलेगी।",recentSearches:"हाल की खोज",clearSearchHistory:"हटाएँ",popularSearches:"लोकप्रिय खोज",searchSuggestions:"सुझाव",didYouMean:"क्या आपका मतलब था",searchFor:"खोजें",searchNoSuggestions:"अभी कोई त्वरित सुझाव नहीं मिला। पूरी लाइब्रेरी में खोजें।",searchHint:"गाना, कलाकार, एल्बम या मूड खोजें",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।",liveLyrics:"लाइव लिरिक्स",lyricsSyncHint:"गाने के साथ सिंक",lyricsEyebrow:"SONIC BOOM · लाइव लिरिक्स",lyricsDone:"बंद करें",lyricsTryAgain:"फिर कोशिश करें"}
+    en:{menu:"Sonic Boom",home:"Listen Now",search:"Search",discover:"New",yourLibrary:"Library",library:"Library",likedSongs:"Songs",recentlyPlayed:"Recently Played",createPlaylist:"New Playlist",yourCollection:"YOUR LIBRARY",yourPlaylists:"PLAYLISTS",profile:"My Profile",searchPlaceholder:"Search songs, artists, albums, playlists...",searchTitle:"Find your next favourite",searchSubtitle:"Search songs, artists, albums and playlists. We will help you get the spelling right.",recentSearches:"Recent searches",clearSearchHistory:"Clear",popularSearches:"Popular searches",searchSuggestions:"Suggestions",didYouMean:"Did you mean",searchFor:"Search for",searchNoSuggestions:"No quick matches yet. Search the full catalogue.",searchHint:"Try a song, artist, album or mood",trackTimeline:"TRACK TIMELINE",seekHint:"DRAG TO SEEK",freshFinds:"Fresh finds",madeFor:"Made for your moments",yourTaste:"Your music, your way",audioTitle:"Equalizer & Spatial Audio",audioSubtitle:"Fine-tune your sound with genre-ready profiles.",eqPresets:"Equalizer presets",presetFlat:"Flat",presetBassBoost:"Bass Boost",presetVocal:"Vocal",presetTrebleBoost:"Treble Boost",presetPop:"Pop",presetRock:"Rock",presetJazz:"Jazz",presetClassical:"Classical",presetDance:"Dance",presetHipHop:"Hip-Hop",presetAcoustic:"Acoustic",presetPodcast:"Podcast",presetRAndB:"R&B",presetElectronic:"Electronic",presetCustom:"Custom",immersiveModes:"Spatial audio",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"HRTF binaural spatial processing for a wider headphone soundstage.",audioModeNote:"Spatial audio uses HRTF binaural simulation, not Dolby-certified Atmos decoding. Headphones give the clearest effect.",liveLyrics:"Live Lyrics",lyricsSyncHint:"SYNCED TO YOUR SONG",lyricsEyebrow:"SONIC BOOM · LIVE LYRICS",lyricsDone:"Done",lyricsTryAgain:"Try again",interaction:"Interaction",hapticsOn:"Haptic feedback: On",hapticsOff:"Haptic feedback: Off",hapticsUnavailable:"Haptics unavailable on this device",hapticsNote:"Optional vibration feedback on supported mobile browsers."},
+    hi:{menu:"Sonic Boom",home:"अभी सुनें",search:"खोजें",discover:"नया",yourLibrary:"लाइब्रेरी",library:"लाइब्रेरी",likedSongs:"गाने",recentlyPlayed:"हाल ही में सुने",createPlaylist:"नई प्लेलिस्ट",yourCollection:"आपकी लाइब्रेरी",yourPlaylists:"प्लेलिस्ट",profile:"मेरी प्रोफ़ाइल",searchPlaceholder:"गाने, कलाकार, एल्बम, प्लेलिस्ट खोजें...",searchTitle:"अपना अगला पसंदीदा गाना खोजें",searchSubtitle:"गाने, कलाकार, एल्बम और प्लेलिस्ट खोजें। स्पेलिंग में मदद भी मिलेगी।",recentSearches:"हाल की खोज",clearSearchHistory:"हटाएँ",popularSearches:"लोकप्रिय खोज",searchSuggestions:"सुझाव",didYouMean:"क्या आपका मतलब था",searchFor:"खोजें",searchNoSuggestions:"अभी कोई त्वरित सुझाव नहीं मिला। पूरी लाइब्रेरी में खोजें।",searchHint:"गाना, कलाकार, एल्बम या मूड खोजें",trackTimeline:"गाने की टाइमलाइन",seekHint:"आगे बढ़ाने के लिए खींचें",freshFinds:"नए गाने",madeFor:"आपके मूड के लिए",yourTaste:"आपका संगीत, आपका अंदाज़",audioTitle:"इक्वलाइज़र और स्पेशियल ऑडियो",audioSubtitle:"अलग-अलग म्यूज़िक स्टाइल के लिए तैयार साउंड प्रोफ़ाइल चुनें।",eqPresets:"इक्वलाइज़र प्रीसेट",presetFlat:"फ्लैट",presetBassBoost:"बास बूस्ट",presetVocal:"वोकल",presetTrebleBoost:"ट्रेबल बूस्ट",presetPop:"पॉप",presetRock:"रॉक",presetJazz:"जैज़",presetClassical:"क्लासिकल",presetDance:"डांस",presetHipHop:"हिप-हॉप",presetAcoustic:"एकॉस्टिक",presetPodcast:"पॉडकास्ट",presetRAndB:"आर एंड बी",presetElectronic:"इलेक्ट्रॉनिक",presetCustom:"कस्टम",immersiveModes:"स्पेशियल ऑडियो",dolbyAtmos:"Dolby Atmos",dolbyAtmosDesc:"हेडफ़ोन पर ज्यादा चौड़ा साउंडस्टेज देने के लिए HRTF बाइनॉरल स्पेशियल प्रोसेसिंग।",audioModeNote:"स्पेशियल ऑडियो HRTF बाइनॉरल सिमुलेशन का उपयोग करता है, Dolby-प्रमाणित Atmos डिकोडिंग नहीं। इसका सबसे अच्छा असर हेडफ़ोन पर मिलता है।",liveLyrics:"लाइव लिरिक्स",lyricsSyncHint:"गाने के साथ सिंक",lyricsEyebrow:"SONIC BOOM · लाइव लिरिक्स",lyricsDone:"बंद करें",lyricsTryAgain:"फिर कोशिश करें",interaction:"इंटरैक्शन",hapticsOn:"हैप्टिक फ़ीडबैक: चालू",hapticsOff:"हैप्टिक फ़ीडबैक: बंद",hapticsUnavailable:"इस डिवाइस पर हैप्टिक्स उपलब्ध नहीं",hapticsNote:"सपोर्टेड मोबाइल ब्राउज़र पर वैकल्पिक वाइब्रेशन फ़ीडबैक।"}
   };
   if(!read("sonora-visual-refresh-v2",false)){save("sonora-theme","dark");save("sonora-visual-refresh-v2",true)}
   const state={
@@ -4717,6 +4732,35 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     $("#languageToggle").textContent=state.language.toUpperCase();
     $$("[data-i18n]").forEach(function(node){const key=node.getAttribute("data-i18n");if(strings[state.language][key])node.textContent=strings[state.language][key]});
     $("#globalSearch").placeholder=strings[state.language].searchPlaceholder;
+    updateHapticsToggle();
+  }
+  function hapticsSupported(){return typeof navigator!=="undefined"&&typeof navigator.vibrate==="function"}
+  function updateHapticsToggle(){
+    const button=$("#hapticsToggle");if(!button)return;
+    const copy=strings[state.language]||strings.en;
+    const supported=hapticsSupported();
+    button.disabled=!supported;
+    button.textContent=supported?(hapticsEnabled?copy.hapticsOn:copy.hapticsOff):copy.hapticsUnavailable;
+    button.classList.toggle("active",supported&&hapticsEnabled);
+    button.setAttribute("aria-pressed",String(supported&&hapticsEnabled));
+    button.title=copy.hapticsNote;
+  }
+  function triggerHaptic(kind){
+    if(!hapticsEnabled||!hapticsSupported())return;
+    const pattern=kind==="track"?[9,22,9]:kind==="confirm"?18:8;
+    try{navigator.vibrate(pattern)}catch(error){}
+  }
+  function openNowPlaying(){
+    const view=$("#nowPlaying");if(!view||!state.current)return false;
+    const wasOpen=view.classList.contains("open");
+    view.classList.add("open");view.setAttribute("aria-hidden","false");
+    if(!wasOpen)view.scrollTop=0;
+    return !wasOpen;
+  }
+  function closeNowPlaying(){
+    const view=$("#nowPlaying");if(!view||!view.classList.contains("open"))return false;
+    view.classList.remove("open");view.setAttribute("aria-hidden","true");
+    return true;
   }
   function nav(page){
     state.page=page;
@@ -6467,7 +6511,7 @@ const source=$("#lyricsSource");
       const previousEnd=Math.min(lyricsLines.length-1,lyricsActiveIndex+2);
       for(let index=previousStart;index<=previousEnd;index++){
         const previous=$('[data-lyrics-index="'+index+'"]',content);
-        if(previous)previous.classList.remove("active","near");
+        if(previous){previous.classList.remove("active","near");previous.removeAttribute("aria-current")}
       }
     }
     lyricsActiveIndex=active;
@@ -6477,8 +6521,8 @@ const source=$("#lyricsSource");
       for(let index=focusStart;index<=focusEnd;index++){
         const line=$('[data-lyrics-index="'+index+'"]',content);
         if(!line)continue;
-        if(index===active)line.classList.add("active");
-        else line.classList.add("near");
+        if(index===active){line.classList.add("active");line.setAttribute("aria-current","true")}
+        else{line.classList.add("near");line.removeAttribute("aria-current")}
       }
       const current=$('[data-lyrics-index="'+active+'"]',content);
       if(current)scheduleLyricsAutoScroll(current);
@@ -7001,15 +7045,21 @@ const source=$("#lyricsSource");
     }else if(action==="toggle-like")toggleLike(id);
     else if(action==="toggle-current-like"&&state.current)toggleLike(state.current.id);
     else if(action==="play-featured"&&state.featured)playTrack(state.featured,state.results.length?state.results:null);
-    else if(action==="open-player"&&state.current){$("#nowPlaying").classList.add("open");$("#nowPlaying").setAttribute("aria-hidden","false");}
-    else if(action==="open-lyrics")openLyrics();
+    else if(action==="open-player"&&state.current){if(openNowPlaying())triggerHaptic("light")}
+    else if(action==="open-lyrics"){openLyrics();triggerHaptic("light")}
     else if(action==="close-lyrics")closeLyrics();
     else if(action==="retry-lyrics"&&state.current)loadLyricsForTrack(state.current,true);
     else if(action==="seek-lyrics"){
       const seconds=Number(node&&node.dataset?node.dataset.seconds:NaN);
       if(Number.isFinite(seconds)&&audio.duration){audio.currentTime=Math.max(0,Math.min(audio.duration,seconds));syncLyricsToTime(audio.currentTime,true)}
     }
-    else if(action==="close-player"){$("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");}
+    else if(action==="close-player"){if(closeNowPlaying())triggerHaptic("light")}
+    else if(action==="toggle-haptics"){
+      if(!hapticsSupported()){updateHapticsToggle();toast(strings[state.language].hapticsUnavailable);return}
+      hapticsEnabled=!hapticsEnabled;save("sonora-haptics",hapticsEnabled);updateHapticsToggle();
+      if(hapticsEnabled)triggerHaptic("confirm");
+      toast(hapticsEnabled?strings[state.language].hapticsOn:strings[state.language].hapticsOff);
+    }
     else if(action==="toggle-play"){
       if(!state.current){toast("Choose a song first.");return}
       if(audio.paused){
@@ -7019,8 +7069,8 @@ const source=$("#lyricsSource");
           else toast(error&&error.name==="NotAllowedError"?"Tap Play again to allow audio playback.":"Playback could not start. Try another track.");
         });
       }else audio.pause();
-    }else if(action==="next")nextTrack(true);
-    else if(action==="previous")previousTrack();
+    }else if(action==="next"){triggerHaptic("track");nextTrack(true)}
+    else if(action==="previous"){triggerHaptic("track");previousTrack()}
     else if(action==="shuffle"){
       state.shuffle=!state.shuffle;updatePlaybackControlUI();toast(state.shuffle?"Shuffle on":"Shuffle off");
     }else if(action==="repeat"){
@@ -7212,7 +7262,12 @@ const source=$("#lyricsSource");
     if(!audioGraph)ensureAudioGraph();
     applyAudioSettings();saveAudioSettings();updateAudioEffectsUI();
   });
-  $("#volumeControl").addEventListener("input",function(event){audioDecks.forEach(function(player){player.volume=Number(event.target.value)})});
+  let lastShortcutVolume=Number($("#volumeControl").value)||.8;
+  $("#volumeControl").addEventListener("input",function(event){
+    const volume=Math.max(0,Math.min(1,Number(event.target.value)||0));
+    audioDecks.forEach(function(player){player.volume=volume});
+    if(volume>0)lastShortcutVolume=volume;
+  });
   function seek(input){if(audio.duration){audio.currentTime=(Number(input.value)/1000)*audio.duration;updateTimelineWaves()}}
   $("#dockSeek").addEventListener("input",function(event){seek(event.target)});
   $("#npSeek").addEventListener("input",function(event){seek(event.target)});
@@ -7283,21 +7338,112 @@ const source=$("#lyricsSource");
     player.addEventListener("error",function(){if(player===audio&&state.current)recoverFailedStream(player,"error")});
   });
   document.addEventListener("keydown",function(event){
-    if(event.target.matches("input,textarea,select")){if(event.key==="Escape")event.target.blur();return}
-    const focusedSongRow=event.target.closest&&event.target.closest(".song-row[data-track-row]");
-    if(focusedSongRow&&event.target===focusedSongRow&&(event.key==="Enter"||event.code==="Space")){
+    const target=event.target instanceof Element?event.target:null;
+    const key=String(event.key||"").toLowerCase();
+    const editing=!!(target&&(target.matches("input,textarea,select,[contenteditable='true']")||target.isContentEditable));
+    if(editing){if(event.key==="Escape")target.blur();return}
+    const focusedSongRow=target&&target.closest(".song-row[data-track-row]");
+    if(focusedSongRow&&target===focusedSongRow&&(event.key==="Enter"||event.code==="Space")){
       event.preventDefault();routeAction("play-track",{dataset:{id:focusedSongRow.dataset.trackRow}});return;
     }
-    if(event.code==="Space"){event.preventDefault();routeAction("toggle-play",{})}
-    if(event.key==="ArrowRight"&&state.current)audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10);
-    if(event.key==="ArrowLeft"&&state.current)audio.currentTime=Math.max(0,audio.currentTime-10);
-    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){event.preventDefault();$("#globalSearch").focus()}
+    if((event.ctrlKey||event.metaKey)&&key==="k"){
+      event.preventDefault();$("#globalSearch").focus();return;
+    }
     if(event.key==="Escape"){
-      closeLyrics();
-      $("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");closeQueue();
-      $("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");$("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");
+      closeLyrics();closeNowPlaying();closeQueue();
+      $("#playlistModal").classList.remove("open");$("#playlistModal").setAttribute("aria-hidden","true");
+      $("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");
+      $("#equalizerModal").classList.remove("open");$("#equalizerModal").setAttribute("aria-hidden","true");
+      return;
+    }
+    const focusedControl=!!(target&&target.closest("button,a,[role='button']"));
+    if(focusedControl)return;
+    if(event.code==="Space"||key==="k"){
+      event.preventDefault();routeAction("toggle-play",{});return;
+    }
+    if(key==="?" ){
+      toast("Space / K: play-pause · N / P: next-previous · ← / →: seek · Shift + ← / →: skip · M: mute · + / −: volume · Esc: close");
+      return;
+    }
+    if(!state.current)return;
+    if(event.shiftKey&&(key==="arrowleft"||key==="arrowright")){
+      event.preventDefault();
+      if(key==="arrowleft"){triggerHaptic("track");previousTrack()}
+      else{triggerHaptic("track");nextTrack(true)}
+      return;
+    }
+    if(key==="n"||key==="p"){
+      event.preventDefault();
+      if(key==="n"){triggerHaptic("track");nextTrack(true)}
+      else{triggerHaptic("track");previousTrack()}
+      return;
+    }
+    if(key==="arrowright"||key==="arrowleft"){
+      event.preventDefault();
+      if(!Number.isFinite(audio.duration)||audio.duration<=0)return;
+      audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+(key==="arrowright"?10:-10)));
+      return;
+    }
+    if(key==="m"){
+      event.preventDefault();
+      const slider=$("#volumeControl");
+      const current=Math.max(0,Math.min(1,Number(slider.value)||0));
+      slider.value=String(current>0?0:lastShortcutVolume||.8);
+      slider.dispatchEvent(new Event("input",{bubbles:true}));
+      toast(current>0?"Muted":"Unmuted");
+      return;
+    }
+    if(key==="+"||key==="="||key==="-"){
+      event.preventDefault();
+      const slider=$("#volumeControl");
+      const current=Math.max(0,Math.min(1,Number(slider.value)||0));
+      slider.value=String(Math.max(0,Math.min(1,current+(key==="-"?-.05:.05))));
+      slider.dispatchEvent(new Event("input",{bubbles:true}));
     }
   });
+
+  function bindTouchSwipe(element,callback){
+    if(!element||typeof callback!=="function")return;
+    let start=null;
+    element.addEventListener("touchstart",function(event){
+      if(event.touches.length!==1){start=null;return}
+      const point=event.touches[0];
+      start={x:point.clientX,y:point.clientY,at:Date.now(),target:event.target};
+    },{passive:true});
+    element.addEventListener("touchend",function(event){
+      if(!start||event.changedTouches.length!==1){start=null;return}
+      const point=event.changedTouches[0];
+      const gesture={dx:point.clientX-start.x,dy:point.clientY-start.y,duration:Date.now()-start.at,startTarget:start.target};
+      start=null;
+      if(gesture.duration>1000||Math.hypot(gesture.dx,gesture.dy)<28)return;
+      callback(gesture);
+    },{passive:true});
+    element.addEventListener("touchcancel",function(){start=null},{passive:true});
+  }
+  function setupPremiumGestures(){
+    const dock=$("#playerDock"),nowPlaying=$("#nowPlaying"),artwork=$("#npCover");
+    bindTouchSwipe(dock,function(gesture){
+      if(!state.current||nowPlaying.classList.contains("open"))return;
+      if(gesture.startTarget.closest&&gesture.startTarget.closest("button,input,select,textarea,.dock-controls,.dock-tools"))return;
+      if(gesture.dy<-48&&Math.abs(gesture.dx)<72){
+        if(openNowPlaying())triggerHaptic("light");
+      }
+    });
+    bindTouchSwipe(nowPlaying,function(gesture){
+      if(!nowPlaying.classList.contains("open")||nowPlaying.scrollTop>3)return;
+      if(gesture.startTarget.closest&&gesture.startTarget.closest("button,input,select,textarea,.np-control-row,.np-progress,.np-bottom-tools,.lyrics-modal"))return;
+      if(gesture.dy>62&&Math.abs(gesture.dx)<80){
+        if(closeNowPlaying())triggerHaptic("light");
+      }
+    });
+    bindTouchSwipe(artwork,function(gesture){
+      if(!state.current||Math.abs(gesture.dy)>68||Math.abs(gesture.dx)<52)return;
+      triggerHaptic("track");
+      if(gesture.dx<0)nextTrack(true);
+      else previousTrack();
+    });
+  }
+  setupPremiumGestures();
   buildTimelineWaves();
   updatePlaybackControlUI();
   setTheme(state.theme);setLanguage(state.language);refreshSidebar();refreshProfileTrigger();audioDecks.forEach(function(player){player.volume=.8});renderHome();icons();
