@@ -4296,10 +4296,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     arrow:'<path d="M7 17 17 7M7 7h10v10"/>'
   };
+  function iconMarkup(name){
+    return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||iconPaths.disc)+'</svg>';
+  }
   function icons(){
-    $$("[data-lucide]").forEach(function(node){
-      const name=node.getAttribute("data-lucide");
-      const svg='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||iconPaths.disc)+'</svg>';
+    $("[data-lucide]").forEach(function(node){
+      const svg=iconMarkup(node.getAttribute("data-lucide"));
       if(node.tagName.toLowerCase()==="i"){node.outerHTML=svg}
       else{node.innerHTML=svg}
     });
@@ -6188,11 +6190,11 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   function updateLikeButtons(){
     const current=state.current;
     const liked=!!(current&&isLiked(current.id));
+    const heart=iconMarkup("heart");
     const dock=$("#dockLike");
-    if(dock){dock.innerHTML=liked?'<span aria-hidden="true">♥</span>':'<i data-lucide="heart"></i>';dock.setAttribute("aria-pressed",String(liked));dock.setAttribute("aria-label",liked?"Remove from Liked Songs":"Add to Liked Songs")}
+    if(dock){dock.innerHTML=liked?'<span aria-hidden="true">♥</span>':heart;dock.setAttribute("aria-pressed",String(liked));dock.setAttribute("aria-label",liked?"Remove from Liked Songs":"Add to Liked Songs")}
     const now=$("#nowPlaying");
-    if(now){const btn=$('[data-action="toggle-current-like"]',now);if(btn){btn.innerHTML=liked?'<span aria-hidden="true">♥</span><span>Liked</span>':'<i data-lucide="heart"></i><span>Like</span>';btn.setAttribute("aria-pressed",String(liked))}}
-    icons();
+    if(now){const btn=$('[data-action="toggle-current-like"]',now);if(btn){btn.innerHTML=liked?'<span aria-hidden="true">♥</span><span>Liked</span>':heart+'<span>Like</span>';btn.setAttribute("aria-pressed",String(liked))}}
   }
   function toggleLike(id){
     const track=trackMap.get(String(id))||state.current;if(!track)return;
@@ -6612,7 +6614,9 @@ const source=$("#lyricsSource");
     $("#npArtist").textContent=track.artist||"Unknown artist";
     $("#npAlbum").textContent=track.album||"";
     document.title=track.title+" · Sonic Boom";
-    updateLikeButtons();updatePlayButtons();renderQueue();
+    updateLikeButtons();updatePlayButtons();
+    const queueDrawer=$("#queueDrawer");
+    if(queueDrawer&&queueDrawer.classList.contains("open"))renderQueue();
     const lyricsModal=$("#lyricsModal");
     if(lyricsModal&&lyricsModal.classList.contains("open")){
       loadLyricsForTrack(track,false);
@@ -6649,13 +6653,13 @@ const source=$("#lyricsSource");
   }
   function updatePlayButtons(){
     const playing=!audio.paused;
+    const playbackIcon=iconMarkup(playing?"pause":"play");
     updatePlaybackControlUI();
-    $$('[data-action="toggle-play"]').forEach(function(btn){
-      btn.innerHTML=playing?'<i data-lucide="pause"></i>':'<i data-lucide="play"></i>';
+    $('[data-action="toggle-play"]').forEach(function(btn){
+      btn.innerHTML=playbackIcon;
       btn.setAttribute("aria-label",playing?"Pause":"Play");btn.setAttribute("aria-pressed",String(playing));
     });
     updateTimelineWaves();
-    icons();
   }
   function streamUrl(stream){return stream&&stream.url?stream.url:""}
   async function playTrack(track,collection){
@@ -6672,7 +6676,6 @@ const source=$("#lyricsSource");
     // A non-critical artwork/UI error must never prevent the audio request from starting.
     try{updatePlayerUI()}catch(uiError){console.warn("Player UI update failed; continuing playback.",uiError)}
     try{
-      toast("Loading "+track.title+"…");
       let streams=(track.downloadUrl||[]).filter(function(item){return item&&item.url}).slice();
       streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
       let detail=null;
@@ -6715,7 +6718,7 @@ const source=$("#lyricsSource");
         const exactCover=imageOf(detail.image)||imageOf(detail.thumbnail)||imageOf(detail.more_info&&detail.more_info.image);
         if(exactCover)applyOriginalArtwork(track,exactCover);
       }
-      addHistory(track);updateMediaSession();toast("Now playing");
+      addHistory(track);updateMediaSession();
     }catch(error){
       if(request!==playRequestId)return;
       state.streamSwitching=false;updatePlayButtons();
