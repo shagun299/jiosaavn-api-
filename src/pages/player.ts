@@ -4543,6 +4543,10 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       background:#fff!important;
       box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent),0 0 11px color-mix(in srgb,var(--accent) 58%,transparent)!important;
     }
+    #playerDock .wave-seek::-webkit-slider-thumb{margin-top:9px!important}
+    @media(max-width:900px){
+      #nowPlaying .wave-seek::-webkit-slider-thumb{margin-top:15px!important}
+    }
     @keyframes sonic-liquid-flow{
       from{background-position:0% 50%}
       to{background-position:220% 50%}
