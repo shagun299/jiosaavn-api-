@@ -1951,12 +1951,46 @@ button:focus-visible{
 [data-theme="light"] .timeline-wave i.is-played{filter:drop-shadow(0 0 2px rgba(118,88,213,.18))}
 </style>
 <style id="sonic-boom-equalizer-presets">
-#equalizerModal .eq-presets{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:9px}
-#equalizerModal .eq-preset{transition:background .18s,border-color .18s,color .18s,transform .18s}
-#equalizerModal .eq-preset:hover:not(:disabled){transform:translateY(-1px)}
+#equalizerModal .audio-modal{width:min(820px,calc(100vw - 24px));max-height:min(90dvh,900px);overflow-y:auto;padding:clamp(16px,3vw,26px)}
+#equalizerModal .eq-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 16px;margin:20px 0 18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,var(--glass-bg),var(--fill-2))}
+#equalizerModal .eq-overline{font-size:.63rem;font-weight:850;letter-spacing:.14em;color:var(--soft);text-transform:uppercase}
+#equalizerModal .eq-profile-line{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:6px}
+#equalizerModal .eq-profile-line strong{font-size:1.1rem;font-weight:800;letter-spacing:-.03em}
+#equalizerModal .eq-headroom{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#equalizerModal .eq-power-button{display:flex;align-items:center;gap:8px;min-height:39px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--fill-2);color:var(--muted);font-size:.75rem;font-weight:750;white-space:nowrap}
+#equalizerModal .eq-power-button[aria-pressed="true"]{border-color:rgba(117,171,144,.4);background:rgba(80,160,120,.12);color:var(--text)}
+#equalizerModal .eq-power-dot{width:8px;height:8px;border-radius:50%;background:var(--soft)}
+#equalizerModal .eq-power-button[aria-pressed="true"] .eq-power-dot{background:#48b47c;box-shadow:0 0 0 4px rgba(72,180,124,.12)}
+#equalizerModal .eq-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 1px 10px}
+#equalizerModal .eq-section-heading strong{font-size:.8rem;font-weight:800}
+#equalizerModal .eq-section-heading span{font-size:.68rem;color:var(--soft)}
+#equalizerModal .eq-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 20px}
+#equalizerModal .eq-preset{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0;min-height:66px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--fill-2);color:var(--text);text-align:left;white-space:normal}
+#equalizerModal .eq-preset:hover:not(:disabled){border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--fill-2)}
+#equalizerModal .eq-preset[aria-pressed="true"]{border-color:color-mix(in srgb,var(--accent) 58%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--fill-2));color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent)}
+#equalizerModal .eq-preset:disabled{opacity:.45;cursor:not-allowed}
+#equalizerModal .eq-preset-name{font-size:.78rem;font-weight:800;color:var(--text)}
+#equalizerModal .eq-preset small{font-size:.66rem;color:var(--muted);line-height:1.35;font-weight:500}
+#equalizerModal .eq-bands{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;padding:12px 10px;margin:0;border:1px solid var(--line);border-radius:17px;background:var(--glass-bg)}
+#equalizerModal .eq-band{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;min-width:0;min-height:154px;padding:10px 3px;border:1px solid transparent;border-radius:12px;background:var(--fill-2)}
+#equalizerModal .eq-band strong{font-size:.65rem;color:var(--muted);font-weight:750;white-space:nowrap}
+#equalizerModal .eq-range{width:25px;height:88px;margin:0;accent-color:var(--accent);writing-mode:vertical-rl;direction:rtl;touch-action:pan-y;cursor:pointer}
+#equalizerModal .eq-range:disabled{opacity:.35;cursor:not-allowed}
+#equalizerModal .eq-band-value{display:block;min-width:38px;min-height:12px;text-align:center;font-size:.68rem;color:var(--accent-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+#equalizerModal .eq-bottom-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 1px 0}
+#equalizerModal .eq-safety-note{max-width:470px;margin:0;color:var(--soft);font-size:.69rem;line-height:1.5}
+#equalizerModal .eq-reset-button{flex:0 0 auto;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--fill-2);color:var(--text);font-size:.7rem;font-weight:750}
+#equalizerModal .audio-effects-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 @media(max-width:760px){
-  #equalizerModal .eq-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  #equalizerModal .eq-preset{padding:9px 10px;font-size:10px}
+  #equalizerModal .audio-modal{width:calc(100vw - 20px);max-height:90dvh;padding:17px}
+  #equalizerModal .eq-overview{padding:13px;margin:15px 0}
+  #equalizerModal .eq-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:15px}
+  #equalizerModal .eq-preset{min-height:60px;padding:9px 10px}
+  #equalizerModal .eq-bands{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:9px}
+  #equalizerModal .eq-band{min-height:140px;padding:9px 3px}
+  #equalizerModal .eq-range{height:78px}
+  #equalizerModal .eq-bottom-row{align-items:flex-start;flex-direction:column}
+  #equalizerModal .eq-reset-button{align-self:flex-end}
 }
 </style>
   <style id="sonic-boom-queue-stability">
