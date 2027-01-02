@@ -5769,7 +5769,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(!session||player!==audio||!state.current||String(state.current.id)!==session.id)return;
     const currentTime=Math.max(0,Number(player.currentTime)||0);
     const delta=currentTime-session.lastAudioTime;
-    if(!player.paused&&delta>0&&delta<=4)session.listenedSeconds+=delta;
+    if(!player.paused&&delta>0&&delta<=15)session.listenedSeconds+=delta;
     session.lastAudioTime=currentTime;
     if(session.listenedSeconds-session.persistedSeconds>=12)persistListeningSession(false,false);
   }
@@ -5802,9 +5802,15 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         languageScores[language].score+=weight;
       }
     }
-    state.liked.forEach(function(track){add(track,4.2)});
-    state.history.slice(0,50).forEach(function(track,index){add(track,2.7/(1+index*.11))});
     const profile=ensureListeningProfile();
+    state.liked.forEach(function(track){add(track,4.2)});
+    state.history.slice(0,50).forEach(function(track,index){
+      const record=profile.tracks[String(track.id)];
+      if(record){
+        const listened=Math.min(3,Math.max(0,Number(record.seconds)||0)/150)+Math.min(1.2,Math.max(0,Number(record.completed)||0)*.6);
+        add(track,Math.max(.2,listened)/(1+index*.08));
+      }else add(track,2.1/(1+index*.11));
+    });
     Object.keys(profile.tracks).forEach(function(id){
       const record=profile.tracks[id];
       const days=record.lastPlayedAt?Math.max(0,(Date.now()-Number(record.lastPlayedAt))/86400000):90;
@@ -8030,6 +8036,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(player!==audio)return;
       $("#dockDuration").textContent=formatTime(audio.duration);$("#npDuration").textContent=formatTime(audio.duration);
       syncNativeMediaPlayback(true);
+    });
+    player.addEventListener("seeking",function(){
+      if(player===audio&&activeListeningSession&&state.current&&String(state.current.id)===activeListeningSession.id)activeListeningSession.lastAudioTime=Math.max(0,Number(player.currentTime)||0);
+    });
+    player.addEventListener("seeked",function(){
+      if(player===audio&&activeListeningSession&&state.current&&String(state.current.id)===activeListeningSession.id)activeListeningSession.lastAudioTime=Math.max(0,Number(player.currentTime)||0);
     });
     player.addEventListener("play",function(){
       if(player!==audio)return;
