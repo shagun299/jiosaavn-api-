@@ -20,14 +20,15 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                OnBackPressedCallback callback = this;
                 if (bridge == null || bridge.getWebView() == null) {
-                    dispatchDefaultBack(this);
+                    dispatchDefaultBack(callback);
                     return;
                 }
                 bridge.getWebView().evaluateJavascript(
                     "(function(){try{return window.__sonicBoomHandleHardwareBack ? window.__sonicBoomHandleHardwareBack() === true : false;}catch(e){return false;}})()",
                     result -> {
-                        if (!"true".equals(result)) dispatchDefaultBack(this);
+                        if (!"true".equals(result)) dispatchDefaultBack(callback);
                     }
                 );
             }
