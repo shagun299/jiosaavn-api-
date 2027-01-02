@@ -1,0 +1,9 @@
+package com.sonicboom.music;
+import android.content.*;import androidx.core.content.ContextCompat;import com.getcapacitor.*;import com.getcapacitor.annotation.CapacitorPlugin;
+@CapacitorPlugin(name="MediaControls") public class MediaControlsPlugin extends Plugin{
+ private BroadcastReceiver receiver;
+ @Override public void load(){receiver=new BroadcastReceiver(){public void onReceive(Context c,Intent i){JSObject d=new JSObject();d.put("action",i.getStringExtra(MediaPlaybackService.EXTRA_ACTION));if(i.hasExtra("position"))d.put("position",i.getLongExtra("position",0));notifyListeners("mediaAction",d);}};ContextCompat.registerReceiver(getContext(),receiver,new IntentFilter(MediaPlaybackService.EVENT),ContextCompat.RECEIVER_NOT_EXPORTED);}
+ @PluginMethod public void updatePlayback(PluginCall call){Intent i=new Intent(getContext(),MediaPlaybackService.class);i.putExtra("title",call.getString("title","Sonic Boom"));i.putExtra("artist",call.getString("artist","Music Player"));i.putExtra("album",call.getString("album",""));i.putExtra("artworkUrl",call.getString("artworkUrl",""));i.putExtra("playing",call.getBoolean("isPlaying",false));i.putExtra("duration",call.getLong("duration",0L));i.putExtra("position",call.getLong("position",0L));try{ContextCompat.startForegroundService(getContext(),i);call.resolve();}catch(Exception e){call.reject("Unable to start media playback service",e);}}
+ @PluginMethod public void stopPlayback(PluginCall call){getContext().stopService(new Intent(getContext(),MediaPlaybackService.class));call.resolve();}
+ @Override protected void handleOnDestroy(){if(receiver!=null){try{getContext().unregisterReceiver(receiver);}catch(Exception ignored){}receiver=null;}super.handleOnDestroy();}
+}

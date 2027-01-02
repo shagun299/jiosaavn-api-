@@ -7024,16 +7024,39 @@ const source=$("#lyricsSource");
     $("#queueDrawer").classList.remove("open");$("#queueDrawer").setAttribute("aria-hidden","true");
     $("#queueBackdrop").classList.remove("open");$("#queueBackdrop").setAttribute("aria-hidden","true");
   }
+  let nativeMediaActionListenerReady=false,lastNativePlaybackSync=0;
+  function initializeNativeMediaControls(){
+    const plugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.MediaControls;
+    if(!plugin||nativeMediaActionListenerReady)return;
+    nativeMediaActionListenerReady=true;
+    plugin.addListener("mediaAction",function(event){
+      const action=event&&event.action;
+      if(action==="play")audio.play().catch(function(e){console.warn("Notification play failed",e)});
+      else if(action==="pause")audio.pause();
+      else if(action==="next")nextTrack();
+      else if(action==="previous")previousTrack();
+      else if(action==="seek"&&Number.isFinite(Number(event.position)))audio.currentTime=Math.max(0,Math.min(audio.duration||0,Number(event.position)/1000));
+      syncNativeMediaPlayback(true);
+    }).catch(function(e){nativeMediaActionListenerReady=false;console.warn("Media controls listener failed",e)});
+  }
+  function syncNativeMediaPlayback(force){
+    const plugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.MediaControls;
+    if(!plugin||!state.current)return;
+    const now=Date.now();if(!force&&now-lastNativePlaybackSync<5000)return;lastNativePlaybackSync=now;
+    try{plugin.updatePlayback({title:state.current.title||"Sonic Boom",artist:state.current.artist||"Unknown artist",album:state.current.album||"",artworkUrl:state.current.image||"",isPlaying:!audio.paused,duration:Number.isFinite(audio.duration)?Math.round(audio.duration*1000):0,position:Math.round((audio.currentTime||0)*1000)}).catch(function(e){console.warn("Native playback sync failed",e)})}catch(e){console.warn("Native media service unavailable",e)}
+  }
   function updateMediaSession(){
-    if(!("mediaSession" in navigator)||!state.current)return;
-    try{
+    if(!state.current)return;
+    initializeNativeMediaControls();
+    if("mediaSession" in navigator){try{
       navigator.mediaSession.metadata=new MediaMetadata({title:state.current.title,artist:state.current.artist,album:state.current.album,artwork:state.current.image?[{src:state.current.image,sizes:"512x512",type:"image/jpeg"}]:[]});
       navigator.mediaSession.setActionHandler("play",function(){audio.play()});
       navigator.mediaSession.setActionHandler("pause",function(){audio.pause()});
       navigator.mediaSession.setActionHandler("previoustrack",previousTrack);
       navigator.mediaSession.setActionHandler("nexttrack",nextTrack);
       navigator.mediaSession.setActionHandler("seekto",function(event){if(event.seekTime!=null)audio.currentTime=event.seekTime});
-    }catch(e){}
+    }catch(e){}}
+    syncNativeMediaPlayback(true);
   }
   function makePlaylist(){
     const name=$("#playlistName").value.trim();if(!name){toast("Add a playlist name first.");return}
@@ -7331,6 +7354,7 @@ const source=$("#lyricsSource");
       $("#dockElapsed").textContent=formatTime(audio.currentTime);$("#npElapsed").textContent=formatTime(audio.currentTime);
       updateTimelineWaves();
       syncLyricsToTime(audio.currentTime);
+      syncNativeMediaPlayback(false);
       clearTimeout(streamStallTimer);streamStallTimer=0;
       if(!audio.paused&&audioContext&&audioContext.state!=="running")resumeAudioContext();
       maybeStartCrossfade();
@@ -7345,12 +7369,13 @@ const source=$("#lyricsSource");
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
       resumeAudioContext(true);
       if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="playing"}catch(error){}}
+      syncNativeMediaPlayback(true);
       clearTimeout(streamStallTimer);streamStallTimer=0;
       updatePlayButtons();
     });
     player.addEventListener("playing",function(){if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0}});
     player.addEventListener("pause",function(){
-      if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0;if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="paused"}catch(error){}}updatePlayButtons()}
+      if(player===audio){clearTimeout(streamStallTimer);streamStallTimer=0;if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="paused"}catch(error){}}syncNativeMediaPlayback(true);updatePlayButtons()}
     });
     player.addEventListener("waiting",function(){if(player===audio)scheduleStreamRecovery(player,"buffering")});
     player.addEventListener("stalled",function(){if(player===audio)scheduleStreamRecovery(player,"stalled")});
