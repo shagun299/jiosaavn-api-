@@ -1,0 +1,8 @@
+{
+  "appId": "com.sonicboom.music",
+  "appName": "Sonic Boom",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
