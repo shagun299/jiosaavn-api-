@@ -4208,6 +4208,151 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   .lyrics-content{scroll-behavior:auto!important}
 }
 </style>
+<style id="sonic-boom-resso-live-lyrics">
+  .lyrics-backdrop{
+    padding:0;
+    background:rgba(4,5,10,.74);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+  .lyrics-modal{
+    width:min(1120px,100vw);
+    height:min(94dvh,940px);
+    max-height:100dvh;
+    min-height:0;
+    border:1px solid color-mix(in srgb,var(--glass-border) 70%,transparent);
+    border-radius:28px;
+    background:
+      radial-gradient(ellipse at 50% -8%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 58%),
+      linear-gradient(160deg,color-mix(in srgb,var(--bg2) 94%,var(--accent) 6%),var(--bg2) 52%);
+    box-shadow:0 36px 120px rgba(0,0,0,.52);
+  }
+  .lyrics-modal-head{
+    flex:0 0 auto;
+    background:color-mix(in srgb,var(--bg2) 86%,transparent);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
+    padding:17px clamp(18px,3vw,34px);
+  }
+  .lyrics-cover{
+    width:48px;height:48px;flex-basis:48px;border-radius:12px;
+  }
+  .lyrics-track-copy h2{font-size:clamp(15px,1.8vw,19px);font-weight:850}
+  .lyrics-content{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(18px,4vh,46px) clamp(14px,4vw,56px);
+    background:
+      radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 64%),
+      transparent;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 11%,#000 89%,transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0%,#000 11%,#000 89%,transparent 100%);
+  }
+  .lyrics-lines{
+    width:min(100%,760px);
+    gap:clamp(15px,2.8vh,28px);
+    padding-block:clamp(92px,19vh,170px);
+    margin:auto;
+  }
+  .lyric-line{
+    min-height:0;
+    padding:10px 12px;
+    color:var(--soft);
+    font-size:clamp(19px,2.55vw,29px);
+    line-height:1.34;
+    font-weight:680;
+    letter-spacing:-.55px;
+    text-align:center;
+    opacity:.22;
+    filter:none!important;
+    transform:scale(.965)!important;
+    border-radius:16px;
+    background:transparent;
+    text-shadow:none;
+    transition:color .28s ease,opacity .38s ease,transform .38s cubic-bezier(.2,.75,.25,1),background .28s ease!important;
+  }
+  .lyric-line.near{
+    opacity:.61;
+    color:var(--muted);
+    filter:none!important;
+    transform:scale(.99)!important;
+  }
+  .lyric-line.active{
+    opacity:1;
+    color:var(--text);
+    font-weight:900;
+    filter:none!important;
+    transform:scale(1)!important;
+    background:color-mix(in srgb,var(--accent) 8%,transparent);
+    border-color:color-mix(in srgb,var(--accent) 13%,transparent);
+    text-shadow:0 0 34px color-mix(in srgb,var(--accent) 18%,transparent);
+    box-shadow:0 10px 42px color-mix(in srgb,var(--accent) 7%,transparent);
+  }
+  .lyric-line-time{
+    display:block;
+    opacity:0;
+    margin-bottom:6px;
+    color:var(--accent-text);
+    font-size:9px;
+    font-weight:850;
+    letter-spacing:1.6px;
+    transform:translateY(4px);
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  .lyric-line.active .lyric-line-time{opacity:.74;transform:translateY(0)}
+  .lyrics-modal-foot{
+    flex:0 0 auto;
+    padding:12px clamp(15px,3vw,30px);
+    background:color-mix(in srgb,var(--bg2) 88%,transparent);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+  }
+  .lyrics-status.is-synced{
+    color:var(--green);
+    background:color-mix(in srgb,var(--green) 8%,var(--fill-2));
+    border-color:color-mix(in srgb,var(--green) 28%,var(--line));
+  }
+  @media(max-width:600px){
+    .lyrics-backdrop{padding:0;align-items:stretch}
+    .lyrics-modal{
+      width:100vw;height:100dvh;max-height:100dvh;min-height:0;
+      border:0;border-radius:0;box-shadow:none;
+      padding-bottom:env(safe-area-inset-bottom);
+    }
+    .lyrics-modal-head{
+      padding:calc(12px + env(safe-area-inset-top)) 15px 13px;
+      gap:8px;
+    }
+    .lyrics-cover{width:42px;height:42px;flex-basis:42px}
+    .lyrics-track-copy h2{font-size:14px;max-width:48vw}
+    .lyrics-track-copy p{font-size:10px;max-width:48vw}
+    .lyrics-status{font-size:8px;padding:5px 7px}
+    .lyrics-head-actions{gap:6px}
+    .lyrics-head-actions .icon-btn{width:32px;height:32px}
+    .lyrics-content{
+      padding:12px 12px 20px;
+      -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);
+      mask-image:linear-gradient(to bottom,transparent 0%,#000 9%,#000 91%,transparent 100%);
+    }
+    .lyrics-lines{gap:clamp(13px,2.5vh,21px);padding-block:clamp(85px,18vh,145px)}
+    .lyric-line{font-size:clamp(20px,5.7vw,26px);line-height:1.3;padding:10px 9px;letter-spacing:-.45px}
+    .lyrics-modal-foot{padding:10px 13px calc(10px + env(safe-area-inset-bottom))}
+  }
+  @media(orientation:landscape) and (max-height:600px){
+    .lyrics-modal{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+    .lyrics-modal-head{padding:7px 16px}
+    .lyrics-cover{width:34px;height:34px;flex-basis:34px}
+    .lyrics-content{padding:6px 18px}
+    .lyrics-lines{gap:5px;padding-block:40px}
+    .lyric-line{font-size:clamp(16px,3.2vh,21px);padding:5px 8px}
+    .lyrics-modal-foot{padding:5px 14px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .lyrics-backdrop,.lyrics-modal,.lyric-line,.lyric-line-time{transition:none!important;animation:none!important}
+    .lyric-line,.lyric-line.near,.lyric-line.active{transform:none!important}
+  }
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -6890,13 +7035,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     lyricsRequestQueue=pending.then(function(){return undefined},function(){return undefined});
     return pending;
   }
-  function chooseLrclibMatch(results,track){
+  function chooseLrclibMatch(results,track,syncedOnly){
     if(!Array.isArray(results)||!results.length)return null;
     const title=normalizeLyricsText(track.title),artist=normalizeLyricsText(track.artist),album=normalizeLyricsText(track.album);
     const duration=Number(track.duration)||0;
     let best=null,bestScore=-Infinity;
     results.forEach(function(item){
-      if(!item||item.instrumental)return;
+      if(!item||item.instrumental||(syncedOnly&&!item.syncedLyrics))return;
       const candidateTitle=normalizeLyricsText(item.trackName||item.name);
       const candidateArtist=normalizeLyricsText(item.artistName);
       const candidateAlbum=normalizeLyricsText(item.albumName);
@@ -6993,7 +7138,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       lrclibError=error;return null;
     });
     try{
-      // Return the first timed result immediately. A slow secondary provider must not hold it back.
+      // Prefer timestamped lyrics regardless of which provider responds first.
+      // A plain JioSaavn response must never hide a synced LRCLIB match.
       let synced=null;
       try{
         synced=await Promise.any([
@@ -7009,24 +7155,38 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       await Promise.all([nativePromise,exactPromise]);
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
       if(signal&&signal.aborted)return null;
-      if(native&&native.plainLyrics)return native;
-      if(exact&&exact.plainLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
 
-      // Search is the final fallback, only when both direct lookups returned no lyrics.
+      // A direct signature miss can still have a synced alternate mix/version in search.
+      let searchMatches=null,searchError=null;
       try{
         const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-        const matches=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,signal);
+        if(album)searchParams.set("album_name",album);
+        const matches=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,providerSignal);
         if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
         if(signal&&signal.aborted)return null;
-        const match=chooseLrclibMatch(matches,track);
-        if(match&&match.syncedLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
-        if(match&&match.plainLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
+        searchMatches=matches;
       }catch(error){
-        if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-        if(signal&&signal.aborted)return null;
-        if(lrclibError)throw lrclibError;
-        throw error;
+        searchError=error;
       }
+
+      const syncedMatch=chooseLrclibMatch(searchMatches,track,true);
+      if(syncedMatch&&syncedMatch.syncedLyrics){
+        providerController.abort();
+        return Object.assign({},syncedMatch,{lyricsSource:"LRCLIB"});
+      }
+
+      // If no timed version exists, retain the best accurate plain-lyrics fallback.
+      const plainMatch=chooseLrclibMatch(searchMatches,track,false);
+      const plainCandidates=[
+        native&&native.plainLyrics?native:null,
+        exact&&exact.plainLyrics?Object.assign({},exact,{lyricsSource:"LRCLIB"}):null,
+        plainMatch&&plainMatch.plainLyrics?Object.assign({},plainMatch,{lyricsSource:"LRCLIB"}):null
+      ].filter(Boolean);
+      if(plainCandidates.length)return plainCandidates[0];
+
+      if(native&&native.instrumental)return native;
+      if(exact&&exact.instrumental)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
+      if(searchError)throw searchError;
       if(lrclibError)throw lrclibError;
       return null;
     }finally{
@@ -7168,9 +7328,10 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const content=$("#lyricsContent");
     if(!content||content.dataset.autoScrollBound==="true")return;
     content.dataset.autoScrollBound="true";
+    // Pause only when the listener actually scrolls, not when they tap a lyric to seek.
     content.addEventListener("wheel",pauseLyricsAutoScroll,{passive:true});
-    content.addEventListener("touchstart",pauseLyricsAutoScroll,{passive:true});
-    content.addEventListener("pointerdown",pauseLyricsAutoScroll,{passive:true});
+    content.addEventListener("touchmove",pauseLyricsAutoScroll,{passive:true});
+    content.addEventListener("pointermove",pauseLyricsAutoScroll,{passive:true});
   }
   function scheduleLyricsAutoScroll(line,immediate){
     const content=$("#lyricsContent");
@@ -7792,7 +7953,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     else if(action==="retry-lyrics"&&state.current)loadLyricsForTrack(state.current,true);
     else if(action==="seek-lyrics"){
       const seconds=Number(node&&node.dataset?node.dataset.seconds:NaN);
-      if(Number.isFinite(seconds)&&audio.duration){audio.currentTime=Math.max(0,Math.min(audio.duration,seconds));syncLyricsToTime(audio.currentTime,true)}
+      if(Number.isFinite(seconds)&&audio.duration){stopLyricsAutoScroll(true);audio.currentTime=Math.max(0,Math.min(audio.duration,seconds));syncLyricsToTime(audio.currentTime,true,true)}
     }
     else if(action==="close-player"){if(closeNowPlaying())triggerHaptic("light")}
     else if(action==="toggle-haptics"){
