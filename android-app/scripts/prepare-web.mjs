@@ -182,7 +182,7 @@ const nativePlayerMotionStyles = `<style id="sonic-boom-native-motion">
 if (!html.includes('</head>')) {
   throw new Error('Could not find the document head to install native motion styles.');
 }
-html = html.replace('</head>', nativePlayerMotionStyles + '\\n</head>');
+html = html.replace('</head>', nativePlayerMotionStyles + String.fromCharCode(10) + '</head>');
 
 
 await mkdir(outputDir, { recursive: true });
