@@ -4334,7 +4334,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     bands:EQ_FREQUENCIES.map(function(_,index){const value=storedAudioSettings&&storedAudioSettings.bands&&storedAudioSettings.bands[index];return Math.max(-12,Math.min(12,Math.round(Number(value)||0)))}),
     dolbyAtmos:!!(storedAudioSettings&&storedAudioSettings.dolbyAtmos),
     preset:storedAudioSettings&&storedAudioSettings.preset||"Flat",
-    crossfadeSeconds:[0,3,5,8].includes(Number(storedAudioSettings&&storedAudioSettings.crossfadeSeconds))?Number(storedAudioSettings.crossfadeSeconds):0
+    crossfadeSeconds:[0,3,5,8,12].includes(Number(storedAudioSettings&&storedAudioSettings.crossfadeSeconds))?Number(storedAudioSettings.crossfadeSeconds):0
   };
   const trackMap=new Map();
   const originalArtworkCache=read("sonora-original-artwork",{});
