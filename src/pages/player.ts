@@ -6389,7 +6389,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function updateLyricsButtonState(){
     const available=!!state.current;
-    $('[data-action="open-lyrics"]').forEach(function(button){
+    $$('[data-action="open-lyrics"]').forEach(function(button){
       button.disabled=!available;
       button.setAttribute("aria-disabled",String(!available));
       button.classList.toggle("is-active",!!($("#lyricsModal")&&$("#lyricsModal").classList.contains("open")));
@@ -6676,7 +6676,7 @@ const source=$("#lyricsSource");
     const playing=!audio.paused;
     const playbackIcon=iconMarkup(playing?"pause":"play");
     updatePlaybackControlUI();
-    $('[data-action="toggle-play"]').forEach(function(btn){
+    $$('[data-action="toggle-play"]').forEach(function(btn){
       btn.innerHTML=playbackIcon;
       btn.setAttribute("aria-label",playing?"Pause":"Play");btn.setAttribute("aria-pressed",String(playing));
     });
