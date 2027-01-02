@@ -4349,7 +4349,11 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     .lyrics-modal-foot{padding:5px 14px}
   }
   @media(prefers-reduced-motion:reduce){
-    .lyrics-backdrop,.lyrics-modal,.lyric-line,.lyric-line-time{transition:none!important;animation:none!important}
+    .lyrics-backdrop,.lyrics-modal,.lyric-line,.lyric-text{display:inline}
+.lyric-word{display:inline;color:inherit;opacity:.84;transition:color .12s ease,opacity .12s ease,text-shadow .12s ease,background .12s ease}
+.lyric-word.played{opacity:.92}
+.lyric-word.active{color:var(--accent-text);opacity:1;text-shadow:0 0 20px color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(transparent 82%,color-mix(in srgb,var(--accent) 24%,transparent) 82%)}
+.lyric-line-time{transition:none!important;animation:none!important}
     .lyric-line,.lyric-line.near,.lyric-line.active{transform:none!important}
   }
 </style>
@@ -4641,7 +4645,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   const API_BASE="https://jiosaavn-api.shagunchauhan299.workers.dev";
   const lyricsCache=new Map();
   let lyricsTrackKey="",lyricsTrack=null,lyricsMode="idle",lyricsRecord=null;
-  let lyricsLines=[],lyricsPlainLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
+  let lyricsLines=[],lyricsPlainLines=[],lyricsWordLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
   let lyricsRetryAfterAt=0,lyricsLastRequestAt=0,lyricsRequestQueue=Promise.resolve();
   let lyricsLineNodes=[],lyricsFetchAbortController=null;
   let lyricsAutoScrollResumeTimer=0,lyricsAutoScrollPausedUntil=0;
@@ -7041,7 +7045,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const duration=Number(track.duration)||0;
     let best=null,bestScore=-Infinity;
     results.forEach(function(item){
-      if(!item||item.instrumental||(syncedOnly&&!item.syncedLyrics))return;
+      if(!item||item.instrumental||(syncedOnly&&!item.syncedLyrics&&!lyricsRecordHasSync(item)))return;
       const candidateTitle=normalizeLyricsText(item.trackName||item.name);
       const candidateArtist=normalizeLyricsText(item.artistName);
       const candidateAlbum=normalizeLyricsText(item.albumName);
@@ -7061,7 +7065,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         else if(difference<=10)score+=7;
         else if(difference>20)score-=25;
       }
-      if(item.syncedLyrics)score+=3;
+      if(item.syncedLyrics||item.hasWordSync)score+=3;
       if(score>bestScore){bestScore=score;best=item}
     });
     return bestScore>=75?best:null;
@@ -7110,6 +7114,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(signal)signal.removeEventListener("abort",abortFromParent);
     }
   }
+  function lyricsRecordHasSync(record){return !!(record&&(record.syncedLyrics||(record.hasWordSync&&record.lyricsfile)));}
   async function fetchLyricsRecord(track,requestId,signal){
     const title=String(track.title||"").trim();
     const artist=String(track.artist||"").trim();
@@ -7143,8 +7148,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       let synced=null;
       try{
         synced=await Promise.any([
-          nativePromise.then(function(record){return record&&record.syncedLyrics?record:Promise.reject(null)}),
-          exactPromise.then(function(record){return record&&record.syncedLyrics?Object.assign({},record,{lyricsSource:"LRCLIB"}):Promise.reject(null)})
+          nativePromise.then(function(record){return lyricsRecordHasSync(record)?record:Promise.reject(null)}),
+          exactPromise.then(function(record){return lyricsRecordHasSync(record)?Object.assign({},record,{lyricsSource:"LRCLIB"}):Promise.reject(null)})
         ]);
       }catch(error){}
       if(synced){
@@ -7170,7 +7175,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }
 
       const syncedMatch=chooseLrclibMatch(searchMatches,track,true);
-      if(syncedMatch&&syncedMatch.syncedLyrics){
+      if(syncedMatch&&lyricsRecordHasSync(syncedMatch)){
         providerController.abort();
         return Object.assign({},syncedMatch,{lyricsSource:"LRCLIB"});
       }
@@ -7193,7 +7198,77 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(signal)signal.removeEventListener("abort",abortProviderRequests);
     }
   }
+  function parseLyricsFileScalar(raw){
+    const value=String(raw==null?"":raw).trim();
+    if(value.length>=2&&value[0]==="'"&&value[value.length-1]==="'")return value.slice(1,-1).replace(/''/g,"'");
+    if(value.length>=2&&value[0]==='"'&&value[value.length-1]==='"'){
+      try{return JSON.parse(value)}catch(error){return value.slice(1,-1)}
+    }
+    return value;
+  }
+  function parseLyricsFile(raw){
+    const source=String(raw||"");
+    if(!source||source.length>262144)return [];
+    const rows=source.split(/\r?\n/);
+    const parsed=[];
+    let inLines=false,currentLine=null,currentWord=null,lineIndent=2,wordsIndent=-1;
+    function setValue(target,key,value){
+      if(!target)return;
+      if(key==="text")target.text=parseLyricsFileScalar(value);
+      else if(key==="start_ms"||key==="end_ms"){
+        const number=Number(parseLyricsFileScalar(value));
+        if(Number.isFinite(number)&&number>=0)target[key]=number;
+      }
+    }
+    function finishLine(){
+      if(!currentLine)return;
+      currentLine.text=String(currentLine.text||"");
+      currentLine.words=(currentLine.words||[]).filter(function(word){return word.text&&Number.isFinite(word.start_ms)});
+      if(currentLine.text&&Number.isFinite(currentLine.start_ms)&&currentLine.words.length){
+        currentLine.words.sort(function(a,b){return a.start_ms-b.start_ms});
+        parsed.push(currentLine);
+      }
+      currentLine=null;currentWord=null;wordsIndent=-1;
+    }
+    for(let index=0;index<rows.length&&parsed.length<3000;index++){
+      const rawLine=rows[index];
+      if(!rawLine.trim()||/^\s*#/.test(rawLine))continue;
+      const indent=(rawLine.match(/^ */)||[""])[0].length;
+      const content=rawLine.trim();
+      if(indent===0){
+        if(/^lines\s*:/.test(content)){inLines=true;continue}
+        if(inLines)break;
+        continue;
+      }
+      if(!inLines)continue;
+      const item=/^-\s*([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(content);
+      if(item){
+        if(!currentLine||indent<=lineIndent){
+          finishLine();
+          currentLine={text:"",start_ms:NaN,end_ms:NaN,words:[]};
+          lineIndent=indent;
+          setValue(currentLine,item[1],item[2]);
+        }else{
+          if(currentLine.words.length>=500)continue;
+          currentWord={text:"",start_ms:NaN,end_ms:NaN};
+          currentLine.words.push(currentWord);
+          if(wordsIndent<0)wordsIndent=indent-2;
+          setValue(currentWord,item[1],item[2]);
+        }
+        continue;
+      }
+      const property=/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(content);
+      if(!property||!currentLine)continue;
+      const key=property[1],value=property[2];
+      if(key==="words"){wordsIndent=indent;currentWord=null;continue}
+      if(currentWord&&wordsIndent>=0&&indent>wordsIndent)setValue(currentWord,key,value);
+      else setValue(currentLine,key,value);
+    }
+    finishLine();
+    return parsed;
+  }
   function parseSyncedLyrics(raw){
+
     const parsed=[],timestampPattern=/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
     String(raw||"").split(/\r?\n/).forEach(function(rawLine){
       const matches=Array.from(rawLine.matchAll(timestampPattern));
@@ -7268,9 +7343,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       status.textContent=lyricsText("Loading","लोड हो रहे हैं");
       content.innerHTML=renderLyricsPlaceholder("loader-circle",lyricsText("Finding your lyrics","आपके गाने के लिरिक्स खोज रहे हैं"),lyricsText("Matching the song title, artist and duration.","गाने का नाम, कलाकार और अवधि मिलाई जा रही है।"));
     }else if(lyricsMode==="synced"){
-      status.textContent=lyricsText("Live sync","लाइव सिंक");
+      status.textContent=lyricsText(lyricsWordLines.length?"Word sync":"Live sync",lyricsWordLines.length?"शब्द-दर-शब्द सिंक":"लाइव सिंक");
       content.innerHTML='<div class="lyrics-lines">'+lyricsLines.map(function(line,index){
-        return '<button class="lyric-line" type="button" data-action="seek-lyrics" data-seconds="'+line.time.toFixed(3)+'" data-lyrics-index="'+index+'"><span class="lyric-line-time">'+formatTime(line.time)+'</span>'+esc(line.text)+'</button>';
+        const wordLine=lyricsWordLines[index];
+        const lyricText=wordLine&&wordLine.words.length
+          ?wordLine.words.map(function(word,wordIndex){return '<span class="lyric-word" data-word-index="'+wordIndex+'">'+esc(word.text)+'</span>'}).join("")
+          :esc(line.text);
+        return '<button class="lyric-line" type="button" data-action="seek-lyrics" data-seconds="'+line.time.toFixed(3)+'" data-lyrics-index="'+index+'"><span class="lyric-line-time">'+formatTime(line.time)+'</span><span class="lyric-text">'+lyricText+'</span></button>';
       }).join("")+'</div>';
       lyricsLineNodes=Array.from(content.querySelectorAll(".lyric-line"));
     }else if(lyricsMode==="plain"){
@@ -7347,6 +7426,23 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(typeof content.scrollTo==="function")content.scrollTo({top:target,behavior:behavior});
     else content.scrollTop=target;
   }
+  function syncLyricsWordToTime(seconds,lineIndex){
+    const line=lyricsWordLines[lineIndex],button=lyricsLineNodes[lineIndex];
+    if(!line||!line.words||!line.words.length||!button)return;
+    const wordNodes=button.querySelectorAll(".lyric-word");
+    let activeWord=-1;
+    for(let index=0;index<line.words.length;index++){
+      const word=line.words[index],next=line.words[index+1];
+      const start=Number(word.start_ms)/1000;
+      const finish=Number.isFinite(word.end_ms)?Number(word.end_ms)/1000:next?Number(next.start_ms)/1000:Number.isFinite(line.end_ms)?Number(line.end_ms)/1000:Infinity;
+      if(seconds>=start&&seconds<finish){activeWord=index;break}
+      if(seconds>=start)activeWord=index;
+    }
+    wordNodes.forEach(function(node,index){
+      node.classList.toggle("active",index===activeWord);
+      node.classList.toggle("played",activeWord>=0&&index<activeWord);
+    });
+  }
   function syncLyricsToTime(seconds,force,immediate){
     const modal=$("#lyricsModal");
     if(!modal||!modal.classList.contains("open")||lyricsMode!=="synced"||!lyricsLines.length)return;
@@ -7355,7 +7451,10 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       const middle=(low+high)>>1;
       if(lyricsLines[middle].time<=seconds){active=middle;low=middle+1}else high=middle-1;
     }
-    if(!force&&active===lyricsActiveIndex)return;
+    if(!force&&active===lyricsActiveIndex){
+      if(active>=0)syncLyricsWordToTime(seconds,active);
+      return;
+    }
     const previous=lyricsActiveIndex;
     if(previous>=0){
       const previousStart=Math.max(0,previous-2);
@@ -7385,6 +7484,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }
       const current=lyricsLineNodes[active];
       if(current)scheduleLyricsAutoScroll(current,!!immediate);
+      syncLyricsWordToTime(seconds,active);
     }else{
       stopLyricsAutoScroll();
     }
@@ -7401,7 +7501,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
     stopLyricsAutoScroll(true);
     const request=++lyricsRequestId;
-    lyricsTrackKey=key;lyricsTrack=track;lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsErrorMessage="";lyricsActiveIndex=-1;
+    lyricsTrackKey=key;lyricsTrack=track;lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsWordLines=[];lyricsErrorMessage="";lyricsActiveIndex=-1;
     lyricsLineNodes=[];
     lyricsMode="loading";
     if(force)lyricsCache.delete(key);
@@ -7429,9 +7529,20 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
   }
   function applyLyricsRecord(record){
-    lyricsRecord=record||null;lyricsLines=[];lyricsPlainLines=[];lyricsErrorMessage="";
+    lyricsRecord=record||null;lyricsLines=[];lyricsPlainLines=[];lyricsWordLines=[];lyricsErrorMessage="";
     if(record&&record.instrumental){
       lyricsMode="instrumental";
+    }else if(record&&record.hasWordSync&&record.lyricsfile){
+      lyricsWordLines=parseLyricsFile(record.lyricsfile);
+      if(lyricsWordLines.length){
+        lyricsLines=lyricsWordLines.map(function(line){return {time:Number(line.start_ms)/1000,text:line.text}});
+        lyricsMode="synced";
+      }else if(record.syncedLyrics){
+        lyricsLines=parseSyncedLyrics(record.syncedLyrics);
+        lyricsMode=lyricsLines.length?"synced":"not-found";
+      }else{
+        lyricsMode=record.plainLyrics?"plain":"not-found";
+      }
     }else if(record&&record.syncedLyrics){
       lyricsLines=parseSyncedLyrics(record.syncedLyrics);
       if(lyricsLines.length){
@@ -7494,7 +7605,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(lyricsFetchAbortController){lyricsFetchAbortController.abort();lyricsFetchAbortController=null}
       lyricsTrackKey=lyricsTrackKeyFor(track);
       lyricsTrack=track;
-      lyricsMode="idle";lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsActiveIndex=-1;
+      lyricsMode="idle";lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsWordLines=[];lyricsActiveIndex=-1;
     }
     updateLyricsButtonState();
   }
