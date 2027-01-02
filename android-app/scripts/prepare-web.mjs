@@ -105,7 +105,7 @@ const androidSafeAreaStyles = `<style id="sonic-boom-android-safe-area">
 if (!html.includes('</head>')) {
   throw new Error('Could not find the document head to install Android safe-area styles.');
 }
-html = html.replace('</head>', androidSafeAreaStyles + '\\n</head>');
+html = html.replace('</head>', androidSafeAreaStyles + '\n</head>');
 
 await mkdir(outputDir, { recursive: true });
 await writeFile(outputPath, html, 'utf8');
