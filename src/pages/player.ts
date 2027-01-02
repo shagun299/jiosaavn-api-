@@ -4349,12 +4349,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     .lyrics-modal-foot{padding:5px 14px}
   }
   @media(prefers-reduced-motion:reduce){
-    .lyrics-backdrop,.lyrics-modal,.lyric-line,.lyric-text{display:inline}
-.lyric-word{display:inline;color:inherit;opacity:.84;transition:color .12s ease,opacity .12s ease,text-shadow .12s ease,background .12s ease}
-.lyric-word.played{opacity:.92}
-.lyric-word.active{color:var(--accent-text);opacity:1;text-shadow:0 0 20px color-mix(in srgb,var(--accent) 42%,transparent);background:linear-gradient(transparent 82%,color-mix(in srgb,var(--accent) 24%,transparent) 82%)}
-.lyric-line-time{transition:none!important;animation:none!important}
+    .lyrics-modal,.lyric-line,.lyric-word{
+      animation:none!important;
+      transition:none!important;
+    }
     .lyric-line,.lyric-line.near,.lyric-line.active{transform:none!important}
+    .lyrics-content{scroll-behavior:auto!important}
   }
 </style>
   <style id="sonic-boom-mobile-touch-and-system-fixes">
@@ -7260,7 +7260,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function chooseLrclibMatch(results,track,syncedOnly){
     if(!Array.isArray(results)||!results.length)return null;
-    const title=normalizeLyricsText(track.title),artist=normalizeLyricsText(track.artist),album=normalizeLyricsText(track.album);
+    const title=normalizeLyricsText(track.title),album=normalizeLyricsText(track.album);
+    const artistAliases=listeningArtistNames(track.artist).map(normalizeLyricsText).filter(function(name){return name.length>1});
     const duration=Number(track.duration)||0;
     let best=null,bestScore=-Infinity;
     results.forEach(function(item){
@@ -7271,10 +7272,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(!candidateTitle||!candidateArtist)return;
       let score=0;
       if(candidateTitle===title)score+=65;
-      else if(candidateTitle.indexOf(title)>=0||title.indexOf(candidateTitle)>=0)score+=35;
+      else if(candidateTitle.indexOf(title)>=0||title.indexOf(candidateTitle)>=0)score+=40;
       else return;
-      if(candidateArtist===artist)score+=40;
-      else if(candidateArtist.indexOf(artist)>=0||artist.indexOf(candidateArtist)>=0)score+=22;
+      const exactArtist=artistAliases.some(function(name){return candidateArtist===name});
+      const partialArtist=artistAliases.some(function(name){return candidateArtist.indexOf(name)>=0||name.indexOf(candidateArtist)>=0});
+      if(exactArtist)score+=40;
+      else if(partialArtist)score+=28;
       else return;
       if(album&&candidateAlbum===album)score+=8;
       const candidateDuration=Number(item.duration)||0;
@@ -7336,14 +7339,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   function lyricsRecordHasSync(record){return !!(record&&(record.syncedLyrics||(record.hasWordSync&&record.lyricsfile)));}
   async function fetchLyricsRecord(track,requestId,signal){
     const title=String(track.title||"").trim();
-    const artist=String(track.artist||"").trim();
-    if(!title||!artist)throw new Error("This track has incomplete title or artist information.");
+    if(!title)throw new Error("This track has no usable title for lyrics lookup.");
     if(signal&&signal.aborted)return null;
-    const exactParams=new URLSearchParams({track_name:title,artist_name:artist});
-    const album=String(track.album||"").trim();
-    if(album)exactParams.set("album_name",album);
-    const duration=Number(track.duration)||0;
-    if(duration>0&&duration<=3600)exactParams.set("duration",String(Math.round(duration)));
 
     const providerController=new AbortController();
     const abortProviderRequests=function(){providerController.abort()};
@@ -7352,23 +7349,33 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       if(signal.aborted)providerController.abort();
     }
     const providerSignal=providerController.signal;
-    let native=null,exact=null,lrclibError=null;
+    let native=null,searchMatches=null,searchError=null;
     const nativePromise=fetchNativeJioSaavnLyrics(track,requestId,providerSignal).then(function(value){
       native=value;return value;
     }).catch(function(){return null});
-    const exactPromise=requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId,providerSignal).then(function(value){
-      exact=value;return value;
+
+    // Search by title first, then match any one of the track's credited artists.
+    // JioSaavn often returns multiple primary artists (composer + singer), while
+    // LRCLIB stores only the performing artist. A combined-artist exact lookup misses those tracks.
+    const searchParams=new URLSearchParams({track_name:title});
+    const searchPromise=requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,providerSignal).then(function(value){
+      searchMatches=Array.isArray(value)?value:[];
+      return searchMatches;
     }).catch(function(error){
-      lrclibError=error;return null;
+      searchError=error;
+      return [];
     });
+
     try{
-      // Prefer timestamped lyrics regardless of which provider responds first.
-      // A plain JioSaavn response must never hide a synced LRCLIB match.
+      // Prefer timestamped lyrics from either provider as soon as a verified match is found.
       let synced=null;
       try{
         synced=await Promise.any([
           nativePromise.then(function(record){return lyricsRecordHasSync(record)?record:Promise.reject(null)}),
-          exactPromise.then(function(record){return lyricsRecordHasSync(record)?Object.assign({},record,{lyricsSource:"LRCLIB"}):Promise.reject(null)})
+          searchPromise.then(function(matches){
+            const match=chooseLrclibMatch(matches,track,true);
+            return match?Object.assign({},match,{lyricsSource:"LRCLIB"}):Promise.reject(null);
+          })
         ]);
       }catch(error){}
       if(synced){
@@ -7376,42 +7383,20 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         return synced;
       }
 
-      await Promise.all([nativePromise,exactPromise]);
+      await Promise.all([nativePromise,searchPromise]);
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
       if(signal&&signal.aborted)return null;
 
-      // A direct signature miss can still have a synced alternate mix/version in search.
-      let searchMatches=null,searchError=null;
-      try{
-        const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-        if(album)searchParams.set("album_name",album);
-        const matches=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,providerSignal);
-        if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-        if(signal&&signal.aborted)return null;
-        searchMatches=matches;
-      }catch(error){
-        searchError=error;
-      }
-
-      const syncedMatch=chooseLrclibMatch(searchMatches,track,true);
-      if(syncedMatch&&lyricsRecordHasSync(syncedMatch)){
-        providerController.abort();
-        return Object.assign({},syncedMatch,{lyricsSource:"LRCLIB"});
-      }
-
-      // If no timed version exists, retain the best accurate plain-lyrics fallback.
+      // Keep plain lyrics available when no timestamped version exists.
       const plainMatch=chooseLrclibMatch(searchMatches,track,false);
       const plainCandidates=[
         native&&native.plainLyrics?native:null,
-        exact&&exact.plainLyrics?Object.assign({},exact,{lyricsSource:"LRCLIB"}):null,
         plainMatch&&plainMatch.plainLyrics?Object.assign({},plainMatch,{lyricsSource:"LRCLIB"}):null
       ].filter(Boolean);
       if(plainCandidates.length)return plainCandidates[0];
 
       if(native&&native.instrumental)return native;
-      if(exact&&exact.instrumental)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
       if(searchError)throw searchError;
-      if(lrclibError)throw lrclibError;
       return null;
     }finally{
       if(signal)signal.removeEventListener("abort",abortProviderRequests);
