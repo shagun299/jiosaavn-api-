@@ -1,0 +1,93 @@
+name: Build Sonic Boom Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - android/capacitor
+    paths:
+      - 'src/pages/player.ts'
+      - 'android-app/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sonic-boom-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 17 SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Install Capacitor dependencies
+        working-directory: android-app
+        run: npm install --no-audit --no-fund --no-progress
+
+      - name: Extract the existing Sonic Boom web player
+        working-directory: android-app
+        run: npm run prepare:web
+
+      - name: Generate or sync the Android project
+        working-directory: android-app
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Save the generated Android project to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android-app/android android-app/package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "build(android): add generated Capacitor Android project"
+            if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "::warning::The APK can still be built, but GitHub Actions could not save the generated Android project to the branch."
+            fi
+          else
+            echo "Android platform project and dependency lockfile are already up to date."
+          fi
+
+      - name: Build debug APK
+        working-directory: android-app/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload Sonic Boom APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonic-boom-debug-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
