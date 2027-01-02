@@ -50,6 +50,63 @@ if (html.includes('navigator.serviceWorker.register("/sw.js")')) {
   throw new Error('PWA service-worker registration was not removed from the native app bundle.');
 }
 
+// Android 15+ uses edge-to-edge system bars. Capacitor's SystemBars plugin injects
+// these CSS variables when insetsHandling is set to "css". Replace env() reads so
+// older Android System WebView versions also reserve the status/navigation bar area.
+for (const edge of ['top', 'right', 'bottom', 'left']) {
+  html = html.replaceAll(
+    `env(safe-area-inset-${edge})`,
+    `var(--safe-area-inset-${edge}, env(safe-area-inset-${edge}, 0px))`
+  );
+}
+
+const androidSafeAreaStyles = `<style id="sonic-boom-android-safe-area">
+  :root {
+    --sb-android-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --sb-android-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  }
+  @media (max-width: 900px) {
+    .topbar {
+      box-sizing: border-box;
+      height: calc(68px + var(--sb-android-safe-top));
+      flex-basis: calc(68px + var(--sb-android-safe-top));
+      padding-top: var(--sb-android-safe-top);
+    }
+    .mobile-nav {
+      height: calc(68px + var(--sb-android-safe-bottom));
+      padding-bottom: var(--sb-android-safe-bottom);
+    }
+    .player-dock {
+      bottom: calc(68px + var(--sb-android-safe-bottom));
+    }
+    .np-top {
+      padding-top: calc(16px + var(--sb-android-safe-top));
+    }
+  }
+  @media (max-width: 540px) {
+    .topbar {
+      padding: var(--sb-android-safe-top) 10px 0;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 560px) and (orientation: landscape) {
+    .topbar {
+      height: calc(54px + var(--sb-android-safe-top));
+      flex-basis: calc(54px + var(--sb-android-safe-top));
+    }
+    .mobile-nav {
+      height: calc(54px + var(--sb-android-safe-bottom));
+    }
+    .player-dock {
+      bottom: calc(54px + var(--sb-android-safe-bottom));
+    }
+  }
+</style>`;
+
+if (!html.includes('</head>')) {
+  throw new Error('Could not find the document head to install Android safe-area styles.');
+}
+html = html.replace('</head>', androidSafeAreaStyles + '\\n</head>');
+
 await mkdir(outputDir, { recursive: true });
 await writeFile(outputPath, html, 'utf8');
 console.log(`Prepared ${outputPath} from ${sourcePath} (${Buffer.byteLength(html)} bytes).`);
