@@ -4166,6 +4166,37 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   .type-explore-button svg{transition:none!important}
 }
 </style>
+<style id="sonic-boom-performance-lyrics-v2">
+/* Keep long lyric lists cheap to paint and smooth to scroll in mobile WebViews. */
+.lyrics-content{
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  overflow-anchor:none;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  scroll-behavior:auto!important;
+}
+.lyrics-lines{contain:layout style}
+.lyric-line{
+  will-change:auto!important;
+  filter:none!important;
+  transform:none!important;
+  text-shadow:none!important;
+  transition:opacity .16s ease,color .16s ease,background-color .16s ease!important;
+}
+.lyric-line.near{opacity:.7;filter:none!important;transform:none!important}
+.lyric-line.active{
+  opacity:1;
+  filter:none!important;
+  transform:none!important;
+  text-shadow:none!important;
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+}
+@media(prefers-reduced-motion:reduce){
+  .lyric-line{transition:none!important}
+  .lyrics-content{scroll-behavior:auto!important}
+}
+</style>
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -4455,7 +4486,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   let lyricsTrackKey="",lyricsTrack=null,lyricsMode="idle",lyricsRecord=null;
   let lyricsLines=[],lyricsPlainLines=[],lyricsErrorMessage="",lyricsActiveIndex=-1,lyricsRequestId=0;
   let lyricsRetryAfterAt=0,lyricsLastRequestAt=0,lyricsRequestQueue=Promise.resolve();
-  let lyricsScrollFrame=0,lyricsScrollTarget=null,lyricsScrollLastFrame=0,lyricsScrollVelocity=0;
+  let lyricsLineNodes=[],lyricsFetchAbortController=null;
+  let lyricsAutoScrollResumeTimer=0,lyricsAutoScrollPausedUntil=0;
 
   let hapticsEnabled=read("sonora-haptics",false)===true;
   const strings={
@@ -4568,8 +4600,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   function iconMarkup(name){
     return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||iconPaths.disc)+'</svg>';
   }
-  function icons(){
-    $$("[data-lucide]").forEach(function(node){
+  function icons(root){
+    const scope=root&&typeof root.querySelectorAll==="function"?root:document;
+    scope.querySelectorAll("[data-lucide]").forEach(function(node){
       const svg=iconMarkup(node.getAttribute("data-lucide"));
       if(node.tagName.toLowerCase()==="i"){node.outerHTML=svg}
       else{node.innerHTML=svg}
@@ -6622,35 +6655,51 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       .replace(/\s*[([]\s*(?:ft\.?|feat\.?|featuring)\s+[^)\]]+[)\]]/gi," ")
       .replace(/[^\p{L}\p{N}]+/gu,"");
   }
-  async function requestLrclib(url,requestId){
+  async function requestLrclib(url,requestId,signal){
     const perform=async function(){
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      if(signal&&signal.aborted)return null;
       const cooldown=lyricsRetryAfterAt-Date.now();
       if(cooldown>0)throw new Error("Lyrics service is busy. Try again in "+Math.ceil(cooldown/1000)+" seconds.");
       const spacing=Math.max(0,1350-(Date.now()-lyricsLastRequestAt));
       if(spacing)await new Promise(function(resolve){setTimeout(resolve,spacing)});
-      lyricsLastRequestAt=Date.now();
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-      const response=await fetch(url,{
-        method:"GET",
-        headers:{
-          "Accept":"application/json",
-          "Lrclib-Client":"Sonic Boom/1.0 (https://github.com/shagun299/jiosaavn-api-)"
-        }
-      });
-      if(response.status===404)return null;
-      if(response.status===429||response.status===503){
-        const retry=response.headers.get("Retry-After");
-        let waitMs=Number(retry)*1000;
-        if(!Number.isFinite(waitMs)||waitMs<=0){const retryDate=Date.parse(retry||"");waitMs=Number.isFinite(retryDate)?Math.max(0,retryDate-Date.now()):5000}
-        if(waitMs<=0)waitMs=5000;
-        lyricsRetryAfterAt=Math.max(lyricsRetryAfterAt,Date.now()+waitMs);
-        throw new Error("Lyrics service is busy. Try again in "+Math.ceil(waitMs/1000)+" seconds.");
+      if(signal&&signal.aborted)return null;
+      lyricsLastRequestAt=Date.now();
+
+      const controller=new AbortController();
+      const abortFromParent=function(){controller.abort()};
+      if(signal){
+        signal.addEventListener("abort",abortFromParent,{once:true});
+        if(signal.aborted)controller.abort();
       }
-      if(!response.ok)throw new Error("Lyrics service returned status "+response.status+".");
-      const type=response.headers.get("content-type")||"";
-      if(type.indexOf("json")===-1)throw new Error("Lyrics service returned an unexpected response.");
-      return response.json();
+      const timeout=setTimeout(function(){controller.abort()},8500);
+      try{
+        const response=await fetch(url,{
+          method:"GET",
+          headers:{
+            "Accept":"application/json",
+            "Lrclib-Client":"Sonic Boom/1.0 (https://github.com/shagun299/jiosaavn-api-)"
+          },
+          signal:controller.signal
+        });
+        if(response.status===404)return null;
+        if(response.status===429||response.status===503){
+          const retry=response.headers.get("Retry-After");
+          let waitMs=Number(retry)*1000;
+          if(!Number.isFinite(waitMs)||waitMs<=0){const retryDate=Date.parse(retry||"");waitMs=Number.isFinite(retryDate)?Math.max(0,retryDate-Date.now()):5000}
+          if(waitMs<=0)waitMs=5000;
+          lyricsRetryAfterAt=Math.max(lyricsRetryAfterAt,Date.now()+waitMs);
+          throw new Error("Lyrics service is busy. Try again in "+Math.ceil(waitMs/1000)+" seconds.");
+        }
+        if(!response.ok)throw new Error("Lyrics service returned status "+response.status+".");
+        const type=response.headers.get("content-type")||"";
+        if(type.indexOf("json")===-1)throw new Error("Lyrics service returned an unexpected response.");
+        return await response.json();
+      }finally{
+        clearTimeout(timeout);
+        if(signal)signal.removeEventListener("abort",abortFromParent);
+      }
     };
     const pending=lyricsRequestQueue.then(perform,perform);
     lyricsRequestQueue=pending.then(function(){return undefined},function(){return undefined});
@@ -6687,18 +6736,30 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     });
     return bestScore>=75?best:null;
   }
-  async function fetchNativeJioSaavnLyrics(track,requestId){
-    if(!track||!track.id)return null;
+  async function fetchNativeJioSaavnLyrics(track,requestId,signal){
+    if(!track||!track.id||signal&&signal.aborted)return null;
+    const controller=new AbortController();
+    const abortFromParent=function(){controller.abort()};
+    if(signal){
+      signal.addEventListener("abort",abortFromParent,{once:true});
+      if(signal.aborted)controller.abort();
+    }
+    const timeout=setTimeout(function(){controller.abort()},6000);
     try{
-      const response=await fetch("/api/songs/"+encodeURIComponent(String(track.id))+"/lyrics",{
+      const endpoint=API_BASE+"/api/songs/"+encodeURIComponent(String(track.id))+"/lyrics";
+      const response=await fetch(endpoint,{
         method:"GET",
-        headers:{accept:"application/json"}
+        headers:{accept:"application/json"},
+        signal:controller.signal
       });
       if(!response.ok)return null;
       const body=await response.json();
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      if(signal&&signal.aborted)return null;
+      if(body&&body.success===false)return null;
       const data=body&&body.data;
-      const lyrics=String(data&&data.lyrics||"").trim();
+      if(!data||data.hasLyrics===false)return null;
+      const lyrics=String(data.lyrics||"").trim();
       if(!lyrics)return null;
       const timed=parseSyncedLyrics(lyrics);
       return {
@@ -6714,9 +6775,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       };
     }catch(error){
       return null;
+    }finally{
+      clearTimeout(timeout);
+      if(signal)signal.removeEventListener("abort",abortFromParent);
     }
   }
-  async function fetchLyricsRecord(track,requestId){
+  async function fetchLyricsRecord(track,requestId,signal){
     const title=String(track.title||"").trim();
     const artist=String(track.artist||"").trim();
     if(!title||!artist)throw new Error("This track has incomplete title or artist information.");
@@ -6725,25 +6789,38 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(album)exactParams.set("album_name",album);
     const duration=Number(track.duration)||0;
     if(duration>0&&duration<=3600)exactParams.set("duration",String(Math.round(duration)));
-    let exact=null,match=null,lrclibError=null;
+
+    // Ask both providers at once. Prefer timed lyrics, then the official JioSaavn text.
+    const results=await Promise.allSettled([
+      fetchNativeJioSaavnLyrics(track,requestId,signal),
+      requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId,signal)
+    ]);
+    if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+    if(signal&&signal.aborted)return null;
+    const native=results[0].status==="fulfilled"?results[0].value:null;
+    const exact=results[1].status==="fulfilled"?results[1].value:null;
+    const lrclibError=results[1].status==="rejected"?results[1].reason:null;
+
+    if(exact&&exact.syncedLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
+    if(native&&native.syncedLyrics)return native;
+    if(native&&native.plainLyrics)return native;
+    if(exact&&exact.plainLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
+
+    // Use LRCLIB search only when neither direct provider has lyrics.
     try{
-      exact=await requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId);
-      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-      if(exact&&exact.syncedLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
       const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-      const results=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId);
+      const matches=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,signal);
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-      match=chooseLrclibMatch(results,track);
+      if(signal&&signal.aborted)return null;
+      const match=chooseLrclibMatch(matches,track);
       if(match&&match.syncedLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
+      if(match&&match.plainLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
     }catch(error){
       if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-      lrclibError=error;
+      if(signal&&signal.aborted)return null;
+      if(lrclibError)throw lrclibError;
+      throw error;
     }
-    const native=await fetchNativeJioSaavnLyrics(track,requestId);
-    if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-    if(native)return native;
-    if(exact&&exact.plainLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
-    if(match&&match.plainLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
     if(lrclibError)throw lrclibError;
     return null;
   }
@@ -6796,7 +6873,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const cover=$("#lyricsCover"),title=$("#lyricsTitle"),artist=$("#lyricsArtist");
     const status=$("#lyricsStatus"),content=$("#lyricsContent"),retry=$("#lyricsRetry");
     if(!cover||!title||!artist||!status||!content||!retry)return;
-    stopLyricsAutoScroll();
+    stopLyricsAutoScroll(true);
+    lyricsLineNodes=[];
     if(track){
       cover.src=track.image||"";
       title.textContent=track.title||"Unknown track";
@@ -6804,16 +6882,18 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }else{
       cover.removeAttribute("src");title.textContent="Choose a song";artist.textContent="Lyrics will follow the music.";
     }
-const source=$("#lyricsSource");
+    const source=$("#lyricsSource");
     if(source){
       const provider=lyricsRecord&&lyricsRecord.lyricsSource==="JioSaavn"
         ?lyricsText("JioSaavn lyrics","JioSaavn लिरिक्स")
-        :lyricsText("Lyrics provided by LRCLIB","LRCLIB से लिरिक्स");
+        :lyricsRecord&&lyricsRecord.lyricsSource==="LRCLIB"
+          ?lyricsText("Lyrics provided by LRCLIB","LRCLIB से लिरिक्स")
+          :lyricsText("Lyrics source unavailable","लिरिक्स स्रोत उपलब्ध नहीं");
       const copyright=lyricsRecord&&(lyricsRecord.lyricsCopyright||lyricsRecord.copyright);
       source.textContent=provider+(copyright?" · "+String(copyright):"");
       source.title=copyright?String(copyright):provider;
     }
-        retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
+    retry.hidden=!(lyricsMode==="not-found"||lyricsMode==="error");
     status.classList.toggle("is-synced",lyricsMode==="synced");
     if(lyricsMode==="loading"){
       status.textContent=lyricsText("Loading","लोड हो रहे हैं");
@@ -6823,6 +6903,7 @@ const source=$("#lyricsSource");
       content.innerHTML='<div class="lyrics-lines">'+lyricsLines.map(function(line,index){
         return '<button class="lyric-line" type="button" data-action="seek-lyrics" data-seconds="'+line.time.toFixed(3)+'" data-lyrics-index="'+index+'"><span class="lyric-line-time">'+formatTime(line.time)+'</span>'+esc(line.text)+'</button>';
       }).join("")+'</div>';
+      lyricsLineNodes=Array.from(content.querySelectorAll(".lyric-line"));
     }else if(lyricsMode==="plain"){
       status.textContent=lyricsText("Plain lyrics","साधारण लिरिक्स");
       content.innerHTML='<div class="lyrics-plain">'+lyricsPlainLines.map(function(line){return '<p>'+esc(line)+'</p>'}).join("")+'</div>';
@@ -6839,68 +6920,64 @@ const source=$("#lyricsSource");
       status.textContent=lyricsText("Waiting","इंतज़ार");
       content.innerHTML=renderLyricsPlaceholder("captions",lyricsText("Your song, your words","आपका गाना, आपके लिरिक्स"),lyricsText("Start playing a track to load its lyrics.","लिरिक्स देखने के लिए कोई गाना चलाएँ।"));
     }
-    lyricsActiveIndex=-1;
-    if(lyricsMode==="synced")syncLyricsToTime(audio.currentTime||0,true);
+    if(lyricsMode==="synced")syncLyricsToTime(audio.currentTime||0,true,true);
     updateLyricsButtonState();
-    icons();
+    icons(content);
+    bindLyricsAutoScrollInteractions();
   }
-  function stopLyricsAutoScroll(){
-    if(lyricsScrollFrame)cancelAnimationFrame(lyricsScrollFrame);
-    lyricsScrollFrame=0;
-    lyricsScrollTarget=null;
-    lyricsScrollLastFrame=0;
-    lyricsScrollVelocity=0;
-  }
-  function scheduleLyricsAutoScroll(line){
-    const content=$("#lyricsContent");
-    if(!content||!line)return;
-    lyricsScrollTarget=line;
-    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      const contentRect=content.getBoundingClientRect();
-      const lineRect=line.getBoundingClientRect();
-      const target=content.scrollTop+lineRect.top-contentRect.top-content.clientTop-content.clientHeight*.46+lineRect.height*.5;
-      content.scrollTop=Math.max(0,Math.min(content.scrollHeight-content.clientHeight,target));
-      stopLyricsAutoScroll();
-      return;
+  function stopLyricsAutoScroll(resetPause){
+    if(lyricsAutoScrollResumeTimer){
+      clearTimeout(lyricsAutoScrollResumeTimer);
+      lyricsAutoScrollResumeTimer=0;
     }
-    if(lyricsScrollFrame)return;
-    const animate=function(timestamp){
-      lyricsScrollFrame=0;
-      const targetLine=lyricsScrollTarget;
-      const activeContent=$("#lyricsContent");
-      const modal=$("#lyricsModal");
-      if(!targetLine||!activeContent||!targetLine.isConnected||!modal||!modal.classList.contains("open")){
-        stopLyricsAutoScroll();
-        return;
-      }
-      const contentRect=activeContent.getBoundingClientRect();
-      const lineRect=targetLine.getBoundingClientRect();
-      const desired=activeContent.scrollTop+lineRect.top-contentRect.top-activeContent.clientTop-activeContent.clientHeight*.46+lineRect.height*.5;
-      const maxScroll=Math.max(0,activeContent.scrollHeight-activeContent.clientHeight);
-      const clamped=Math.max(0,Math.min(maxScroll,desired));
-      const delta=clamped-activeContent.scrollTop;
-      const now=Number(timestamp)||0;
-      const elapsed=lyricsScrollLastFrame?Math.max(1,Math.min(34,now-lyricsScrollLastFrame)):16.7;
-      lyricsScrollLastFrame=now;
-      const dt=elapsed/1000;
-      const springFrequency=18;
-      const dampingRatio=1.02;
-      const acceleration=delta*springFrequency*springFrequency-2*dampingRatio*springFrequency*lyricsScrollVelocity;
-      lyricsScrollVelocity+=acceleration*dt;
-      const next=activeContent.scrollTop+lyricsScrollVelocity*dt;
-      activeContent.scrollTop=Math.max(0,Math.min(maxScroll,next));
-      if(Math.abs(clamped-activeContent.scrollTop)<.7&&Math.abs(lyricsScrollVelocity)<7){
-        activeContent.scrollTop=clamped;
-        lyricsScrollTarget=null;
-        lyricsScrollLastFrame=0;
-        lyricsScrollVelocity=0;
-        return;
-      }
-      lyricsScrollFrame=requestAnimationFrame(animate);
-    };
-    lyricsScrollFrame=requestAnimationFrame(animate);
+    if(resetPause)lyricsAutoScrollPausedUntil=0;
+    const content=$("#lyricsContent");
+    if(content&&typeof content.scrollTo==="function"){
+      content.scrollTo({top:content.scrollTop,behavior:"auto"});
+    }
   }
-  function syncLyricsToTime(seconds,force){
+  function pauseLyricsAutoScroll(){
+    const modal=$("#lyricsModal");
+    if(!modal||!modal.classList.contains("open"))return;
+    lyricsAutoScrollPausedUntil=Date.now()+4800;
+    const content=$("#lyricsContent");
+    if(content&&typeof content.scrollTo==="function"){
+      content.scrollTo({top:content.scrollTop,behavior:"auto"});
+    }
+    if(lyricsAutoScrollResumeTimer)clearTimeout(lyricsAutoScrollResumeTimer);
+    lyricsAutoScrollResumeTimer=setTimeout(function(){
+      lyricsAutoScrollResumeTimer=0;
+      if(Date.now()<lyricsAutoScrollPausedUntil)return;
+      lyricsAutoScrollPausedUntil=0;
+      const current=$("#lyricsModal");
+      if(current&&current.classList.contains("open")&&lyricsMode==="synced"){
+        syncLyricsToTime(audio.currentTime||0,true,false);
+      }
+    },4850);
+  }
+  function bindLyricsAutoScrollInteractions(){
+    const content=$("#lyricsContent");
+    if(!content||content.dataset.autoScrollBound==="true")return;
+    content.dataset.autoScrollBound="true";
+    content.addEventListener("wheel",pauseLyricsAutoScroll,{passive:true});
+    content.addEventListener("touchstart",pauseLyricsAutoScroll,{passive:true});
+    content.addEventListener("pointerdown",pauseLyricsAutoScroll,{passive:true});
+  }
+  function scheduleLyricsAutoScroll(line,immediate){
+    const content=$("#lyricsContent");
+    if(!content||!line||Date.now()<lyricsAutoScrollPausedUntil)return;
+    const contentRect=content.getBoundingClientRect();
+    const lineRect=line.getBoundingClientRect();
+    const desired=content.scrollTop+lineRect.top-contentRect.top-content.clientTop+(lineRect.height-content.clientHeight)/2;
+    const maxScroll=Math.max(0,content.scrollHeight-content.clientHeight);
+    const target=Math.max(0,Math.min(maxScroll,desired));
+    if(Math.abs(target-content.scrollTop)<12)return;
+    const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior=immediate||reducedMotion?"auto":"smooth";
+    if(typeof content.scrollTo==="function")content.scrollTo({top:target,behavior:behavior});
+    else content.scrollTop=target;
+  }
+  function syncLyricsToTime(seconds,force,immediate){
     const modal=$("#lyricsModal");
     if(!modal||!modal.classList.contains("open")||lyricsMode!=="synced"||!lyricsLines.length)return;
     let low=0,high=lyricsLines.length-1,active=-1;
@@ -6909,28 +6986,35 @@ const source=$("#lyricsSource");
       if(lyricsLines[middle].time<=seconds){active=middle;low=middle+1}else high=middle-1;
     }
     if(!force&&active===lyricsActiveIndex)return;
-    const content=$("#lyricsContent");
-    if(!content)return;
-    if(lyricsActiveIndex>=0){
-      const previousStart=Math.max(0,lyricsActiveIndex-2);
-      const previousEnd=Math.min(lyricsLines.length-1,lyricsActiveIndex+2);
+    const previous=lyricsActiveIndex;
+    if(previous>=0){
+      const previousStart=Math.max(0,previous-2);
+      const previousEnd=Math.min(lyricsLineNodes.length-1,previous+2);
       for(let index=previousStart;index<=previousEnd;index++){
-        const previous=$('[data-lyrics-index="'+index+'"]',content);
-        if(previous){previous.classList.remove("active","near");previous.removeAttribute("aria-current")}
+        const line=lyricsLineNodes[index];
+        if(!line)continue;
+        line.classList.remove("active","near");
+        line.removeAttribute("aria-current");
       }
     }
     lyricsActiveIndex=active;
     if(active>=0){
       const focusStart=Math.max(0,active-2);
-      const focusEnd=Math.min(lyricsLines.length-1,active+2);
+      const focusEnd=Math.min(lyricsLineNodes.length-1,active+2);
       for(let index=focusStart;index<=focusEnd;index++){
-        const line=$('[data-lyrics-index="'+index+'"]',content);
+        const line=lyricsLineNodes[index];
         if(!line)continue;
-        if(index===active){line.classList.add("active");line.setAttribute("aria-current","true")}
-        else{line.classList.add("near");line.removeAttribute("aria-current")}
+        if(index===active){
+          line.classList.add("active");
+          line.removeAttribute("near");
+          line.setAttribute("aria-current","true");
+        }else{
+          line.classList.add("near");
+          line.removeAttribute("aria-current");
+        }
       }
-      const current=$('[data-lyrics-index="'+active+'"]',content);
-      if(current)scheduleLyricsAutoScroll(current);
+      const current=lyricsLineNodes[active];
+      if(current)scheduleLyricsAutoScroll(current,!!immediate);
     }else{
       stopLyricsAutoScroll();
     }
@@ -6940,8 +7024,15 @@ const source=$("#lyricsSource");
     const key=lyricsTrackKeyFor(track);
     if(!key)return;
     if(!force&&lyricsTrackKey===key&&lyricsMode!=="idle")return;
+
+    if(lyricsFetchAbortController){
+      lyricsFetchAbortController.abort();
+      lyricsFetchAbortController=null;
+    }
+    stopLyricsAutoScroll(true);
     const request=++lyricsRequestId;
     lyricsTrackKey=key;lyricsTrack=track;lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsErrorMessage="";lyricsActiveIndex=-1;
+    lyricsLineNodes=[];
     lyricsMode="loading";
     if(force)lyricsCache.delete(key);
     if(!force&&lyricsCache.has(key)){
@@ -6949,18 +7040,22 @@ const source=$("#lyricsSource");
       applyLyricsRecord(cached);
       return;
     }
+    const controller=new AbortController();
+    lyricsFetchAbortController=controller;
     renderLyricsPanel();
     try{
-      const record=await fetchLyricsRecord(track,request);
-      if(request!==lyricsRequestId||lyricsTrackKey!==key)return;
+      const record=await fetchLyricsRecord(track,request,controller.signal);
+      if(request!==lyricsRequestId||lyricsTrackKey!==key||controller.signal.aborted)return;
       lyricsCache.set(key,record);
       if(lyricsCache.size>80)lyricsCache.delete(lyricsCache.keys().next().value);
       applyLyricsRecord(record);
     }catch(error){
-      if(request!==lyricsRequestId||lyricsTrackKey!==key)return;
+      if(request!==lyricsRequestId||lyricsTrackKey!==key||controller.signal.aborted)return;
       lyricsMode="error";
       lyricsErrorMessage=error&&error.message?error.message:"Lyrics service is temporarily unavailable.";
       renderLyricsPanel();
+    }finally{
+      if(lyricsFetchAbortController===controller)lyricsFetchAbortController=null;
     }
   }
   function applyLyricsRecord(record){
@@ -7026,6 +7121,7 @@ const source=$("#lyricsSource");
       loadLyricsForTrack(track,false);
     }else if(lyricsTrackKey!==lyricsTrackKeyFor(track)){
       lyricsRequestId++;
+      if(lyricsFetchAbortController){lyricsFetchAbortController.abort();lyricsFetchAbortController=null}
       lyricsTrackKey=lyricsTrackKeyFor(track);
       lyricsTrack=track;
       lyricsMode="idle";lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsActiveIndex=-1;
