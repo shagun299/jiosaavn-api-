@@ -4147,27 +4147,12 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           </div>
           <div class="np-settings-card">
             <div class="np-settings-list">
-              <label class="np-setting-row" title="Streaming quality">
-                <span class="np-setting-row-icon"><i data-lucide="audio-lines"></i></span>
-                <span class="np-setting-row-copy"><strong>Audio quality</strong><small>Streaming quality</small></span>
-                <span class="np-setting-value"><select id="qualitySelect" aria-label="Streaming quality"><option>Auto quality</option></select></span>
-              </label>
-              <label class="np-setting-row" title="Playback speed">
-                <span class="np-setting-row-icon"><i data-lucide="gauge"></i></span>
-                <span class="np-setting-row-copy"><strong>Playback speed</strong><small>Choose your listening pace</small></span>
-                <span class="np-setting-value"><select id="speedSelect" aria-label="Playback speed"><option value="1">1× speed</option><option value="0.75">0.75×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></span>
-              </label>
-              <label class="np-setting-row" title="Sleep timer">
+<label class="np-setting-row" title="Sleep timer">
                 <span class="np-setting-row-icon"><i data-lucide="moon"></i></span>
                 <span class="np-setting-row-copy"><strong>Sleep timer</strong><small>Stop playback automatically</small></span>
                 <span class="np-setting-value"><select id="sleepSelect" aria-label="Sleep timer"><option value="0">Off</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></span>
               </label>
-              <label class="np-setting-row" title="Crossfade">
-                <span class="np-setting-row-icon"><i data-lucide="blend"></i></span>
-                <span class="np-setting-row-copy"><strong>Crossfade</strong><small>Blend songs into each other</small></span>
-                <span class="np-setting-value"><select id="crossfadeSelect" aria-label="Crossfade duration" title="Crossfade between songs"><option value="0">Off</option><option value="3">3 sec</option><option value="5">5 sec</option><option value="8">8 sec</option><option value="12">12 sec</option></select></span>
-              </label>
-            </div>
+</div>
           </div>
         </section>
       </div>
@@ -4228,6 +4213,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           <button class="filter-chip" id="hapticsToggle" data-action="toggle-haptics" aria-pressed="false">Haptic feedback: Off</button>
         </div>
         <p class="settings-note" data-i18n="hapticsNote">Optional vibration feedback on supported mobile browsers.</p>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Playback</div>
+        <div class="settings-options">
+          <button class="filter-chip" id="crossfadeToggle" data-action="toggle-crossfade" aria-pressed="false">Crossfade: Off</button>
+        </div>
+        <p class="settings-note">Blend the end of one song into the next. Crossfade duration is 5 seconds.</p>
       </div>
       <div class="settings-section">
         <div class="settings-label">Listening data</div>
@@ -4326,7 +4318,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     bands:savedAudioSettings&&Array.isArray(savedAudioSettings.bands)?savedAudioSettings.bands:[],
     dolbyAtmos:!!(savedAudioSettings&&savedAudioSettings.dolbyAtmos),
     preset:savedAudioSettings&&supportedAudioPresets.includes(savedAudioSettings.preset)?savedAudioSettings.preset:"Flat",
-    crossfadeSeconds:savedAudioSettings&&savedAudioSettings.crossfadeSeconds
+    crossfadeEnabled:savedAudioSettings&&typeof savedAudioSettings.crossfadeEnabled==="boolean"?savedAudioSettings.crossfadeEnabled:Number(savedAudioSettings&&savedAudioSettings.crossfadeSeconds)>0
   };
   // Rewrite only supported settings so removed audio effects cannot survive in old browser storage.
   try{localStorage.setItem("sonora-audio-settings",JSON.stringify(storedAudioSettings))}catch(e){}
@@ -4334,7 +4326,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     bands:EQ_FREQUENCIES.map(function(_,index){const value=storedAudioSettings&&storedAudioSettings.bands&&storedAudioSettings.bands[index];return Math.max(-12,Math.min(12,Math.round(Number(value)||0)))}),
     dolbyAtmos:!!(storedAudioSettings&&storedAudioSettings.dolbyAtmos),
     preset:storedAudioSettings&&storedAudioSettings.preset||"Flat",
-    crossfadeSeconds:[0,3,5,8,12].includes(Number(storedAudioSettings&&storedAudioSettings.crossfadeSeconds))?Number(storedAudioSettings.crossfadeSeconds):0
+    crossfadeEnabled:!!(storedAudioSettings&&storedAudioSettings.crossfadeEnabled)
   };
   const trackMap=new Map();
   const originalArtworkCache=read("sonora-original-artwork",{});
@@ -4594,7 +4586,14 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     merger.connect(spatialMix);
     return {splitter:splitter,merger:merger};
   }
-  function saveAudioSettings(){save("sonora-audio-settings",audioSettings)}
+   function saveAudioSettings(){save("sonora-audio-settings",audioSettings)}
+   function updateCrossfadeToggleUI(){
+     const toggle=$("#crossfadeToggle");if(!toggle)return;
+     const enabled=!!audioSettings.crossfadeEnabled;
+     toggle.textContent="Crossfade: "+(enabled?"On":"Off");
+     toggle.classList.toggle("active",enabled);
+     toggle.setAttribute("aria-pressed",String(enabled));
+   }
   function applyAudioSettings(){
     if(!audioGraph||!audioContext)return;
     const now=audioContext.currentTime;
@@ -6819,8 +6818,6 @@ const source=$("#lyricsSource");
       // original tap is still a valid browser user gesture (important on mobile Chrome).
       if(streams.length){
         state.streams=streams;
-        const select=$("#qualitySelect");
-        select.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
         let started=false,lastError=null;
         for(let index=0;index<streams.length;index++){
           if(request!==playRequestId)return;
@@ -6837,8 +6834,6 @@ const source=$("#lyricsSource");
         streams.sort(function(a,b){return qualityScore(b.quality)-qualityScore(a.quality)});
         if(!streams.length)throw new Error("No playable stream is available for this result.");
         state.streams=streams;
-        const select=$("#qualitySelect");
-        select.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
         let started=false,lastError=null;
         for(let index=0;index<streams.length;index++){
           if(request!==playRequestId)return;
@@ -6882,11 +6877,6 @@ const source=$("#lyricsSource");
         const known=new Set(streams.map(function(item){return streamUrl(item)}));
         refreshed.forEach(function(item){if(item.url&&!known.has(item.url)){known.add(item.url);streams.push(item)}});
         state.streams=streams;
-        const qualitySelect=$("#qualitySelect");
-        if(qualitySelect){
-          qualitySelect.innerHTML=streams.map(function(item,index){return '<option value="'+index+'">'+esc(item.quality||("Stream "+(index+1)))+'</option>'}).join("");
-          qualitySelect.value=String(state.streamIndex);
-        }
       }catch(error){}
     }
     if(request!==playRequestId||player!==audio||state.current!==track)return false;
@@ -6900,7 +6890,6 @@ const source=$("#lyricsSource");
       if(request!==playRequestId||player!==audio||state.current!==track)return false;
       const stream=streams[index];if(!streamUrl(stream))continue;
       state.streamIndex=index;
-      const select=$("#qualitySelect");if(select)select.value=String(index);
       player.pause();
       const restorePosition=function(){
         player.removeEventListener("loadedmetadata",restorePosition);
@@ -6970,9 +6959,9 @@ const source=$("#lyricsSource");
     if(index===activeIndex&&state.queue.length>1)return null;
     return {track:state.queue[index],index:index};
   }
-  async function crossfadeToTrack(track,index,seconds){
-    if(!track||crossfadeInProgress)return;
-    const duration=Math.max(.25,Math.min(12,Number(seconds)||audioSettings.crossfadeSeconds||3));
+  async function crossfadeToTrack(track,index){
+     if(!track||crossfadeInProgress)return;
+     const duration=5;
     crossfadeInProgress=true;
     const request=++crossfadeRequest,outgoing=audio,incoming=audioDecks[1-activeDeckIndex];
     try{
@@ -7015,11 +7004,6 @@ const source=$("#lyricsSource");
       }
       track.title=cleanTrackTitle(track.title);
       state.current=track;state.queueIndex=index;state.streams=streams;state.streamIndex=0;
-      const qualitySelect=$("#qualitySelect");
-      if(qualitySelect){
-        qualitySelect.innerHTML=streams.map(function(item,streamIndex){return '<option value="'+streamIndex+'">'+esc(item.quality||("Stream "+(streamIndex+1)))+'</option>'}).join("");
-        qualitySelect.value="0";
-      }
       state.streamSwitching=false;
       if(detail){
         const cover=imageOf(detail.image)||imageOf(detail.thumbnail)||imageOf(detail.more_info&&detail.more_info.image);
@@ -7037,13 +7021,13 @@ const source=$("#lyricsSource");
     }
   }
   function maybeStartCrossfade(){
-    if(!audioSettings.crossfadeSeconds||crossfadeInProgress||audio.paused||state.repeat==="one")return;
-    const duration=Number(audio.duration)||0;if(!duration)return;
-    const remaining=duration-(Number(audio.currentTime)||0);
-    if(remaining<=audioSettings.crossfadeSeconds&&remaining>.15){
-      const target=nextQueueTarget();
-      if(target)crossfadeToTrack(target.track,target.index,audioSettings.crossfadeSeconds);
-    }
+    if(!audioSettings.crossfadeEnabled||crossfadeInProgress||audio.paused||state.repeat==="one")return;
+     const duration=Number(audio.duration)||0;if(!duration)return;
+     const remaining=duration-(Number(audio.currentTime)||0);
+     if(remaining<=5&&remaining>.15){
+       const target=nextQueueTarget();
+       if(target)crossfadeToTrack(target.track,target.index);
+     }
   }
   function syncQueueCurrentIndex(){
     if(!state.current){state.queueIndex=-1;return -1}
@@ -7098,7 +7082,7 @@ const source=$("#lyricsSource");
   function nextTrack(useCrossfade){
     const target=nextQueueTarget();
     if(!target){updatePlayButtons();return false}
-    if(useCrossfade&&audioSettings.crossfadeSeconds>0){crossfadeToTrack(target.track,target.index,audioSettings.crossfadeSeconds);return true}
+    if(useCrossfade&&audioSettings.crossfadeEnabled){crossfadeToTrack(target.track,target.index);return true}
     state.queueIndex=target.index;playTrack(target.track);return true;
   }
   function previousTrack(){
@@ -7299,8 +7283,14 @@ const source=$("#lyricsSource");
       saveAudioSettings();applyAudioSettings();updateAudioEffectsUI();
       toast(audioSettings.dolbyAtmos?"Dolby Atmos spatial mode on":"Dolby Atmos spatial mode off");
     }else if(action==="eq-preset")setEqualizerPreset(node&&node.dataset?node.dataset.preset:"");
-    else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");}
-    else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
+    else if(action==="open-settings"){$("#settingsModal").classList.add("open");$("#settingsModal").setAttribute("aria-hidden","false");updateCrossfadeToggleUI();}
+     else if(action==="toggle-crossfade"){
+       audioSettings.crossfadeEnabled=!audioSettings.crossfadeEnabled;
+       if(!audioSettings.crossfadeEnabled)cancelCrossfade();
+       saveAudioSettings();updateCrossfadeToggleUI();
+       toast(audioSettings.crossfadeEnabled?"Crossfade on · 5 seconds":"Crossfade off");
+     }
+     else if(action==="close-settings"){$("#settingsModal").classList.remove("open");$("#settingsModal").setAttribute("aria-hidden","true");}
     else if(action==="toggle-language"){setLanguage(state.language==="en"?"hi":"en");toast(state.language==="hi"?"भाषा हिन्दी है":"Language set to English")}
     else if(action==="toggle-theme"){setTheme(state.theme==="dark"?"light":"dark")}
     else if(action==="theme-dark"){setTheme("dark");toast("Dark appearance")}
@@ -7436,28 +7426,6 @@ const source=$("#lyricsSource");
   function seek(input){if(audio.duration){audio.currentTime=(Number(input.value)/1000)*audio.duration;updateTimelineWaves()}}
   $("#dockSeek").addEventListener("input",function(event){seek(event.target)});
   $("#npSeek").addEventListener("input",function(event){seek(event.target)});
-  $("#qualitySelect").addEventListener("change",function(){
-    const stream=state.streams[Number(this.value)];if(!stream)return;
-    const time=audio.currentTime,wasPlaying=!audio.paused;
-    audio.src=stream.url;audio.load();
-    audio.addEventListener("loadedmetadata",function restore(){
-      audio.currentTime=time;if(wasPlaying)audio.play().catch(function(){});
-      audio.removeEventListener("loadedmetadata",restore);
-    });
-  });
-  $("#speedSelect").addEventListener("change",function(event){
-    const rate=Number(event.target.value)||1;
-    audioDecks.forEach(function(player){player.playbackRate=rate});
-    toast("Playback speed "+rate+"×");
-  });
-  $("#crossfadeSelect").value=String(audioSettings.crossfadeSeconds);
-  $("#crossfadeSelect").addEventListener("change",function(){
-    audioSettings.crossfadeSeconds=[0,3,5,8,12].includes(Number(this.value))?Number(this.value):0;saveAudioSettings();
-    if(audioSettings.crossfadeSeconds>0&&!ensureAudioGraph()){
-      audioSettings.crossfadeSeconds=0;this.value="0";saveAudioSettings();toast("Crossfade is unavailable in this browser.");return;
-    }
-    cancelCrossfade();toast(audioSettings.crossfadeSeconds?"Crossfade set to "+audioSettings.crossfadeSeconds+" seconds":"Crossfade off");
-  });
   $("#sleepSelect").addEventListener("change",function(){
     clearTimeout(sleepTimerId);const minutes=Number(this.value);
     if(!minutes){toast("Sleep timer off");return}
@@ -7483,7 +7451,7 @@ const source=$("#lyricsSource");
     });
     player.addEventListener("play",function(){
       if(player!==audio)return;
-      const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeSeconds>0||audioSettings.bands.some(function(value){return value!==0});
+      const savedEffectsActive=audioSettings.dolbyAtmos||audioSettings.crossfadeEnabled||audioSettings.bands.some(function(value){return value!==0});
       if(savedEffectsActive&&!audioGraph)ensureAudioGraph();
       resumeAudioContext(true);
       if("mediaSession" in navigator){try{navigator.mediaSession.playbackState="playing"}catch(error){}}
@@ -7613,7 +7581,7 @@ const source=$("#lyricsSource");
   setupPremiumGestures();
   buildTimelineWaves();
   updatePlaybackControlUI();
-  setTheme(state.theme);setLanguage(state.language);refreshSidebar();refreshProfileTrigger();audioDecks.forEach(function(player){player.volume=.8});renderHome();icons();
+  setTheme(state.theme);setLanguage(state.language);refreshSidebar();refreshProfileTrigger();updateCrossfadeToggleUI();audioDecks.forEach(function(player){player.volume=.8});renderHome();icons();
   if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("/sw.js").catch(function(){})}
 })();
 
