@@ -6562,7 +6562,8 @@ const source=$("#lyricsSource");
     $("#dockTitle").textContent=track.title;
     $("#dockArtist").textContent=track.artist||"Unknown artist";
     $("#npCover").src=track.image||"";
-    setAmbientArtwork(track.image||"");
+    // Keep palette extraction and background styling isolated from playback state.
+    try{setAmbientArtwork(track.image||"")}catch(artworkError){console.warn("Ambient artwork update skipped.",artworkError)}
     $("#npTitle").textContent=track.title;
     $("#npArtist").textContent=track.artist||"Unknown artist";
     $("#npAlbum").textContent=track.album||"";
@@ -6623,7 +6624,9 @@ const source=$("#lyricsSource");
       const found=state.queue.findIndex(function(item){return String(item.id)===String(track.id)});
       if(found>=0)state.queueIndex=found;else{state.queue=[track];state.queueIndex=0}
     }
-    state.current=track;state.streams=[];state.streamIndex=-1;state.streamSwitching=true;updatePlayerUI();
+    state.current=track;state.streams=[];state.streamIndex=-1;state.streamSwitching=true;
+    // A non-critical artwork/UI error must never prevent the audio request from starting.
+    try{updatePlayerUI()}catch(uiError){console.warn("Player UI update failed; continuing playback.",uiError)}
     try{
       toast("Loading "+track.title+"…");
       let streams=(track.downloadUrl||[]).filter(function(item){return item&&item.url}).slice();
@@ -7009,7 +7012,13 @@ const source=$("#lyricsSource");
     else if(action==="close-player"){$("#nowPlaying").classList.remove("open");$("#nowPlaying").setAttribute("aria-hidden","true");}
     else if(action==="toggle-play"){
       if(!state.current){toast("Choose a song first.");return}
-      if(audio.paused)audio.play().catch(function(){toast("Playback could not start.")});else audio.pause();
+      if(audio.paused){
+        if(!audio.currentSrc&&!audio.src){playTrack(state.current);return}
+        audio.play().catch(function(error){
+          if(!audio.currentSrc&&!audio.src)playTrack(state.current);
+          else toast(error&&error.name==="NotAllowedError"?"Tap Play again to allow audio playback.":"Playback could not start. Try another track.");
+        });
+      }else audio.pause();
     }else if(action==="next")nextTrack(true);
     else if(action==="previous")previousTrack();
     else if(action==="shuffle"){
