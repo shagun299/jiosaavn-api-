@@ -6744,7 +6744,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       signal.addEventListener("abort",abortFromParent,{once:true});
       if(signal.aborted)controller.abort();
     }
-    const timeout=setTimeout(function(){controller.abort()},6000);
+    const timeout=setTimeout(function(){controller.abort()},4500);
     try{
       const endpoint=API_BASE+"/api/songs/"+encodeURIComponent(String(track.id))+"/lyrics";
       const response=await fetch(endpoint,{
@@ -6784,45 +6784,69 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const title=String(track.title||"").trim();
     const artist=String(track.artist||"").trim();
     if(!title||!artist)throw new Error("This track has incomplete title or artist information.");
+    if(signal&&signal.aborted)return null;
     const exactParams=new URLSearchParams({track_name:title,artist_name:artist});
     const album=String(track.album||"").trim();
     if(album)exactParams.set("album_name",album);
     const duration=Number(track.duration)||0;
     if(duration>0&&duration<=3600)exactParams.set("duration",String(Math.round(duration)));
 
-    // Ask both providers at once. Prefer timed lyrics, then the official JioSaavn text.
-    const results=await Promise.allSettled([
-      fetchNativeJioSaavnLyrics(track,requestId,signal),
-      requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId,signal)
-    ]);
-    if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-    if(signal&&signal.aborted)return null;
-    const native=results[0].status==="fulfilled"?results[0].value:null;
-    const exact=results[1].status==="fulfilled"?results[1].value:null;
-    const lrclibError=results[1].status==="rejected"?results[1].reason:null;
-
-    if(exact&&exact.syncedLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
-    if(native&&native.syncedLyrics)return native;
-    if(native&&native.plainLyrics)return native;
-    if(exact&&exact.plainLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
-
-    // Use LRCLIB search only when neither direct provider has lyrics.
-    try{
-      const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
-      const matches=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,signal);
-      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-      if(signal&&signal.aborted)return null;
-      const match=chooseLrclibMatch(matches,track);
-      if(match&&match.syncedLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
-      if(match&&match.plainLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
-    }catch(error){
-      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
-      if(signal&&signal.aborted)return null;
-      if(lrclibError)throw lrclibError;
-      throw error;
+    const providerController=new AbortController();
+    const abortProviderRequests=function(){providerController.abort()};
+    if(signal){
+      signal.addEventListener("abort",abortProviderRequests,{once:true});
+      if(signal.aborted)providerController.abort();
     }
-    if(lrclibError)throw lrclibError;
-    return null;
+    const providerSignal=providerController.signal;
+    let native=null,exact=null,lrclibError=null;
+    const nativePromise=fetchNativeJioSaavnLyrics(track,requestId,providerSignal).then(function(value){
+      native=value;return value;
+    }).catch(function(){return null});
+    const exactPromise=requestLrclib("https://lrclib.net/api/get?"+exactParams.toString(),requestId,providerSignal).then(function(value){
+      exact=value;return value;
+    }).catch(function(error){
+      lrclibError=error;return null;
+    });
+    try{
+      // Return the first timed result immediately. A slow secondary provider must not hold it back.
+      let synced=null;
+      try{
+        synced=await Promise.any([
+          nativePromise.then(function(record){return record&&record.syncedLyrics?record:Promise.reject(null)}),
+          exactPromise.then(function(record){return record&&record.syncedLyrics?Object.assign({},record,{lyricsSource:"LRCLIB"}):Promise.reject(null)})
+        ]);
+      }catch(error){}
+      if(synced){
+        providerController.abort();
+        return synced;
+      }
+
+      await Promise.all([nativePromise,exactPromise]);
+      if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+      if(signal&&signal.aborted)return null;
+      if(native&&native.plainLyrics)return native;
+      if(exact&&exact.plainLyrics)return Object.assign({},exact,{lyricsSource:"LRCLIB"});
+
+      // Search is the final fallback, only when both direct lookups returned no lyrics.
+      try{
+        const searchParams=new URLSearchParams({track_name:title,artist_name:artist});
+        const matches=await requestLrclib("https://lrclib.net/api/search?"+searchParams.toString(),requestId,signal);
+        if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+        if(signal&&signal.aborted)return null;
+        const match=chooseLrclibMatch(matches,track);
+        if(match&&match.syncedLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
+        if(match&&match.plainLyrics)return Object.assign({},match,{lyricsSource:"LRCLIB"});
+      }catch(error){
+        if(typeof requestId==="number"&&requestId!==lyricsRequestId)return null;
+        if(signal&&signal.aborted)return null;
+        if(lrclibError)throw lrclibError;
+        throw error;
+      }
+      if(lrclibError)throw lrclibError;
+      return null;
+    }finally{
+      if(signal)signal.removeEventListener("abort",abortProviderRequests);
+    }
   }
   function parseSyncedLyrics(raw){
     const parsed=[],timestampPattern=/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
@@ -7006,7 +7030,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         if(!line)continue;
         if(index===active){
           line.classList.add("active");
-          line.removeAttribute("near");
+          line.classList.remove("near");
           line.setAttribute("aria-current","true");
         }else{
           line.classList.add("near");
