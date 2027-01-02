@@ -4439,7 +4439,28 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     @media(max-width:520px){.discover-more-wrap{align-items:stretch;flex-direction:column}.discover-more-wrap .secondary-btn{width:100%}}
   </style>
 </head>
-<body data-theme="light">
+<body data-theme="dark">
+  <script id="sonic-boom-theme-bootstrap">
+    (function(){
+      var theme = "light";
+      try {
+        var migrated = localStorage.getItem("sonora-visual-refresh-v2") === "true";
+        var savedTheme = localStorage.getItem("sonora-theme");
+        if (!migrated) {
+          theme = "dark";
+          localStorage.setItem("sonora-theme", "dark");
+          localStorage.setItem("sonora-visual-refresh-v2", "true");
+        } else {
+          theme = savedTheme === "dark" ? "dark" : "light";
+        }
+      } catch (error) {
+        theme = "light";
+      }
+      document.body.setAttribute("data-theme", theme);
+      var themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+    })();
+  </script>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark"><i data-lucide="audio-lines"></i></div><div><div class="brand-name">Sonic Boom</div><span class="brand-sub">YOUR SOUND, YOUR SPACE</span></div></div>
@@ -4485,19 +4506,32 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
         </div>
       </header>
       <main class="content" id="content" tabindex="-1">
-        <div class="hero">
-          <div class="hero-copy">
-            <div class="eyebrow">A LITTLE MORE YOU</div>
-            <h1>Find your<br>next favourite.</h1>
-            <p>A personal music space for the songs you love, the sounds you have not met yet, and every mood in between.</p>
-            <div class="hero-actions"><button class="primary-btn" data-action="search-prompt"><i data-lucide="play"></i> Explore music</button><button class="secondary-btn" data-page="library"><i data-lucide="library"></i> Your library</button></div>
-          </div>
-          <div class="hero-orb"></div>
-        </div>
-        <section class="section"><div class="section-head"><div><h2>Made for your moments</h2><p>Pick a mood. We will find the soundtrack.</p></div></div><div class="mood-grid"><button class="mood-card" data-query="feel good hindi songs">Feel good</button><button class="mood-card" data-query="chill indie hindi songs">Slow mornings</button><button class="mood-card" data-query="romantic hindi songs">In your feels</button><button class="mood-card" data-query="punjabi workout hits">Full energy</button></div></section>
-        <section class="section"><div class="section-head"><div><h2>Fresh finds</h2><p>A little something to get you started.</p></div><button class="text-button" data-page="search">Explore all</button></div><div id="freshFinds" class="song-list"><div class="loading">Finding your next favourite...</div></div></section>
-        <section class="section"><div class="section-head"><div><h2>Recently played</h2><p>Your listening, right where you left it.</p></div><button class="text-button" data-page="recent">See history</button></div><div id="homeRecent" class="song-list"><div class="empty-state">Your recent tracks will show up here.</div></div></section>
-      </main>
+        <div class="home-dashboard">
+          <section class="hero hero-home hero-typography">
+            <div class="type-hero-kicker">SONIC BOOM <span aria-hidden="true">/</span> DISCOVER YOUR SOUND</div>
+            <div class="hero-copy type-hero-copy">
+              <h1 class="type-hero-title"><span>Good Music.</span><em>Better Vibes.</em></h1>
+              <p>Discover. Play. Repeat.</p>
+              <div class="type-waveform" aria-hidden="true"><svg viewBox="0 0 152 28" focusable="false"><rect class="type-wave-bar" x="8" y="11.5" width="4" height="5" rx="2"/><rect class="type-wave-bar" x="14" y="10" width="4" height="8" rx="2"/><rect class="type-wave-bar" x="20" y="7.5" width="4" height="13" rx="2"/><rect class="type-wave-bar" x="26" y="10.5" width="4" height="7" rx="2"/><rect class="type-wave-bar" x="32" y="5.5" width="4" height="17" rx="2"/><rect class="type-wave-bar" x="38" y="8.5" width="4" height="11" rx="2"/><rect class="type-wave-bar" x="44" y="3" width="4" height="22" rx="2"/><rect class="type-wave-bar" x="50" y="6.5" width="4" height="15" rx="2"/><rect class="type-wave-bar" x="56" y="10" width="4" height="8" rx="2"/><rect class="type-wave-bar" x="62" y="7.5" width="4" height="13" rx="2"/><rect class="type-wave-bar" x="68" y="2.5" width="4" height="23" rx="2"/><rect class="type-wave-bar" x="74" y="6.5" width="4" height="15" rx="2"/><rect class="type-wave-bar" x="80" y="9.5" width="4" height="9" rx="2"/><rect class="type-wave-bar" x="86" y="4" width="4" height="20" rx="2"/><rect class="type-wave-bar" x="92" y="7.5" width="4" height="13" rx="2"/><rect class="type-wave-bar" x="98" y="10.5" width="4" height="7" rx="2"/><rect class="type-wave-bar" x="104" y="5.5" width="4" height="17" rx="2"/><rect class="type-wave-bar" x="110" y="8.5" width="4" height="11" rx="2"/><rect class="type-wave-bar" x="116" y="2.5" width="4" height="23" rx="2"/><rect class="type-wave-bar" x="122" y="6.5" width="4" height="15" rx="2"/><rect class="type-wave-bar" x="128" y="10" width="4" height="8" rx="2"/><rect class="type-wave-bar" x="134" y="7.5" width="4" height="13" rx="2"/><rect class="type-wave-bar" x="140" y="11.5" width="4" height="5" rx="2"/></svg></div>
+              <div class="hero-actions type-hero-actions">
+                <button class="primary-btn type-play-button" id="playFeatured" data-action="play-featured" disabled><i data-lucide="play"></i> Play Now</button>
+                <button class="secondary-btn type-explore-button" data-page="discover">Explore Music <i data-lucide="arrow-up-right"></i></button>
+              </div>
+            </div>
+          </section>
+          <section class="section personalized-section">
+            <div class="section-head"><div><h2>Picked for You</h2><p id="recommendationContext">Learning your listening taste…</p></div><button class="text-button" data-action="refresh-recommendations"><i data-lucide="refresh-cw"></i> Refresh picks</button></div>
+            <div id="homePersonalized" class="song-list"><div class="loading">Building your personal mix…</div></div>
+          </section>
+          <section class="section">
+            <div class="section-head"><div><h2>Fresh Finds</h2><p>Popular tracks from the live catalogue.</p></div><button class="text-button" data-page="search">See All <span aria-hidden="true">→</span></button></div>
+            <div id="freshFinds" class="song-list"><div class="loading">Tuning into the catalogue…</div></div>
+          </section>
+          <section class="section">
+            <div class="section-head"><div><h2>Recently Played</h2><p>Pick up where the music left off.</p></div><button class="text-button" data-page="recent">See All <span aria-hidden="true">→</span></button></div>
+            <div id="homeRecent" class="song-list"><div class="empty-state">Your recent tracks will appear here after you play some music.</div></div>
+          </section>
+        </div></main>
       <div class="player-dock" id="playerDock" style="display:none">
         <div class="dock-track" data-action="open-player"><img class="dock-cover" id="dockCover" alt=""><div class="dock-copy"><strong id="dockTitle">Nothing playing</strong><span id="dockArtist">Choose a song to begin</span></div><button class="dock-like" id="dockLike" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i></button></div>
         <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
@@ -5404,6 +5438,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     return true;
   }
   function nav(page){
+    if(state.page===page)return;
     state.page=page;
     $$("[data-page]").forEach(function(node){
       const active=node.dataset.page===page;
@@ -6233,7 +6268,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
   }
   function renderHome(){
     const content=$("#content");
-    content.innerHTML=
+    if(!content.querySelector(".home-dashboard"))content.innerHTML=
       '<div class="home-dashboard">'+
         '<section class="hero hero-home hero-typography">'+
           '<div class="type-hero-kicker">SONIC BOOM <span aria-hidden="true">/</span> DISCOVER YOUR SOUND</div>'+
@@ -6260,6 +6295,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           '<div id="homeRecent" class="song-list">'+(state.history.length?state.history.slice(0,5).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will appear here after you play some music.</div>')+'</div>'+
         '</section>'+
       '</div>';
+    const recentTarget=$("#homeRecent");
+    if(recentTarget)recentTarget.innerHTML=state.history.length?state.history.slice(0,5).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will appear here after you play some music.</div>';
     icons();
     const cached=read("sonora-recommendation-cache-v1",null);
     if(cached&&Array.isArray(cached.items))state.recommendations=cached.items;
