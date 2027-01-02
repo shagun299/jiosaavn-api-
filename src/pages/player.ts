@@ -7457,6 +7457,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     }
     const previous=lyricsActiveIndex;
     if(previous>=0){
+      syncLyricsWordToTime(-Infinity,previous);
       const previousStart=Math.max(0,previous-2);
       const previousEnd=Math.min(lyricsLineNodes.length-1,previous+2);
       for(let index=previousStart;index<=previousEnd;index++){
@@ -7540,8 +7541,11 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       }else if(record.syncedLyrics){
         lyricsLines=parseSyncedLyrics(record.syncedLyrics);
         lyricsMode=lyricsLines.length?"synced":"not-found";
+      }else if(record.plainLyrics){
+        lyricsPlainLines=String(record.plainLyrics).split(/\r?\n/).map(function(line){return line.trim()}).filter(Boolean);
+        lyricsMode=lyricsPlainLines.length?"plain":"not-found";
       }else{
-        lyricsMode=record.plainLyrics?"plain":"not-found";
+        lyricsMode="not-found";
       }
     }else if(record&&record.syncedLyrics){
       lyricsLines=parseSyncedLyrics(record.syncedLyrics);
