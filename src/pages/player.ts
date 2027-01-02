@@ -4764,7 +4764,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       view.scrollTop=0;
       requestAnimationFrame(function(){
         requestAnimationFrame(function(){
-          if(view.style.display==="block")view.classList.add("open");
+          if(view.style.display==="block"&&!view.classList.contains("closing"))view.classList.add("open");
         });
       });
     }
