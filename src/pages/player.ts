@@ -3978,6 +3978,17 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     #nowPlaying .lyric-line[aria-current="true"]{outline:0}
     @media(prefers-reduced-motion:reduce){#nowPlaying .lyric-line{transition:none!important}}
   </style>
+  <style id="sonic-boom-swipe-navigation">
+    #nowPlaying .np-layout,#nowPlaying .np-info{touch-action:pan-y}
+    #nowPlaying .np-swipe-hint{display:none;align-items:center;justify-content:center;gap:7px;margin:12px auto 0;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:1.35px;opacity:.78;pointer-events:none}
+    #nowPlaying .np-swipe-hint svg{width:13px;height:13px;opacity:.68}
+    @media(hover:none) and (pointer:coarse){
+      #nowPlaying .np-swipe-hint{display:flex}
+    }
+    @media(prefers-reduced-motion:reduce){
+      #nowPlaying .np-swipe-hint{transition:none}
+    }
+  </style>
 
   <style id="sonic-boom-apple-player-settings">
     /* A calmer, Apple Music-inspired settings sheet: quick actions above one joined list. */
@@ -4280,6 +4291,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     <div class="np-layout np-cinematic-layout">
       <div class="np-art-wrap">
         <img class="np-art" id="npCover" alt="Album artwork">
+        <div class="np-swipe-hint" aria-hidden="true"><i data-lucide="chevron-left"></i><span>SWIPE TO CHANGE TRACK</span><i data-lucide="chevron-right"></i></div>
       </div>
       <div class="np-info">
         <div class="np-kicker">NOW IN YOUR SOUNDTRACK</div>
@@ -7653,8 +7665,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     if(useCrossfade&&audioSettings.crossfadeEnabled){crossfadeToTrack(target.track,target.index);return true}
     state.queueIndex=target.index;playTrack(target.track);return true;
   }
-  function previousTrack(){
-    if(audio.currentTime>4){audio.currentTime=0;return true}
+  function previousTrack(forcePrevious){
+    if(!forcePrevious&&audio.currentTime>4){audio.currentTime=0;return true}
     const currentIndex=syncQueueCurrentIndex();
     let previousIndex=currentIndex-1;
     if(previousIndex<0&&state.repeat==="all"&&state.queue.length)previousIndex=state.queue.length-1;
@@ -8157,7 +8169,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     element.addEventListener("touchcancel",function(){start=null},{passive:true});
   }
   function setupPremiumGestures(){
-    const dock=$("#playerDock"),nowPlaying=$("#nowPlaying"),artwork=$("#npCover");
+    const dock=$("#playerDock"),nowPlaying=$("#nowPlaying");
+    const interactiveSwipeTargets="button,input,select,textarea,a,[role='slider'],.np-control-row,.np-progress,.np-bottom-tools,.np-lyrics-button,.lyrics-modal,.queue-drawer";
     bindTouchSwipe(dock,function(gesture){
       if(!state.current||nowPlaying.classList.contains("open"))return;
       if(gesture.startTarget.closest&&gesture.startTarget.closest("button,input,select,textarea,.dock-controls,.dock-tools"))return;
@@ -8168,15 +8181,19 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     bindTouchSwipe(nowPlaying,function(gesture){
       if(!nowPlaying.classList.contains("open")||nowPlaying.scrollTop>3)return;
       if(gesture.startTarget.closest&&gesture.startTarget.closest("button,input,select,textarea,.np-control-row,.np-progress,.np-bottom-tools,.lyrics-modal"))return;
-      if(gesture.dy>62&&Math.abs(gesture.dx)<80){
+      if(gesture.dy>62&&Math.abs(gesture.dx)<Math.max(48,Math.abs(gesture.dy)*.8)){
         if(closeNowPlaying())triggerHaptic("light");
       }
     });
-    bindTouchSwipe(artwork,function(gesture){
-      if(!state.current||Math.abs(gesture.dy)>68||Math.abs(gesture.dx)<52)return;
-      triggerHaptic("track");
-      if(gesture.dx<0)nextTrack(true);
-      else previousTrack();
+    // Horizontal swipes work across the player canvas, not just the album cover.
+    // Explicit controls and seek surfaces keep their normal touch behaviour.
+    bindTouchSwipe(nowPlaying,function(gesture){
+      if(!state.current||!nowPlaying.classList.contains("open"))return;
+      if(gesture.startTarget.closest&&gesture.startTarget.closest(interactiveSwipeTargets))return;
+      const horizontal=Math.abs(gesture.dx),vertical=Math.abs(gesture.dy);
+      if(horizontal<64||horizontal<vertical*1.25)return;
+      const changed=gesture.dx<0?nextTrack(true):previousTrack(true);
+      if(changed)triggerHaptic("track");
     });
   }
   setupPremiumGestures();
