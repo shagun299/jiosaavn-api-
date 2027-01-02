@@ -4752,16 +4752,37 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const pattern=kind==="track"?[9,22,9]:kind==="confirm"?18:8;
     try{navigator.vibrate(pattern)}catch(error){}
   }
+  let nowPlayingCloseTimer=0;
   function openNowPlaying(){
     const view=$("#nowPlaying");if(!view||!state.current)return false;
     const wasOpen=view.classList.contains("open");
-    view.classList.add("open");view.setAttribute("aria-hidden","false");
-    if(!wasOpen)view.scrollTop=0;
+    clearTimeout(nowPlayingCloseTimer);
+    view.style.display="block";
+    view.classList.remove("closing");
+    view.setAttribute("aria-hidden","false");
+    if(!wasOpen){
+      view.scrollTop=0;
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          if(view.style.display==="block")view.classList.add("open");
+        });
+      });
+    }
     return !wasOpen;
   }
   function closeNowPlaying(){
-    const view=$("#nowPlaying");if(!view||!view.classList.contains("open"))return false;
-    view.classList.remove("open");view.setAttribute("aria-hidden","true");
+    const view=$("#nowPlaying");
+    if(!view||(!view.classList.contains("open")&&!view.classList.contains("closing")&&view.style.display!=="block"))return false;
+    view.classList.remove("open");
+    view.classList.add("closing");
+    view.setAttribute("aria-hidden","true");
+    clearTimeout(nowPlayingCloseTimer);
+    nowPlayingCloseTimer=setTimeout(function(){
+      if(!view.classList.contains("open")){
+        view.classList.remove("closing");
+        view.style.display="";
+      }
+    },380);
     return true;
   }
   function nav(page){
