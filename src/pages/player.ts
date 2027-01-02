@@ -4562,6 +4562,70 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       .timeline-wave::before{will-change:auto}
     }
   </style>
+  <style id="sonic-boom-home-live-lyrics">
+    .home-live-lyrics{
+      position:relative;isolation:isolate;overflow:hidden;min-height:310px;margin:26px 0 8px;
+      border:1px solid rgba(255,255,255,.13);border-radius:25px;background:#100d19;color:#fff;
+      box-shadow:0 20px 52px rgba(0,0,0,.18);
+    }
+    .home-live-lyrics-backdrop{position:absolute;inset:-22px;z-index:-2;overflow:hidden;opacity:.25;pointer-events:none}
+    .home-live-lyrics-backdrop img{width:100%;height:100%;object-fit:cover;filter:blur(34px) saturate(1.25);transform:scale(1.12)}
+    .home-live-lyrics:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,rgba(12,10,20,.97) 0%,rgba(18,13,29,.87) 52%,rgba(12,10,20,.96) 100%);pointer-events:none}
+    .home-live-lyrics-content{position:relative;padding:clamp(17px,3vw,25px);min-width:0}
+    .home-live-lyrics-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .home-live-track{display:flex;align-items:center;gap:13px;min-width:0}
+    .home-live-cover{width:55px;height:55px;flex:0 0 55px;border-radius:13px;object-fit:cover;background:rgba(255,255,255,.1);box-shadow:0 7px 22px rgba(0,0,0,.3)}
+    .home-live-track-copy{min-width:0}
+    .home-live-eyebrow{display:flex;align-items:center;gap:7px;margin-bottom:6px;font-size:8px;letter-spacing:1.5px;font-weight:850;color:#d4b7ff}
+    .home-live-dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:#b99aff;box-shadow:0 0 0 4px rgba(185,154,255,.12)}
+    .home-live-lyrics.has-track .home-live-dot{background:#8df0c5;box-shadow:0 0 0 4px rgba(141,240,197,.12)}
+    .home-live-track-copy h2{margin:0;color:#fff;font-size:clamp(14px,2vw,17px);font-weight:800;letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .home-live-track-copy p{margin:4px 0 0;color:rgba(255,255,255,.60);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .home-live-open{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;flex:0 0 auto;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:11px;background:rgba(255,255,255,.08);color:#fff;font-size:10px;font-weight:800;transition:background .16s,border-color .16s}
+    .home-live-open:hover{background:rgba(255,255,255,.14);border-color:rgba(210,184,255,.45)}
+    .home-live-open svg{width:15px;height:15px;color:#d4b7ff}
+    .home-live-lyrics-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:190px;margin:11px auto 7px;max-width:760px;text-align:center;overflow:hidden}
+    .home-live-lyric-line{display:block;width:100%;min-height:26px;padding:3px 8px;border:0;background:transparent;color:rgba(255,255,255,.48);font-size:clamp(12px,1.65vw,16px);font-weight:650;line-height:1.45;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .24s,color .24s,transform .24s}
+    .home-live-lyric-line.is-near{color:rgba(255,255,255,.65);opacity:.78}
+    .home-live-lyric-line.is-distant{color:rgba(255,255,255,.35);opacity:.46;font-size:clamp(11px,1.4vw,14px)}
+    .home-live-lyric-line.is-active,.home-live-lyric-line.is-upcoming{min-height:45px;color:#fff;opacity:1;font-size:clamp(19px,3.4vw,32px);font-weight:900;letter-spacing:-.75px;line-height:1.25;text-shadow:0 2px 24px rgba(182,145,255,.3)}
+    .home-live-lyric-line.is-active{animation:homeLyricArrive .34s cubic-bezier(.2,.7,.2,1) both}
+    .home-live-lyric-line.is-empty{visibility:hidden}
+    .home-live-lyric-word{display:inline;color:inherit;opacity:.58;transition:opacity .12s,color .12s,text-shadow .12s}
+    .home-live-lyric-word.played{opacity:.82}
+    .home-live-lyric-word.active{opacity:1;color:#e4d2ff;text-shadow:0 0 16px rgba(195,158,255,.55)}
+    .home-live-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:170px;padding:12px;text-align:center}
+    .home-live-empty-mark{display:grid;place-items:center;width:37px;height:37px;border:1px solid rgba(214,190,255,.24);border-radius:50%;background:rgba(214,190,255,.09);color:#d9c5ff;font-size:20px}
+    .home-live-empty strong{font-size:16px;font-weight:850;color:#fff}
+    .home-live-empty>span:last-of-type{max-width:420px;color:rgba(255,255,255,.58);font-size:11px;line-height:1.55}
+    .home-live-retry{margin-top:3px;padding:8px 13px;border:1px solid rgba(255,255,255,.2);border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:10px;font-weight:800}
+    .home-live-plain-lines{width:100%;max-width:680px;text-align:center}
+    .home-live-plain-lines p{margin:6px 0;color:rgba(255,255,255,.68);font-size:clamp(13px,2vw,18px);font-weight:700;line-height:1.5}
+    .home-live-plain-lines p.is-active{color:#fff;font-size:clamp(18px,3vw,27px);font-weight:900}
+    .home-live-lyrics-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:11px;border-top:1px solid rgba(255,255,255,.11);color:rgba(255,255,255,.48);font-size:8px;font-weight:750;letter-spacing:.8px}
+    .home-live-tap-hint{white-space:nowrap;letter-spacing:.2px;font-weight:600}
+    @keyframes homeLyricArrive{from{opacity:.45;transform:translateY(7px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    html.sonic-performance .home-live-lyrics-backdrop img{filter:blur(20px) saturate(1.08)}
+    html.sonic-performance .home-live-lyric-line.is-active{animation-duration:.18s}
+    @media(max-width:600px){
+      .home-live-lyrics{min-height:285px;margin:21px 0 4px;border-radius:20px}
+      .home-live-lyrics-content{padding:15px 12px 12px}
+      .home-live-cover{width:45px;height:45px;flex-basis:45px;border-radius:10px}
+      .home-live-open{min-height:34px;padding:0 9px;font-size:9px}
+      .home-live-open span{display:none}
+      .home-live-lyrics-stage{min-height:178px;gap:5px;margin:8px auto 6px}
+      .home-live-lyric-line{font-size:12px;min-height:23px}
+      .home-live-lyric-line.is-active,.home-live-lyric-line.is-upcoming{font-size:clamp(19px,6vw,25px);min-height:48px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+      .home-live-lyric-line.is-near{font-size:11px}
+      .home-live-lyric-line.is-distant{font-size:10px}
+      .home-live-lyrics-foot{font-size:7px;letter-spacing:.45px}
+      .home-live-empty{min-height:160px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .home-live-lyric-line.is-active{animation:none!important}
+      .home-live-lyric-line,.home-live-lyric-word{transition:none!important}
+    }
+  </style>
 </head>
 <body data-theme="dark">
   <script id="sonic-boom-theme-bootstrap">
@@ -5626,6 +5690,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     updateTimelineWaves();
     if(forceLyrics||!playbackUiLastLyrics||timestamp-playbackUiLastLyrics>=64){
       syncLyricsToTime(currentTime);
+      syncHomeLyricsToTime(currentTime,false);
       playbackUiLastLyrics=timestamp;
     }
   }
@@ -6426,6 +6491,26 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
             '</div>'+
           '</div>'+
         '</section>'+
+        '<section class="home-live-lyrics" id="homeLiveLyrics" aria-label="Live synced lyrics">'+
+          '<div class="home-live-lyrics-backdrop" aria-hidden="true"><img id="homeLyricsBackdrop" alt=""></div>'+
+          '<div class="home-live-lyrics-content">'+
+            '<div class="home-live-lyrics-head">'+
+              '<div class="home-live-track">'+
+                '<img class="home-live-cover" id="homeLyricsCover" alt="">'+
+                '<div class="home-live-track-copy">'+
+                  '<div class="home-live-eyebrow"><span class="home-live-dot"></span><span id="homeLyricsStatus">YOUR MUSIC, YOUR LYRICS</span></div>'+
+                  '<h2 id="homeLyricsTitle">Lyrics live here</h2>'+
+                  '<p id="homeLyricsArtist">Play a song to start the experience</p>'+
+                '</div>'+
+              '</div>'+
+              '<button class="home-live-open" type="button" data-action="open-lyrics" aria-label="Open full-screen lyrics"><i data-lucide="captions"></i><span>Full lyrics</span></button>'+
+            '</div>'+
+            '<div class="home-live-lyrics-stage" id="homeLyricsStage" aria-live="polite">'+
+              '<div class="home-live-empty"><span class="home-live-empty-mark">♪</span><strong>Your song. Your words.</strong><span>Play any track and watch the lyrics move with the music.</span></div>'+
+            '</div>'+
+            '<div class="home-live-lyrics-foot"><span id="homeLyricsFooter">A lyric moment, always in sync.</span><span class="home-live-tap-hint">Tap a line to jump to it</span></div>'+
+          '</div>'+
+        '</section>'+
         '<section class="section personalized-section">'+
           '<div class="section-head"><div><h2>Picked for You</h2><p id="recommendationContext">Learning your listening taste…</p></div><button class="text-button" data-action="refresh-recommendations"><i data-lucide="refresh-cw"></i> Refresh picks</button></div>'+
           '<div id="homePersonalized" class="song-list"><div class="loading">Building your personal mix…</div></div>'+
@@ -6442,6 +6527,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const recentTarget=$("#homeRecent");
     if(recentTarget)recentTarget.innerHTML=state.history.length?state.history.slice(0,5).map(trackRow).join(""):'<div class="empty-state">Your recent tracks will appear here after you play some music.</div>';
     icons();
+    renderHomeLyrics(true);
+    if(state.current&&(lyricsTrackKey!==lyricsTrackKeyFor(state.current)||lyricsMode==="idle"))loadLyricsForTrack(state.current,false);
     const cached=read("sonora-recommendation-cache-v1",null);
     if(cached&&Array.isArray(cached.items))state.recommendations=cached.items;
     renderPersonalizedRecommendations();
@@ -7634,7 +7721,134 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     parsed.sort(function(a,b){return a.time-b.time});
     return parsed.filter(function(line,index,all){return index===0||line.time!==all[index-1].time||line.text!==all[index-1].text});
   }
-  function lyricsText(english,hindi){return state.language==="hi"?hindi:english}
+  let homeLyricsTrackKey="",homeLyricsViewSignature="",homeLyricsActiveIndex=-2,homeLyricsNodes=[];
+  function activeLyricsLineIndex(seconds){
+    if(!lyricsLines.length)return -1;
+    let low=0,high=lyricsLines.length-1,active=-1;
+    while(low<=high){
+      const middle=(low+high)>>1;
+      if(lyricsLines[middle].time<=seconds){active=middle;low=middle+1}else high=middle-1;
+    }
+    return active;
+  }
+  function homeLyricsStatusText(mode){
+    const labels={
+      idle:lyricsText("READY WHEN YOU ARE","तैयार हैं"),
+      loading:lyricsText("FINDING LYRICS","लिरिक्स खोज रहे हैं"),
+      synced:lyricsText("LIVE SYNC","लाइव सिंक"),
+      plain:lyricsText("LYRICS AVAILABLE","लिरिक्स उपलब्ध"),
+      instrumental:lyricsText("INSTRUMENTAL","इंस्ट्रूमेंटल"),
+      "not-found":lyricsText("NO LYRICS FOUND","लिरिक्स नहीं मिले"),
+      error:lyricsText("TRY AGAIN","फिर कोशिश करें")
+    };
+    return labels[mode]||labels.idle;
+  }
+  function homeLyricsEmptyMarkup(icon,title,message,action){
+    return '<div class="home-live-empty"><span class="home-live-empty-mark">'+(icon==="music"?"♪":"✦")+'</span><strong>'+esc(title)+'</strong><span>'+esc(message)+'</span>'+(action||"")+'</div>';
+  }
+  function renderHomeLyrics(force){
+    const card=$("#homeLiveLyrics");
+    if(!card)return;
+    const stage=$("#homeLyricsStage"),cover=$("#homeLyricsCover"),backdrop=$("#homeLyricsBackdrop");
+    const title=$("#homeLyricsTitle"),artist=$("#homeLyricsArtist"),status=$("#homeLyricsStatus"),footer=$("#homeLyricsFooter");
+    if(!stage||!title||!artist||!status||!footer)return;
+    const track=state.current;
+    const key=track?lyricsTrackKeyFor(track):"";
+    if(track){
+      if(cover&&cover.src!==track.image)cover.src=track.image||"";
+      if(backdrop&&backdrop.src!==track.image)backdrop.src=track.image||"";
+      title.textContent=track.title||"Unknown track";
+      artist.textContent=track.artist||"Unknown artist";
+      card.classList.add("has-track");
+    }else{
+      if(cover)cover.removeAttribute("src");
+      if(backdrop)backdrop.removeAttribute("src");
+      title.textContent=lyricsText("Lyrics live here","लिरिक्स यहाँ दिखेंगे");
+      artist.textContent=lyricsText("Play a song to start the experience","शुरू करने के लिए कोई गाना चलाएँ");
+      card.classList.remove("has-track");
+    }
+    status.textContent=homeLyricsStatusText(track?lyricsMode:"idle");
+    if(!track){
+      const signature="no-track";
+      if(force||homeLyricsViewSignature!==signature){
+        stage.innerHTML=homeLyricsEmptyMarkup("music",lyricsText("Your song. Your words.","आपका गाना, आपके लिरिक्स।"),lyricsText("Play any track and watch the lyrics move with the music.","कोई भी गाना चलाएँ और लिरिक्स को म्यूज़िक के साथ चलते देखें।"));
+        footer.textContent=lyricsText("A lyric moment, always in sync.","हर धुन के साथ चलते लिरिक्स।");
+        homeLyricsNodes=[];homeLyricsViewSignature=signature;homeLyricsTrackKey="";
+      }
+      return;
+    }
+    if(lyricsMode==="synced"&&lyricsLines.length){
+      const seconds=Number.isFinite(audio.currentTime)?Math.max(0,audio.currentTime):0;
+      const active=activeLyricsLineIndex(seconds);
+      const center=active<0?0:active;
+      const signature=key+"|synced|"+active;
+      if(force||signature!==homeLyricsViewSignature){
+        const offsets=[-2,-1,0,1,2];
+        stage.innerHTML=offsets.map(function(offset){
+          const index=center+offset,line=lyricsLines[index];
+          if(!line)return '<div class="home-live-lyric-line is-empty" aria-hidden="true"></div>';
+          const wordLine=lyricsWordLines[index];
+          const lyricText=wordLine&&wordLine.words&&wordLine.words.length
+            ?wordLine.words.map(function(word,wordIndex){return '<span class="home-live-lyric-word" data-home-word-index="'+wordIndex+'">'+esc(word.text)+'</span>'}).join("")
+            :esc(line.text);
+          const appearance=offset===0?(active<0?"is-upcoming":"is-active"):Math.abs(offset)===1?"is-near":"is-distant";
+          return '<button type="button" class="home-live-lyric-line '+appearance+'" data-action="seek-home-lyric" data-seconds="'+Number(line.time).toFixed(3)+'" data-home-lyrics-index="'+index+'" aria-label="Jump to lyric: '+esc(line.text)+'">'+lyricText+'</button>';
+        }).join("");
+        homeLyricsNodes=Array.from(stage.querySelectorAll("[data-home-lyrics-index]"));
+        homeLyricsTrackKey=key;homeLyricsActiveIndex=active;homeLyricsViewSignature=signature;
+      }
+      footer.textContent=lyricsWordLines.length?lyricsText("WORD-BY-WORD SYNC · LIVE","शब्द-दर-शब्द सिंक · लाइव"):lyricsText("SYNCED WITH YOUR MUSIC","म्यूज़िक के साथ सिंक");
+      syncHomeLyricsWordToTime(seconds,active<0?0:active);
+      return;
+    }
+    const signature=key+"|"+lyricsMode;
+    if(!force&&signature===homeLyricsViewSignature)return;
+    homeLyricsNodes=[];homeLyricsTrackKey=key;homeLyricsActiveIndex=-2;homeLyricsViewSignature=signature;
+    if(lyricsMode==="loading"){
+      stage.innerHTML=homeLyricsEmptyMarkup("sparkles",lyricsText("Finding your lyrics","लिरिक्स खोज रहे हैं"),lyricsText("Matching this track and preparing the live words.","इस गाने के सही लिरिक्स खोजे जा रहे हैं।"));
+      footer.textContent=lyricsText("Your lyrics are on their way.","लिरिक्स लोड हो रहे हैं।");
+    }else if(lyricsMode==="plain"&&lyricsPlainLines.length){
+      stage.innerHTML='<div class="home-live-plain-lines">'+lyricsPlainLines.slice(0,4).map(function(line,index){return '<p class="'+(index===0?"is-active":"")+'">'+esc(line)+'</p>'}).join("")+'</div>';
+      footer.textContent=lyricsText("LYRICS AVAILABLE · NOT TIMESTAMPED","लिरिक्स उपलब्ध · टाइम-सिंक नहीं");
+    }else if(lyricsMode==="instrumental"){
+      stage.innerHTML=homeLyricsEmptyMarkup("music",lyricsText("Let the music speak.","म्यूज़िक को बोलने दें।"),lyricsText("This track is marked as instrumental.","यह इंस्ट्रूमेंटल ट्रैक है।"));
+      footer.textContent=lyricsText("INSTRUMENTAL TRACK","इंस्ट्रूमेंटल ट्रैक");
+    }else if(lyricsMode==="error"||lyricsMode==="not-found"){
+      const message=lyricsMode==="error"?(lyricsErrorMessage||lyricsText("Lyrics could not be loaded. Check your connection and retry.","लिरिक्स लोड नहीं हो पाए। कनेक्शन जाँचकर फिर कोशिश करें।")):lyricsText("No matching lyrics were found for this song yet.","इस गाने के मैचिंग लिरिक्स अभी नहीं मिले।");
+      const label=lyricsMode==="error"?lyricsText("Retry lyrics","फिर कोशिश करें"):lyricsText("Search again","दोबारा खोजें");
+      stage.innerHTML=homeLyricsEmptyMarkup("sparkles",lyricsMode==="error"?lyricsText("Lyrics are taking a break.","लिरिक्स अभी उपलब्ध नहीं हैं।"):lyricsText("The words are not available yet.","लिरिक्स अभी नहीं मिले।"),message,'<button class="home-live-retry" type="button" data-action="retry-lyrics">'+esc(label)+'</button>');
+      footer.textContent=lyricsText("Lyrics availability depends on the song.","लिरिक्स की उपलब्धता गाने पर निर्भर करती है।");
+    }else{
+      stage.innerHTML=homeLyricsEmptyMarkup("music",lyricsText("Your song. Your words.","आपका गाना, आपके लिरिक्स।"),lyricsText("Start playing to load synced lyrics.","सिंक्ड लिरिक्स के लिए गाना चलाएँ।"));
+      footer.textContent=lyricsText("A lyric moment, always in sync.","हर धुन के साथ चलते लिरिक्स।");
+    }
+  }
+  function syncHomeLyricsWordToTime(seconds,lineIndex){
+    const line=lyricsWordLines[lineIndex];
+    const node=homeLyricsNodes.find(function(item){return Number(item.dataset.homeLyricsIndex)===lineIndex});
+    if(!line||!line.words||!line.words.length||!node)return;
+    const wordNodes=node.querySelectorAll(".home-live-lyric-word");
+    let activeWord=-1;
+    for(let index=0;index<line.words.length;index++){
+      const word=line.words[index],next=line.words[index+1];
+      const start=Number(word.start_ms)/1000;
+      const finish=Number.isFinite(word.end_ms)?Number(word.end_ms)/1000:next?Number(next.start_ms)/1000:Number.isFinite(line.end_ms)?Number(line.end_ms)/1000:Infinity;
+      if(seconds>=start&&seconds<finish){activeWord=index;break}
+      if(seconds>=start)activeWord=index;
+    }
+    wordNodes.forEach(function(word,index){
+      word.classList.toggle("active",index===activeWord);
+      word.classList.toggle("played",activeWord>=0&&index<activeWord);
+    });
+  }
+  function syncHomeLyricsToTime(seconds,force){
+    if(state.page!=="home"||!$("#homeLiveLyrics"))return;
+    renderHomeLyrics(!!force);
+    if(lyricsMode==="synced"&&lyricsLines.length){
+      const active=activeLyricsLineIndex(seconds);
+      syncHomeLyricsWordToTime(seconds,active<0?0:active);
+    }
+  }
   function renderLyricsPlaceholder(icon,title,message){
     return '<div class="lyrics-placeholder"><i data-lucide="'+esc(icon)+'"></i><strong>'+esc(title)+'</strong><span class="lyrics-message">'+esc(message)+'</span></div>';
   }
@@ -7853,6 +8067,8 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     lyricsTrackKey=key;lyricsTrack=track;lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsWordLines=[];lyricsErrorMessage="";lyricsActiveIndex=-1;
     lyricsLineNodes=[];
     lyricsMode="loading";
+    homeLyricsViewSignature="";
+    renderHomeLyrics(true);
     if(force)lyricsCache.delete(key);
     if(!force&&lyricsCache.has(key)){
       const cached=lyricsCache.get(key);
@@ -7862,6 +8078,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const controller=new AbortController();
     lyricsFetchAbortController=controller;
     renderLyricsPanel();
+    renderHomeLyrics(true);
     try{
       const record=await fetchLyricsRecord(track,request,controller.signal);
       if(request!==lyricsRequestId||lyricsTrackKey!==key||controller.signal.aborted)return;
@@ -7873,6 +8090,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       lyricsMode="error";
       lyricsErrorMessage=error&&error.message?error.message:"Lyrics service is temporarily unavailable.";
       renderLyricsPanel();
+      renderHomeLyrics(true);
     }finally{
       if(lyricsFetchAbortController===controller)lyricsFetchAbortController=null;
     }
@@ -7912,6 +8130,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       lyricsMode="not-found";
     }
     renderLyricsPanel();
+    renderHomeLyrics(true);
   }
   function openLyrics(){
     if(!state.current){toast(lyricsText("Play a song first to open Live Lyrics.","लाइव लिरिक्स देखने के लिए पहले कोई गाना चलाएँ।"));return}
@@ -7950,7 +8169,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     const queueDrawer=$("#queueDrawer");
     if(queueDrawer&&queueDrawer.classList.contains("open"))renderQueue();
     const lyricsModal=$("#lyricsModal");
-    if(lyricsModal&&lyricsModal.classList.contains("open")){
+    if((lyricsModal&&lyricsModal.classList.contains("open"))||state.page==="home"){
       loadLyricsForTrack(track,false);
     }else if(lyricsTrackKey!==lyricsTrackKeyFor(track)){
       lyricsRequestId++;
@@ -7958,7 +8177,9 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       lyricsTrackKey=lyricsTrackKeyFor(track);
       lyricsTrack=track;
       lyricsMode="idle";lyricsRecord=null;lyricsLines=[];lyricsPlainLines=[];lyricsWordLines=[];lyricsActiveIndex=-1;
+      homeLyricsViewSignature="";
     }
+    renderHomeLyrics(true);
     updateLyricsButtonState();
   }
   function updatePlaybackControlUI(){
@@ -8414,9 +8635,14 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     else if(action==="open-lyrics"){openLyrics();triggerHaptic("light")}
     else if(action==="close-lyrics")closeLyrics();
     else if(action==="retry-lyrics"&&state.current)loadLyricsForTrack(state.current,true);
-    else if(action==="seek-lyrics"){
+    else if(action==="seek-lyrics"||action==="seek-home-lyric"){
       const seconds=Number(node&&node.dataset?node.dataset.seconds:NaN);
-      if(Number.isFinite(seconds)&&audio.duration){stopLyricsAutoScroll(true);audio.currentTime=Math.max(0,Math.min(audio.duration,seconds));syncLyricsToTime(audio.currentTime,true,true)}
+      if(Number.isFinite(seconds)&&audio.duration){
+        if(action==="seek-lyrics")stopLyricsAutoScroll(true);
+        audio.currentTime=Math.max(0,Math.min(audio.duration,seconds));
+        syncLyricsToTime(audio.currentTime,true,true);
+        syncHomeLyricsToTime(audio.currentTime,true);
+      }
     }
     else if(action==="close-player"){if(closeNowPlaying())triggerHaptic("light")}
     else if(action==="toggle-haptics"){
