@@ -3813,7 +3813,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     /* Apple Music-inspired player settings layout */
     #nowPlaying .np-settings-section{margin-top:2px;padding-top:2px}
     #nowPlaying .np-settings-heading{margin:0 0 11px;padding:0 2px;color:var(--muted);font-size:9px;font-weight:900;letter-spacing:1.75px}
-    #nowPlaying .np-settings-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:10px}
+    #nowPlaying .np-settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:10px}
     #nowPlaying .np-setting-action{min-height:54px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border:1px solid var(--glass-border);border-radius:15px;background:var(--glass-bg);color:var(--text);font-size:11px;font-weight:750;box-shadow:0 7px 22px rgba(0,0,0,.035),inset 0 1px 0 var(--glass-highlight);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);transition:background .18s ease,border-color .18s ease,transform .18s ease}
     #nowPlaying .np-setting-action:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 42%,var(--glass-border));background:color-mix(in srgb,var(--accent) 8%,var(--glass-bg))}
     #nowPlaying .np-setting-action svg{width:16px;height:16px;color:var(--accent);flex:0 0 auto}
@@ -3968,7 +3968,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
     #nowPlaying .np-settings-heading-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
     #nowPlaying .np-settings-heading{margin:0;padding:0;color:var(--text);font-size:10px;font-weight:850;letter-spacing:1.55px}
     #nowPlaying .np-settings-caption{color:var(--soft);font-size:8px;font-weight:750;letter-spacing:1.2px;white-space:nowrap}
-    #nowPlaying .np-settings-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+    #nowPlaying .np-settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 12px}
     #nowPlaying .np-setting-action{min-width:0;min-height:75px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:7px 4px;border:0;border-radius:15px;background:transparent;color:var(--muted);font-size:10px;font-weight:700;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:background .18s ease,color .18s ease,transform .18s ease}
     #nowPlaying .np-setting-action>svg,#nowPlaying .np-setting-action>span:first-child{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,var(--panel2));color:var(--accent);font-size:19px;line-height:40px}
     #nowPlaying .np-setting-action>svg{padding:11px}
@@ -4108,7 +4108,7 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
       <div class="player-dock" id="playerDock" style="display:none">
         <div class="dock-track" data-action="open-player"><img class="dock-cover" id="dockCover" alt=""><div class="dock-copy"><strong id="dockTitle">Nothing playing</strong><span id="dockArtist">Choose a song to begin</span></div><button class="dock-like" id="dockLike" data-action="toggle-current-like" aria-label="Like song"><i data-lucide="heart"></i></button></div>
         <div class="dock-controls"><div class="control-line"><button class="control-btn" data-action="shuffle" title="Shuffle"><i data-lucide="shuffle"></i></button><button class="control-btn" data-action="previous" title="Previous"><i data-lucide="skip-back"></i></button><button class="control-btn play" data-action="toggle-play" title="Play or pause"><i data-lucide="play"></i></button><button class="control-btn" data-action="next" title="Next"><i data-lucide="skip-forward"></i></button><button class="control-btn" data-action="repeat" title="Repeat"><i data-lucide="repeat"></i></button></div><div class="progress-line"><span id="dockElapsed">0:00</span><div class="timeline-control"><input class="range wave-seek" id="dockSeek" type="range" min="0" max="1000" value="0" aria-label="Seek through the song"></div><span id="dockDuration">0:00</span></div></div>
-        <div class="dock-tools"><button class="tiny-btn" data-action="open-queue" title="Queue"><i data-lucide="list-music"></i></button><button class="tiny-btn" data-action="open-equalizer" title="Equalizer" aria-label="Open equalizer"><i data-lucide="sliders-horizontal"></i></button><button class="tiny-btn lyrics-dock-button" data-action="open-lyrics" title="Live Lyrics" aria-label="Open live lyrics" disabled><i data-lucide="captions"></i></button><button class="tiny-btn" data-action="open-player" title="Full player"><i data-lucide="maximize-2"></i></button><i data-lucide="volume-2" style="width:16px;color:var(--muted)"></i><input class="range volume" id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+        <div class="dock-tools"><button class="tiny-btn" data-action="open-queue" title="Queue"><i data-lucide="list-music"></i></button><button class="tiny-btn lyrics-dock-button" data-action="open-lyrics" title="Live Lyrics" aria-label="Open live lyrics" disabled><i data-lucide="captions"></i></button><button class="tiny-btn" data-action="open-player" title="Full player"><i data-lucide="maximize-2"></i></button><i data-lucide="volume-2" style="width:16px;color:var(--muted)"></i><input class="range volume" id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.8"></div>
       </div>
     </section>
   </div>
@@ -4167,9 +4167,6 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           <div class="np-settings-actions" role="group" aria-label="Quick player actions">
             <button class="np-setting-action" data-action="toggle-current-like" aria-label="Like song">
               <i data-lucide="heart"></i><span>Like</span>
-            </button>
-            <button class="np-setting-action" data-action="open-equalizer" title="Equalizer">
-              <i data-lucide="sliders-horizontal"></i><span>Equalizer</span>
             </button>
             <button class="np-setting-action" data-action="open-queue" aria-label="Open queue">
               <i data-lucide="list-music"></i><span>Queue</span>
@@ -4237,6 +4234,13 @@ button[data-page]:is(:hover,:focus-visible) :is(svg,i){
           <button class="filter-chip" id="hapticsToggle" data-action="toggle-haptics" aria-pressed="false">Haptic feedback: Off</button>
         </div>
         <p class="settings-note" data-i18n="hapticsNote">Optional vibration feedback on supported mobile browsers.</p>
+      </div>
+      <div class="settings-section">
+        <div class="settings-label">Sound</div>
+        <div class="settings-options">
+          <button class="filter-chip" data-action="open-equalizer"><i data-lucide="sliders-horizontal"></i> Equalizer &amp; Soundstage</button>
+        </div>
+        <p class="settings-note">Choose an equalizer preset or fine-tune the 10-band sound controls.</p>
       </div>
       <div class="settings-section">
         <div class="settings-label">Playback</div>
@@ -7502,6 +7506,7 @@ const source=$("#lyricsSource");
     player.addEventListener("loadedmetadata",function(){
       if(player!==audio)return;
       $("#dockDuration").textContent=formatTime(audio.duration);$("#npDuration").textContent=formatTime(audio.duration);
+      syncNativeMediaPlayback(true);
     });
     player.addEventListener("play",function(){
       if(player!==audio)return;
